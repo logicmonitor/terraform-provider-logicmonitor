@@ -103,8 +103,7 @@ The following arguments are **required**:
    (string)
 
 The following arguments are **optional**:
-* `access_group_ids` - The Access Groups Id's ([]int32)
-* `access_groups` - Module's access groups ([]*AccessGroup)
+* `access_group_ids` - The Access Groups Id's ([]int32). Left out, the module keeps the groups LogicMonitor assigned; the same holds for `auto_discovery_config` `filters`. `= []` clears either
 * `applies_to` - The Applies To for the LMModule (string)
 * `auto_discovery_config` -  (AutoDiscoveryConfiguration)
 * `data_points` - The data point list ([]*DataPoint)
@@ -139,6 +138,7 @@ The following arguments are **optional**:
 * `has_multi_instances` - If the DataSource has multi instance: true|false (bool)
 * `tags` - The Tags for the LMModule (string)
 * `technology` - The Technical Notes for the LMModule (string)
+* `use_wild_value_as_uuid` - Use the wildvalue as the instance's unique identifier (bool)
 
 An update is refused, before anything is changed, when the stored module has values this provider cannot represent
 (for example the attributes of a wmi or jdbc collector), because the update would erase them. The error lists them.
