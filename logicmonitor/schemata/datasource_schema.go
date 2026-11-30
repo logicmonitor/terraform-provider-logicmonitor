@@ -412,6 +412,9 @@ func SetDatasourceResourceData(d *schema.ResourceData, m *models.Datasource) {
 	d.Set("collect_interval", m.CollectInterval)
 	d.Set("collect_method", m.CollectMethod)
 	utils.SetDatasourceCollectorAttributeState(d, m.CollectorAttribute)
+	if m.CollectorAttribute != nil { // the typed fields, next to the name upstream sets
+		d.Set("collector_attribute", SetCollectorAttributeSubResourceData([]*models.CollectorAttribute{m.CollectorAttribute}))
+	}
 	d.Set("data_points", SetDataPointSubResourceData(utils.OrderDataPointsLike(m.DataPoints, d.Get("data_points"))))
 	d.Set("description", m.Description)
 	d.Set("display_name", m.DisplayName)
@@ -484,7 +487,25 @@ func DatasourceModel(d *schema.ResourceData) *models.Datasource {
 	collectInterval := int32(d.Get("collect_interval").(int))
 	collectMethod := d.Get("collect_method").(string)
 	collectorAttribute := utils.DatasourceCollectorAttributeModel(d)
-	dataPoints := utils.GetPropFromDatapoint(d, "data_points")
+	if collectorAttribute != nil {
+		// the typed fields of collector_attribute; scripts and extras come from DatasourceCollectorAttributeModel
+		if l, ok := d.Get("collector_attribute").([]interface{}); ok && len(l) > 0 && l[0] != nil {
+			typed := CollectorAttributeModel(l[0].(map[string]interface{}))
+			typed.Name = collectorAttribute.Name
+			typed.GroovyScript, typed.ScriptType = collectorAttribute.GroovyScript, collectorAttribute.ScriptType
+			typed.LinuxScript, typed.LinuxCmdline = collectorAttribute.LinuxScript, collectorAttribute.LinuxCmdline
+			typed.WindowsScript, typed.WindowsCmdline = collectorAttribute.WindowsScript, collectorAttribute.WindowsCmdline
+			typed.ManualConnections, typed.Properties = collectorAttribute.ManualConnections, collectorAttribute.Properties
+			typed.CollectorAttributeAdditionalProperties = collectorAttribute.CollectorAttributeAdditionalProperties
+			collectorAttribute = typed
+		}
+	}
+	dataPoints := []*models.DataPoint{}
+	for _, val := range d.Get("data_points").([]interface{}) {
+		if m, ok := val.(map[string]interface{}); ok {
+			dataPoints = append(dataPoints, DataPointModel(m))
+		}
+	}
 	description := d.Get("description").(string)
 	displayName := d.Get("display_name").(string)
 	enableAutoDiscovery := d.Get("enable_auto_discovery").(bool)

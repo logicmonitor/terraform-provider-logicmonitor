@@ -87,6 +87,10 @@ func DatasourceUnmodeledFields(current map[string]interface{}) []string {
 	for _, v := range dps {
 		if dp, ok := v.(map[string]interface{}); ok {
 			add(fmt.Sprintf("dataPoints[%v]", dp["name"]), dp, models.DataPoint{}, "dataSourceId")
+			names, _ := dp["statusDisplayNames"].([]interface{})
+			for i, sdn := range names { // id and datapointId are assigned by LogicMonitor
+				add(fmt.Sprintf("dataPoints[%v].statusDisplayNames[%d]", dp["name"], i), sdn, models.DataPointStatusDisplayName{}, "id", "datapointId")
+			}
 		}
 	}
 	return lost

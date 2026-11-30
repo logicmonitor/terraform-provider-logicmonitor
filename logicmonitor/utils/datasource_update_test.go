@@ -60,3 +60,13 @@ func TestKeepDataPointIDsMatchesByName(t *testing.T) {
 		t.Errorf("ids %v origin %q", got, planned[2].OriginID)
 	}
 }
+
+func TestDatasourceUnmodeledFieldsStatusDisplayNames(t *testing.T) {
+	m := raw(t, `{"collectorAttribute":{"name":"openmetrics","url":"http://x"},"dataPoints":[{"name":"a","userParam1":"m",
+		"statusDisplayNames":[{"id":1,"datapointId":2,"statusDisplayName":"up","operator":"EQ","metricValue":"1"},
+		                      {"id":3,"datapointId":2,"statusDisplayName":"down","operator":"EQ","metricValue":"0","color":"red"}]}]}`)
+	want := []string{"dataPoints[a].statusDisplayNames[1].color"}
+	if lost := DatasourceUnmodeledFields(m); !reflect.DeepEqual(lost, want) {
+		t.Errorf("got %v, want %v", lost, want)
+	}
+}

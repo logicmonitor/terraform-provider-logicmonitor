@@ -69,6 +69,33 @@ type DataPoint struct {
 	// Required: true
 	Name *string `json:"name"`
 
+	// user param 1 (OpenMetrics: metric name)
+	UserParam1 string `json:"userParam1"`
+
+	// user param 2 (OpenMetrics: label filter)
+	UserParam2 string `json:"userParam2"`
+
+	// user param 3 (OpenMetrics: aggregation)
+	UserParam3 string `json:"userParam3"`
+
+	// status display names
+	StatusDisplayNames []*DataPointStatusDisplayName `json:"statusDisplayNames"`
+
+	// anomaly detection advanced settings enabled
+	AdAdvSettingEnabled bool `json:"adAdvSettingEnabled"`
+
+	// warn anomaly detection advanced setting
+	WarnAdAdvSetting string `json:"warnAdAdvSetting"`
+
+	// error anomaly detection advanced setting
+	ErrorAdAdvSetting string `json:"errorAdAdvSetting"`
+
+	// critical anomaly detection advanced setting
+	CriticalAdAdvSetting string `json:"criticalAdAdvSetting"`
+
+	// enable anomaly alert suppression
+	EnableAnomalyAlertSuppression string `json:"enableAnomalyAlertSuppression"`
+
 	// The post processor method for the data value. Currently support complex expression and groovy.
 	PostProcessorMethod string `json:"postProcessorMethod"`
 
@@ -126,4 +153,19 @@ func (m *DataPoint) UnmarshalBinary(b []byte) error {
 	}
 	*m = res
 	return nil
+}
+
+// DataPointStatusDisplayName maps a datapoint value to a display name
+//
+// swagger:model DataPointStatusDisplayName
+type DataPointStatusDisplayName struct {
+
+	// status display name
+	StatusDisplayName string `json:"statusDisplayName"`
+
+	// operator, e.g. EQ
+	Operator string `json:"operator"`
+
+	// metric value
+	MetricValue string `json:"metricValue"`
 }

@@ -98,7 +98,12 @@ The following arguments are **required**:
 * `collector_attribute` - Data collector's attributes to collector data. e.g. a ping data source has a ping collector attribute. 
  PingCollectorAttributeV1 has two fields. the ip to ping, the data size send to ping
    (CollectorAttribute)
-  + `name` - The data collectors name. Use attribute syntax: `collector_attribute = [{ name = "script" }]`
+  + `name` - The data collectors name, e.g. openmetrics, script, batchscript, webpage, snmp. Use attribute syntax: `collector_attribute = [{ name = "openmetrics", url = "..." }]`
+  The other attributes depend on `name` (the API object is polymorphic on it); set the ones of your collector:
+  + openmetrics: `url`, `headers`, `connect_timeout`, `read_timeout`, `follow_redirect`
+  + webpage: `ip`, `port`, `request`, `use_ssl`, `connect_timeout`, `read_timeout`, `follow_redirect`
+  + snmp, jmx, ping: `ip`
+  Scripts (script, batchscript) go in the `collector_script` block.
 * `name` - The data source name
    (string)
 
@@ -106,7 +111,14 @@ The following arguments are **optional**:
 * `access_group_ids` - The Access Groups Id's ([]int32). Left out, the module keeps the groups LogicMonitor assigned; the same holds for `auto_discovery_config` `filters`. `= []` clears either
 * `applies_to` - The Applies To for the LMModule (string)
 * `auto_discovery_config` -  (AutoDiscoveryConfiguration)
+  + `show_deleted_instance_days` - days to keep showing deleted instances
+  + `method` - `name` is the method, e.g. ad_openmetrics, ad_script; the other attributes depend on it:
+    + ad_openmetrics: `url`, `headers`, `connect_timeout`, `read_timeout`, `follow_redirect`, `metric_name`, `instance_label`, `instance_property_tags`, `group_label`
+    + ad_script: `groovy_script`, `type` (embeded|file|powerShell), `linux_cmdline`, `linux_script`, `win_cmdline`, `win_script`
 * `data_points` - The data point list ([]*DataPoint)
+  + `user_param1`, `user_param2`, `user_param3` - collector specific; for OpenMetrics the metric name, the label filter and the aggregation
+  + `status_display_names` - list of `{status_display_name, operator, metric_value}`; left out, the existing ones are kept
+  + `ad_adv_setting_enabled`, `warn_ad_adv_setting`, `error_ad_adv_setting`, `critical_ad_adv_setting`, `enable_anomaly_alert_suppression` - anomaly detection settings
   + `alertForNoData` - The triggered alert level if we cannot collect data for this datapoint. The values can be 0-4 (0:unused alert, 1:alert ok, 2:warn alert, 2:error alert, 4:critical alert)
   + `postProcessorParam` - The post processor parameter, e.g. dataPoint1*2
   + `postProcessorMethod` - The post processor method for the data value. Currently support complex expression and groovy.

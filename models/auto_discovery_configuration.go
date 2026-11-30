@@ -46,6 +46,9 @@ type AutoDiscoveryConfiguration struct {
 	// persistent instance
 	PersistentInstance bool `json:"persistentInstance"`
 
+	// show deleted instance days
+	ShowDeletedInstanceDays int32 `json:"showDeletedInstanceDays"`
+
 	// schedule interval
 	ScheduleInterval int32 `json:"scheduleInterval"`
 }

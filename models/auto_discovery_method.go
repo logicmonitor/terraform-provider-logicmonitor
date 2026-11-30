@@ -22,6 +22,54 @@ type AutoDiscoveryMethod struct {
 	// name
 	// Required: true
 	Name *string `json:"name"`
+
+	// AutoDiscoveryMethod is polymorphic on name. The fields below belong to ad_openmetrics and ad_script;
+	// each is sent only when set.
+
+	// url (ad_openmetrics)
+	URL string `json:"url,omitempty"`
+
+	// headers (ad_openmetrics)
+	Headers string `json:"headers,omitempty"`
+
+	// connect timeout in ms (ad_openmetrics)
+	ConnectTimeout int32 `json:"connectTimeout,omitempty"`
+
+	// read timeout in ms (ad_openmetrics)
+	ReadTimeout int32 `json:"readTimeout,omitempty"`
+
+	// follow redirect (ad_openmetrics)
+	FollowRedirect bool `json:"followRedirect,omitempty"`
+
+	// metric name (ad_openmetrics)
+	MetricName string `json:"metricName,omitempty"`
+
+	// instance label (ad_openmetrics)
+	InstanceLabel string `json:"instanceLabel,omitempty"`
+
+	// instance property tags (ad_openmetrics)
+	InstancePropertyTags string `json:"instancePropertyTags,omitempty"`
+
+	// group label (ad_openmetrics)
+	GroupLabel string `json:"groupLabel,omitempty"`
+
+	// groovy script (ad_script)
+	GroovyScript string `json:"groovyScript,omitempty"`
+
+	// script type: embeded, file or powerShell (ad_script)
+	Type string `json:"type,omitempty"`
+
+	// linux cmdline (ad_script)
+	LinuxCmdline string `json:"linuxCmdline,omitempty"`
+
+	// linux script (ad_script)
+	LinuxScript string `json:"linuxScript,omitempty"`
+
+	// windows cmdline (ad_script)
+	WinCmdline string `json:"winCmdline,omitempty"`
+
+	// windows script (ad_script)
+	WinScript string `json:"winScript,omitempty"`
 }
 
 // Validate validates this auto discovery method
