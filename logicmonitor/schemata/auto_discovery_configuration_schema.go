@@ -30,6 +30,7 @@ func AutoDiscoveryConfigurationSchema() map[string]*schema.Schema {
 			},
 			ConfigMode: schema.SchemaConfigModeAttr,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"instance_auto_group_method": {
