@@ -59,6 +59,61 @@ func CollectorAttributeSchema() map[string]*schema.Schema {
 			Optional: true,
 		},
 		
+		"period": {
+			Type: schema.TypeInt,
+			Optional: true,
+		},
+		
+		"query_url": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"namespace": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"query_class": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"query_index": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"query_value": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"target_path": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"method_name": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"method_inputs": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"type": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"send_pkts": {
+			Type: schema.TypeInt,
+			Optional: true,
+		},
+		
 	}
 }
 
@@ -76,6 +131,17 @@ func SetCollectorAttributeSubResourceData(m []*models.CollectorAttribute) (d []*
 			properties["port"] = collectorAttribute.Port
 			properties["request"] = collectorAttribute.Request
 			properties["use_ssl"] = collectorAttribute.UseSSL
+			properties["period"] = collectorAttribute.Period
+			properties["query_url"] = collectorAttribute.QueryURL
+			properties["namespace"] = collectorAttribute.Namespace
+			properties["query_class"] = collectorAttribute.QueryClass
+			properties["query_index"] = collectorAttribute.QueryIndex
+			properties["query_value"] = collectorAttribute.QueryValue
+			properties["target_path"] = collectorAttribute.TargetPath
+			properties["method_name"] = collectorAttribute.MethodName
+			properties["method_inputs"] = collectorAttribute.MethodInputs
+			properties["type"] = collectorAttribute.Type
+			properties["send_pkts"] = collectorAttribute.SendPkts
 			d = append(d, &properties)
 		}
 	}
@@ -94,6 +160,17 @@ func CollectorAttributeModel(d map[string]interface{}) *models.CollectorAttribut
 	port := d["port"].(string)
 	request := d["request"].(string)
 	useSsl := d["use_ssl"].(bool)
+	period := int32(d["period"].(int))
+	queryUrl := d["query_url"].(string)
+	namespace := d["namespace"].(string)
+	queryClass := d["query_class"].(string)
+	queryIndex := d["query_index"].(string)
+	queryValue := d["query_value"].(string)
+	targetPath := d["target_path"].(string)
+	methodName := d["method_name"].(string)
+	methodInputs := d["method_inputs"].(string)
+	typeVar := d["type"].(string)
+	sendPkts := int32(d["send_pkts"].(int))
 	
 	return &models.CollectorAttribute {
 		Name: &name,
@@ -106,6 +183,17 @@ func CollectorAttributeModel(d map[string]interface{}) *models.CollectorAttribut
 		Port: port,
 		Request: request,
 		UseSSL: useSsl,
+		Period: period,
+		QueryURL: queryUrl,
+		Namespace: namespace,
+		QueryClass: queryClass,
+		QueryIndex: queryIndex,
+		QueryValue: queryValue,
+		TargetPath: targetPath,
+		MethodName: methodName,
+		MethodInputs: methodInputs,
+		Type: typeVar,
+		SendPkts: sendPkts,
 	}
 }
 
@@ -121,5 +209,16 @@ func GetCollectorAttributePropertyFields() (t []string) {
 		"port",
 		"request",
 		"use_ssl",
+		"period",
+		"query_url",
+		"namespace",
+		"query_class",
+		"query_index",
+		"query_value",
+		"target_path",
+		"method_name",
+		"method_inputs",
+		"type",
+		"send_pkts",
 	}
 }

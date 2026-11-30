@@ -66,6 +66,28 @@ type CollectorAttribute struct {
 
 	UseSSL bool `json:"useSSL,omitempty"`
 
+	Period int32 `json:"period,omitempty"`
+
+	QueryURL string `json:"queryUrl,omitempty"`
+
+	Namespace string `json:"namespace,omitempty"`
+
+	QueryClass string `json:"queryClass,omitempty"`
+
+	QueryIndex string `json:"queryIndex,omitempty"`
+
+	QueryValue string `json:"queryValue,omitempty"`
+
+	TargetPath string `json:"targetPath,omitempty"`
+
+	MethodName string `json:"methodName,omitempty"`
+
+	MethodInputs string `json:"methodInputs,omitempty"`
+
+	Type string `json:"type,omitempty"`
+
+	SendPkts int32 `json:"sendPkts,omitempty"`
+
 	// collector attribute additional properties
 	CollectorAttributeAdditionalProperties map[string]interface{} `json:"-"`
 }
@@ -120,6 +142,28 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 		Request string `json:"request,omitempty"`
 
 		UseSSL bool `json:"useSSL,omitempty"`
+
+		Period int32 `json:"period,omitempty"`
+
+		QueryURL string `json:"queryUrl,omitempty"`
+
+		Namespace string `json:"namespace,omitempty"`
+
+		QueryClass string `json:"queryClass,omitempty"`
+
+		QueryIndex string `json:"queryIndex,omitempty"`
+
+		QueryValue string `json:"queryValue,omitempty"`
+
+		TargetPath string `json:"targetPath,omitempty"`
+
+		MethodName string `json:"methodName,omitempty"`
+
+		MethodInputs string `json:"methodInputs,omitempty"`
+
+		Type string `json:"type,omitempty"`
+
+		SendPkts int32 `json:"sendPkts,omitempty"`
 	}
 	if err := json.Unmarshal(data, &stage1); err != nil {
 		return err
@@ -135,6 +179,17 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 	rcv.ScriptType = stage1.ScriptType
 	rcv.WindowsCmdline = stage1.WindowsCmdline
 	rcv.WindowsScript = stage1.WindowsScript
+	rcv.Period = stage1.Period
+	rcv.QueryURL = stage1.QueryURL
+	rcv.Namespace = stage1.Namespace
+	rcv.QueryClass = stage1.QueryClass
+	rcv.QueryIndex = stage1.QueryIndex
+	rcv.QueryValue = stage1.QueryValue
+	rcv.TargetPath = stage1.TargetPath
+	rcv.MethodName = stage1.MethodName
+	rcv.MethodInputs = stage1.MethodInputs
+	rcv.Type = stage1.Type
+	rcv.SendPkts = stage1.SendPkts
 	rcv.URL = stage1.URL
 	rcv.Headers = stage1.Headers
 	rcv.ConnectTimeout = stage1.ConnectTimeout
@@ -161,6 +216,17 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 	delete(stage2, "scriptType")
 	delete(stage2, "windowsCmdline")
 	delete(stage2, "windowsScript")
+	delete(stage2, "period")
+	delete(stage2, "queryUrl")
+	delete(stage2, "namespace")
+	delete(stage2, "queryClass")
+	delete(stage2, "queryIndex")
+	delete(stage2, "queryValue")
+	delete(stage2, "targetPath")
+	delete(stage2, "methodName")
+	delete(stage2, "methodInputs")
+	delete(stage2, "type")
+	delete(stage2, "sendPkts")
 	delete(stage2, "url")
 	delete(stage2, "headers")
 	delete(stage2, "connectTimeout")
@@ -235,6 +301,28 @@ func (m CollectorAttribute) MarshalJSON() ([]byte, error) {
 		Request string `json:"request,omitempty"`
 
 		UseSSL bool `json:"useSSL,omitempty"`
+
+		Period int32 `json:"period,omitempty"`
+
+		QueryURL string `json:"queryUrl,omitempty"`
+
+		Namespace string `json:"namespace,omitempty"`
+
+		QueryClass string `json:"queryClass,omitempty"`
+
+		QueryIndex string `json:"queryIndex,omitempty"`
+
+		QueryValue string `json:"queryValue,omitempty"`
+
+		TargetPath string `json:"targetPath,omitempty"`
+
+		MethodName string `json:"methodName,omitempty"`
+
+		MethodInputs string `json:"methodInputs,omitempty"`
+
+		Type string `json:"type,omitempty"`
+
+		SendPkts int32 `json:"sendPkts,omitempty"`
 	}
 
 	stage1.GroovyScript = m.GroovyScript
@@ -246,6 +334,17 @@ func (m CollectorAttribute) MarshalJSON() ([]byte, error) {
 	stage1.ScriptType = m.ScriptType
 	stage1.WindowsCmdline = m.WindowsCmdline
 	stage1.WindowsScript = m.WindowsScript
+	stage1.Period = m.Period
+	stage1.QueryURL = m.QueryURL
+	stage1.Namespace = m.Namespace
+	stage1.QueryClass = m.QueryClass
+	stage1.QueryIndex = m.QueryIndex
+	stage1.QueryValue = m.QueryValue
+	stage1.TargetPath = m.TargetPath
+	stage1.MethodName = m.MethodName
+	stage1.MethodInputs = m.MethodInputs
+	stage1.Type = m.Type
+	stage1.SendPkts = m.SendPkts
 	stage1.URL = m.URL
 	stage1.Headers = m.Headers
 	stage1.ConnectTimeout = m.ConnectTimeout

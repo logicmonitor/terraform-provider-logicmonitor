@@ -103,6 +103,11 @@ The following arguments are **required**:
   + openmetrics: `url`, `headers`, `connect_timeout`, `read_timeout`, `follow_redirect`
   + webpage: `ip`, `port`, `request`, `use_ssl`, `connect_timeout`, `read_timeout`, `follow_redirect`
   + snmp, jmx, ping: `ip`
+  + jmx: `query_url`; ping: `send_pkts`
+  + `ip` is normally `dns`: LogicMonitor stores `##HOSTNAME##` as `dns` for snmp, so write `dns` to avoid a permanent diff
+  + wmi: `namespace`, `type`, `query_class`, `query_index`, `query_value`, `target_path`, `method_name`, `method_inputs`
+  + cloud and SaaS collectors (awscloudwatch, azureinsights, gcpstackdriver, ...): `period`
+  + jdbc is not modeled: the API returns its password masked, and sending that back would overwrite the real one
   Scripts (script, batchscript) go in the `collector_script` block.
 * `name` - The data source name
    (string)
@@ -115,6 +120,11 @@ The following arguments are **optional**:
   + `method` - `name` is the method, e.g. ad_openmetrics, ad_script; the other attributes depend on it:
     + ad_openmetrics: `url`, `headers`, `connect_timeout`, `read_timeout`, `follow_redirect`, `metric_name`, `instance_label`, `instance_property_tags`, `group_label`
     + ad_script: `groovy_script`, `type` (embeded|file|powerShell), `linux_cmdline`, `linux_script`, `win_cmdline`, `win_script`
+    + ad_snmp: `oid`, `description_oid`, `lookup_oid`, `discovery_type` (value|wildcard|lookup), `enable_snmp_ilp`, `ilp` (list of maps, e.g. `{OID, name, method}`)
+    + ad_wmi: `wmi_class`, `property`, `namespace`, `enable_wmi_class_ilp`, `enable_linked_class_ilp`, `ilp`
+    + ad_jmx: `url`, `path`, `ports`; ad_port: `ports`, `timeout`; ad_http: `uri`, `regex`, `ports`, `use_ssl`, `case_sensitive`, `follow_redirect`
+    + ad_jdbc: `url`, `ports`, `sid`, `query`, `type`, `separator`; ad_pdh: `category`, `obj_regex`; ad_xen: `entity`
+    + ad_cloudwatch: `namespace`, `metric_name`, `node_dimension`, `cluster_dimension`, `cluster_dimension_value`, `period`
 * `data_points` - The data point list ([]*DataPoint)
   + `user_param1`, `user_param2`, `user_param3` - collector specific; for OpenMetrics the metric name, the label filter and the aggregation
   + `status_display_names` - list of `{status_display_name, operator, metric_value}`; left out, the existing ones are kept
