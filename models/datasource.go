@@ -31,7 +31,7 @@ type Datasource struct {
 
 	// The Applies To for the LMModule
 	// Example: system.deviceId == \"22\
-	AppliesTo string `json:"appliesTo,omitempty"`
+	AppliesTo string `json:"appliesTo"`
 
 	// The data source audit version
 	// Read Only: true
@@ -64,11 +64,11 @@ type Datasource struct {
 
 	// The description for the LMModule
 	// Example: string
-	Description string `json:"description,omitempty"`
+	Description string `json:"description"`
 
 	// The data source display name
 	// Example: test
-	DisplayName string `json:"displayName,omitempty"`
+	DisplayName string `json:"displayName"`
 
 	// Enable Auto Discovery or not when this data source has multi instance: false|true
 	// Example: false
@@ -83,11 +83,11 @@ type Datasource struct {
 
 	// The DataSource data collect interval
 	// Example: 10
-	EriDiscoveryInterval int32 `json:"eriDiscoveryInterval,omitempty"`
+	EriDiscoveryInterval int32 `json:"eriDiscoveryInterval"`
 
 	// The group the LMModule is in
 	// Example: string
-	Group string `json:"group,omitempty"`
+	Group string `json:"group"`
 
 	// If the DataSource has multi instance: true|false
 	HasMultiInstances bool `json:"hasMultiInstances"`
@@ -115,11 +115,11 @@ type Datasource struct {
 
 	// The Tags for the LMModule
 	// Example: string
-	Tags string `json:"tags,omitempty"`
+	Tags string `json:"tags"`
 
 	// The Technical Notes for the LMModule
 	// Example: string
-	Technology string `json:"technology,omitempty"`
+	Technology string `json:"technology"`
 
 	// Use wild-value as unique identifier in case of multi instance datasource: true|false
 	// Read Only: true

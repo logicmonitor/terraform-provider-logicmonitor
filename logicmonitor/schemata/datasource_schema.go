@@ -16,6 +16,7 @@ func DatasourceSchema() map[string]*schema.Schema {
             },
 			ConfigMode: schema.SchemaConfigModeAttr,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"access_groups": {
@@ -24,7 +25,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 				Schema: AccessGroupSchema(),
 			},
 			ConfigMode: schema.SchemaConfigModeAttr,
-			Optional: true,
+			Computed: true,
 		},
 		
 		"applies_to": {
@@ -152,6 +153,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 		"tags": {
 			Type: schema.TypeString,
 			Optional: true,
+			DiffSuppressFunc: utils.SuppressEquivalentTagList,
 		},
 		
 		"technology": {
@@ -161,7 +163,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 		
 		"use_wild_value_as_uuid": {
 			Type: schema.TypeBool,
-			Computed: true,
+			Optional: true,
 		},
 		
 		"version": {
@@ -194,8 +196,10 @@ func DatasourceSchema() map[string]*schema.Schema {
 func DataSourceDatasourceSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"access_group_ids": {
-			Type: schema.TypeInt,
+			Type: schema.TypeList, //GoType: []int32 (was TypeInt, so setting the API's list failed silently)
+			Elem: &schema.Schema{Type: schema.TypeInt},
 			Optional: true,
+			Computed: true,
 		},
 		
 		"access_groups": {
@@ -375,7 +379,6 @@ func DataSourceDatasourceSchema() map[string]*schema.Schema {
 func DataSourceDatasourceListSchema() map[string]*schema.Schema {
 	itemSchema := DataSourceDatasourceSchema()
 	delete(itemSchema, "filter")
-	itemSchema["access_group_ids"] = &schema.Schema{Type: schema.TypeList, Elem: &schema.Schema{Type: schema.TypeInt}}
 
 	return map[string]*schema.Schema{
 		"filter": {
@@ -409,7 +412,10 @@ func SetDatasourceResourceData(d *schema.ResourceData, m *models.Datasource) {
 	d.Set("collect_interval", m.CollectInterval)
 	d.Set("collect_method", m.CollectMethod)
 	utils.SetDatasourceCollectorAttributeState(d, m.CollectorAttribute)
-	d.Set("data_points", SetDataPointSubResourceData(m.DataPoints))
+	if m.CollectorAttribute != nil { // the typed fields, next to the name upstream sets
+		d.Set("collector_attribute", SetCollectorAttributeSubResourceData([]*models.CollectorAttribute{m.CollectorAttribute}))
+	}
+	d.Set("data_points", SetDataPointSubResourceData(utils.OrderDataPointsLike(m.DataPoints, d.Get("data_points"))))
 	d.Set("description", m.Description)
 	d.Set("display_name", m.DisplayName)
 	d.Set("enable_auto_discovery", m.EnableAutoDiscovery)
@@ -471,13 +477,6 @@ func SetDatasourceSubResourceData(m []*models.Datasource) (d []*map[string]inter
 
 func DatasourceModel(d *schema.ResourceData) *models.Datasource {
 	accessGroupIds := utils.ConvertSetToInt32Slice(d.Get("access_group_ids").([]interface{}))
-     accessGroupsTempSlice := d.Get("access_groups").([]interface{})
-    accessGroups := []*models.AccessGroup{}
-    for _, val := range accessGroupsTempSlice {
-        if m, ok := val.(map[string]interface{}); ok {
-            accessGroups = append(accessGroups, AccessGroupModel(m))
-        }
-    }
 	appliesTo := d.Get("applies_to").(string)
 	var autoDiscoveryConfig *models.AutoDiscoveryConfiguration = nil
 	autoDiscoveryConfigInterface, autoDiscoveryConfigIsSet := d.GetOk("auto_discovery_config")
@@ -488,7 +487,25 @@ func DatasourceModel(d *schema.ResourceData) *models.Datasource {
 	collectInterval := int32(d.Get("collect_interval").(int))
 	collectMethod := d.Get("collect_method").(string)
 	collectorAttribute := utils.DatasourceCollectorAttributeModel(d)
-	dataPoints := utils.GetPropFromDatapoint(d, "data_points")
+	if collectorAttribute != nil {
+		// the typed fields of collector_attribute; scripts and extras come from DatasourceCollectorAttributeModel
+		if l, ok := d.Get("collector_attribute").([]interface{}); ok && len(l) > 0 && l[0] != nil {
+			typed := CollectorAttributeModel(l[0].(map[string]interface{}))
+			typed.Name = collectorAttribute.Name
+			typed.GroovyScript, typed.ScriptType = collectorAttribute.GroovyScript, collectorAttribute.ScriptType
+			typed.LinuxScript, typed.LinuxCmdline = collectorAttribute.LinuxScript, collectorAttribute.LinuxCmdline
+			typed.WindowsScript, typed.WindowsCmdline = collectorAttribute.WindowsScript, collectorAttribute.WindowsCmdline
+			typed.ManualConnections, typed.Properties = collectorAttribute.ManualConnections, collectorAttribute.Properties
+			typed.CollectorAttributeAdditionalProperties = collectorAttribute.CollectorAttributeAdditionalProperties
+			collectorAttribute = typed
+		}
+	}
+	dataPoints := []*models.DataPoint{}
+	for _, val := range d.Get("data_points").([]interface{}) {
+		if m, ok := val.(map[string]interface{}); ok {
+			dataPoints = append(dataPoints, DataPointModel(m))
+		}
+	}
 	description := d.Get("description").(string)
 	displayName := d.Get("display_name").(string)
 	enableAutoDiscovery := d.Get("enable_auto_discovery").(bool)
@@ -506,10 +523,10 @@ func DatasourceModel(d *schema.ResourceData) *models.Datasource {
 	name := d.Get("name").(string)
 	tags := d.Get("tags").(string)
 	technology := d.Get("technology").(string)
+	useWildValueAsUUID := d.Get("use_wild_value_as_uuid").(bool)
 	
 	return &models.Datasource {
 		AccessGroupIds: accessGroupIds,
-		AccessGroups: accessGroups,
 		AppliesTo: appliesTo,
 		AutoDiscoveryConfig: autoDiscoveryConfig,
 		CollectInterval: &collectInterval,
@@ -528,12 +545,12 @@ func DatasourceModel(d *schema.ResourceData) *models.Datasource {
 		Name: &name,
 		Tags: tags,
 		Technology: technology,
+		UseWildValueAsUUID: &useWildValueAsUUID,
 	}
 }
 func GetDatasourcePropertyFields() (t []string) {
 	return []string{
 		"access_group_ids",
-		"access_groups",
 		"applies_to",
 		"auto_discovery_config",
 		"collect_interval",
@@ -553,5 +570,6 @@ func GetDatasourcePropertyFields() (t []string) {
 		"name",
 		"tags",
 		"technology",
+		"use_wild_value_as_uuid",
 	}
 }

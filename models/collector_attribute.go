@@ -48,6 +48,24 @@ type CollectorAttribute struct {
 	// windows script
 	WindowsScript string `json:"windowsScript,omitempty"`
 
+	URL string `json:"url,omitempty"`
+
+	Headers string `json:"headers,omitempty"`
+
+	ConnectTimeout int32 `json:"connectTimeout,omitempty"`
+
+	ReadTimeout int32 `json:"readTimeout,omitempty"`
+
+	FollowRedirect bool `json:"followRedirect,omitempty"`
+
+	IP string `json:"ip,omitempty"`
+
+	Port string `json:"port,omitempty"`
+
+	Request string `json:"request,omitempty"`
+
+	UseSSL bool `json:"useSSL,omitempty"`
+
 	// collector attribute additional properties
 	CollectorAttributeAdditionalProperties map[string]interface{} `json:"-"`
 }
@@ -84,6 +102,24 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 
 		// windows script
 		WindowsScript string `json:"windowsScript,omitempty"`
+
+		URL string `json:"url,omitempty"`
+
+		Headers string `json:"headers,omitempty"`
+
+		ConnectTimeout int32 `json:"connectTimeout,omitempty"`
+
+		ReadTimeout int32 `json:"readTimeout,omitempty"`
+
+		FollowRedirect bool `json:"followRedirect,omitempty"`
+
+		IP string `json:"ip,omitempty"`
+
+		Port string `json:"port,omitempty"`
+
+		Request string `json:"request,omitempty"`
+
+		UseSSL bool `json:"useSSL,omitempty"`
 	}
 	if err := json.Unmarshal(data, &stage1); err != nil {
 		return err
@@ -99,6 +135,15 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 	rcv.ScriptType = stage1.ScriptType
 	rcv.WindowsCmdline = stage1.WindowsCmdline
 	rcv.WindowsScript = stage1.WindowsScript
+	rcv.URL = stage1.URL
+	rcv.Headers = stage1.Headers
+	rcv.ConnectTimeout = stage1.ConnectTimeout
+	rcv.ReadTimeout = stage1.ReadTimeout
+	rcv.FollowRedirect = stage1.FollowRedirect
+	rcv.IP = stage1.IP
+	rcv.Port = stage1.Port
+	rcv.Request = stage1.Request
+	rcv.UseSSL = stage1.UseSSL
 	*m = rcv
 
 	// stage 2, remove properties and add to map
@@ -116,6 +161,15 @@ func (m *CollectorAttribute) UnmarshalJSON(data []byte) error {
 	delete(stage2, "scriptType")
 	delete(stage2, "windowsCmdline")
 	delete(stage2, "windowsScript")
+	delete(stage2, "url")
+	delete(stage2, "headers")
+	delete(stage2, "connectTimeout")
+	delete(stage2, "readTimeout")
+	delete(stage2, "followRedirect")
+	delete(stage2, "ip")
+	delete(stage2, "port")
+	delete(stage2, "request")
+	delete(stage2, "useSSL")
 	// stage 3, add additional properties values
 	if len(stage2) > 0 {
 		result := make(map[string]interface{})
@@ -163,6 +217,24 @@ func (m CollectorAttribute) MarshalJSON() ([]byte, error) {
 
 		// windows script
 		WindowsScript string `json:"windowsScript,omitempty"`
+
+		URL string `json:"url,omitempty"`
+
+		Headers string `json:"headers,omitempty"`
+
+		ConnectTimeout int32 `json:"connectTimeout,omitempty"`
+
+		ReadTimeout int32 `json:"readTimeout,omitempty"`
+
+		FollowRedirect bool `json:"followRedirect,omitempty"`
+
+		IP string `json:"ip,omitempty"`
+
+		Port string `json:"port,omitempty"`
+
+		Request string `json:"request,omitempty"`
+
+		UseSSL bool `json:"useSSL,omitempty"`
 	}
 
 	stage1.GroovyScript = m.GroovyScript
@@ -174,6 +246,15 @@ func (m CollectorAttribute) MarshalJSON() ([]byte, error) {
 	stage1.ScriptType = m.ScriptType
 	stage1.WindowsCmdline = m.WindowsCmdline
 	stage1.WindowsScript = m.WindowsScript
+	stage1.URL = m.URL
+	stage1.Headers = m.Headers
+	stage1.ConnectTimeout = m.ConnectTimeout
+	stage1.ReadTimeout = m.ReadTimeout
+	stage1.FollowRedirect = m.FollowRedirect
+	stage1.IP = m.IP
+	stage1.Port = m.Port
+	stage1.Request = m.Request
+	stage1.UseSSL = m.UseSSL
 
 	// make JSON object for known properties
 	props, err := json.Marshal(stage1)
