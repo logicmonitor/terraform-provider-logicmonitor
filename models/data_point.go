@@ -19,6 +19,13 @@ import (
 // swagger:model DataPoint
 type DataPoint struct {
 
+	// The datapoint id. Read from the API and sent back on update so LogicMonitor keeps the datapoint
+	// (and its history) instead of replacing it
+	ID int32 `json:"id,omitempty"`
+
+	// Exchange lineage id of the datapoint, kept as read
+	OriginID string `json:"originId,omitempty"`
+
 	// The customized alert message body define.  Empty string mean we will use the define in default template
 	AlertBody string `json:"alertBody,omitempty"`
 

@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"strconv"
 	"terraform-provider-logicmonitor/client"
 	"terraform-provider-logicmonitor/client/datasource"
@@ -37,7 +38,7 @@ func Datasource() *schema.Resource {
 		},
 		SchemaVersion:  schemaVersion,
 		StateUpgraders: stateUpgraders,
-		CustomizeDiff:  customizeDatasourceDiff,
+		CustomizeDiff:  customizeDatasourceDiffs,
 		Schema:         schemata.DatasourceSchema(),
 	}
 }
@@ -77,6 +78,30 @@ func collectorNameFromDiffRaw(raw interface{}) string {
 	}
 	name, _ := m["name"].(string)
 	return name
+}
+
+// customizeDatasourceDiffs runs upstream's collector-type diff and then the refusal of lossy updates.
+func customizeDatasourceDiffs(ctx context.Context, d *schema.ResourceDiff, m interface{}) error {
+	if err := customizeDatasourceDiff(ctx, d, m); err != nil {
+		return err
+	}
+	return refuseLossyDatasourceUpdate(ctx, d, m)
+}
+
+// refuseLossyDatasourceUpdate makes terraform plan fail, instead of the apply, when an update of this datasource would
+// erase values the provider cannot represent. The update checks again right before its PUT.
+func refuseLossyDatasourceUpdate(ctx context.Context, d *schema.ResourceDiff, m interface{}) error {
+	if d.Id() == "" || m == nil || !d.HasChanges(schemata.GetDatasourcePropertyFields()...) {
+		return nil // create, provider not configured yet, or nothing to update
+	}
+	current, err := m.(*client.LogicMonitorRESTAPI).PolymorphicREST(ctx, http.MethodGet, "/setting/datasources/"+d.Id(), nil)
+	if err != nil {
+		if utils.IsNotFoundError(err) {
+			return nil // gone: the refresh plans a create
+		}
+		return err
+	}
+	return utils.DatasourceUpdateRefusal(d.Id(), current)
 }
 
 func DataResourceDatasource() *schema.Resource {
@@ -342,6 +367,20 @@ func updateDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 	}
 
 	client := m.(*client.LogicMonitorRESTAPI)
+
+	// The PUT replaces the whole module: keep datapoint ids and refuse to erase fields this provider cannot represent.
+	current, err := client.PolymorphicREST(ctx, http.MethodGet, fmt.Sprintf("/setting/datasources/%d", params.ID), nil)
+	if err != nil {
+		if utils.IsNotFoundError(err) {
+			d.SetId("")
+			return diags
+		}
+		return diag.Errorf("unexpected: %s", err)
+	}
+	if err := utils.DatasourceUpdateRefusal(params.ID, current); err != nil {
+		return diag.FromErr(err)
+	}
+	utils.KeepDataPointIDs(model.DataPoints, current)
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Datasource.UpdateDatasourceByID(params)
