@@ -34,10 +34,10 @@ type AutoDiscoveryConfiguration struct {
 	Filters []*AutoDiscoveryFilter `json:"filters"`
 
 	// instance auto group method
-	InstanceAutoGroupMethod string `json:"instanceAutoGroupMethod,omitempty"`
+	InstanceAutoGroupMethod string `json:"instanceAutoGroupMethod"`
 
 	// instance auto group method params
-	InstanceAutoGroupMethodParams string `json:"instanceAutoGroupMethodParams,omitempty"`
+	InstanceAutoGroupMethodParams string `json:"instanceAutoGroupMethodParams"`
 
 	// method
 	// Required: true
@@ -46,8 +46,11 @@ type AutoDiscoveryConfiguration struct {
 	// persistent instance
 	PersistentInstance bool `json:"persistentInstance"`
 
+	// show deleted instance days
+	ShowDeletedInstanceDays int32 `json:"showDeletedInstanceDays"`
+
 	// schedule interval
-	ScheduleInterval int32 `json:"scheduleInterval,omitempty"`
+	ScheduleInterval int32 `json:"scheduleInterval"`
 }
 
 // Validate validates this auto discovery configuration

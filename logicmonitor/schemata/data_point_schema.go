@@ -12,6 +12,60 @@ func DataPointSchema() map[string]*schema.Schema {
 			Optional: true,
 		},
 		
+		"user_param1": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"user_param2": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"user_param3": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"warn_ad_adv_setting": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"error_ad_adv_setting": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"critical_ad_adv_setting": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"enable_anomaly_alert_suppression": {
+			Type: schema.TypeString,
+			Optional: true,
+		},
+		
+		"ad_adv_setting_enabled": {
+			Type: schema.TypeBool,
+			Optional: true,
+		},
+		
+		"status_display_names": {
+			Type: schema.TypeList, //GoType: []*DataPointStatusDisplayName
+			Elem: &schema.Resource{
+				Schema: map[string]*schema.Schema{
+					"status_display_name": {Type: schema.TypeString, Required: true},
+					"operator":            {Type: schema.TypeString, Required: true},
+					"metric_value":        {Type: schema.TypeString, Required: true},
+				},
+			},
+			ConfigMode: schema.SchemaConfigModeAttr,
+			Optional: true,
+			Computed: true,
+		},
+		
 		"alert_clear_transition_interval": {
 			Type: schema.TypeInt,
 			Optional: true,
@@ -116,6 +170,23 @@ func SetDataPointSubResourceData(m []*models.DataPoint) (d []*map[string]interfa
 			properties["post_processor_param"] = dataPoint.PostProcessorParam
 			properties["raw_data_field_name"] = dataPoint.RawDataFieldName
 			properties["type"] = dataPoint.Type
+			properties["user_param1"] = dataPoint.UserParam1
+			properties["user_param2"] = dataPoint.UserParam2
+			properties["user_param3"] = dataPoint.UserParam3
+			properties["warn_ad_adv_setting"] = dataPoint.WarnAdAdvSetting
+			properties["error_ad_adv_setting"] = dataPoint.ErrorAdAdvSetting
+			properties["critical_ad_adv_setting"] = dataPoint.CriticalAdAdvSetting
+			properties["enable_anomaly_alert_suppression"] = dataPoint.EnableAnomalyAlertSuppression
+			properties["ad_adv_setting_enabled"] = dataPoint.AdAdvSettingEnabled
+			statusDisplayNames := []interface{}{}
+			for _, s := range dataPoint.StatusDisplayNames {
+				statusDisplayNames = append(statusDisplayNames, map[string]interface{}{
+					"status_display_name": s.StatusDisplayName,
+					"operator":            s.Operator,
+					"metric_value":        s.MetricValue,
+				})
+			}
+			properties["status_display_names"] = statusDisplayNames
 			d = append(d, &properties)
 		}
 	}
@@ -141,6 +212,24 @@ func DataPointModel(d map[string]interface{}) *models.DataPoint {
 	postProcessorParam := d["post_processor_param"].(string)
 	rawDataFieldName := d["raw_data_field_name"].(string)
 	typeVar := int32(d["type"].(int))
+	userParam1 := d["user_param1"].(string)
+	userParam2 := d["user_param2"].(string)
+	userParam3 := d["user_param3"].(string)
+	warnAdAdvSetting := d["warn_ad_adv_setting"].(string)
+	errorAdAdvSetting := d["error_ad_adv_setting"].(string)
+	criticalAdAdvSetting := d["critical_ad_adv_setting"].(string)
+	enableAnomalyAlertSuppression := d["enable_anomaly_alert_suppression"].(string)
+	adAdvSettingEnabled := d["ad_adv_setting_enabled"].(bool)
+	statusDisplayNames := []*models.DataPointStatusDisplayName{}
+	for _, v := range d["status_display_names"].([]interface{}) {
+		if s, ok := v.(map[string]interface{}); ok {
+			statusDisplayNames = append(statusDisplayNames, &models.DataPointStatusDisplayName{
+				StatusDisplayName: s["status_display_name"].(string),
+				Operator:          s["operator"].(string),
+				MetricValue:       s["metric_value"].(string),
+			})
+		}
+	}
 	
 	return &models.DataPoint {
 		AlertBody: alertBody,
@@ -160,6 +249,15 @@ func DataPointModel(d map[string]interface{}) *models.DataPoint {
 		PostProcessorParam: postProcessorParam,
 		RawDataFieldName: rawDataFieldName,
 		Type: typeVar,
+		UserParam1: userParam1,
+		UserParam2: userParam2,
+		UserParam3: userParam3,
+		WarnAdAdvSetting: warnAdAdvSetting,
+		ErrorAdAdvSetting: errorAdAdvSetting,
+		CriticalAdAdvSetting: criticalAdAdvSetting,
+		EnableAnomalyAlertSuppression: enableAnomalyAlertSuppression,
+		AdAdvSettingEnabled: adAdvSettingEnabled,
+		StatusDisplayNames: statusDisplayNames,
 	}
 }
 
@@ -182,5 +280,14 @@ func GetDataPointPropertyFields() (t []string) {
 		"post_processor_param",
 		"raw_data_field_name",
 		"type",
+		"user_param1",
+		"user_param2",
+		"user_param3",
+		"warn_ad_adv_setting",
+		"error_ad_adv_setting",
+		"critical_ad_adv_setting",
+		"enable_anomaly_alert_suppression",
+		"ad_adv_setting_enabled",
+		"status_display_names",
 	}
 }

@@ -30,6 +30,7 @@ func AutoDiscoveryConfigurationSchema() map[string]*schema.Schema {
 			},
 			ConfigMode: schema.SchemaConfigModeAttr,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"instance_auto_group_method": {
@@ -60,6 +61,11 @@ func AutoDiscoveryConfigurationSchema() map[string]*schema.Schema {
 			Optional: true,
 		},
 		
+		"show_deleted_instance_days": {
+			Type: schema.TypeInt,
+			Optional: true,
+		},
+		
 	}
 }
 
@@ -76,6 +82,7 @@ func SetAutoDiscoveryConfigurationSubResourceData(m []*models.AutoDiscoveryConfi
 			properties["method"] = SetAutoDiscoveryMethodSubResourceData([]*models.AutoDiscoveryMethod{autoDiscoveryConfiguration.Method})
 			properties["persistent_instance"] = autoDiscoveryConfiguration.PersistentInstance
 			properties["schedule_interval"] = autoDiscoveryConfiguration.ScheduleInterval
+			properties["show_deleted_instance_days"] = autoDiscoveryConfiguration.ShowDeletedInstanceDays
 			d = append(d, &properties)
 		}
 	}
@@ -96,6 +103,7 @@ func AutoDiscoveryConfigurationModel(d map[string]interface{}) *models.AutoDisco
 	}
 	persistentInstance := d["persistent_instance"].(bool)
 	scheduleInterval := int32(d["schedule_interval"].(int))
+	showDeletedInstanceDays := int32(d["show_deleted_instance_days"].(int))
 	
 	return &models.AutoDiscoveryConfiguration {
 		DeleteInactiveInstance: deleteInactiveInstance,
@@ -106,6 +114,7 @@ func AutoDiscoveryConfigurationModel(d map[string]interface{}) *models.AutoDisco
 		Method: method,
 		PersistentInstance: persistentInstance,
 		ScheduleInterval: scheduleInterval,
+		ShowDeletedInstanceDays: showDeletedInstanceDays,
 	}
 }
 
@@ -119,5 +128,6 @@ func GetAutoDiscoveryConfigurationPropertyFields() (t []string) {
 		"method",
 		"persistent_instance",
 		"schedule_interval",
+		"show_deleted_instance_days",
 	}
 }

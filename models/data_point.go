@@ -19,60 +19,94 @@ import (
 // swagger:model DataPoint
 type DataPoint struct {
 
+	// The datapoint id. Read from the API and sent back on update so LogicMonitor keeps the datapoint
+	// (and its history) instead of replacing it
+	ID int32 `json:"id,omitempty"`
+
+	// Exchange lineage id of the datapoint, kept as read
+	OriginID string `json:"originId,omitempty"`
+
 	// The customized alert message body define.  Empty string mean we will use the define in default template
-	AlertBody string `json:"alertBody,omitempty"`
+	AlertBody string `json:"alertBody"`
 
 	// The count that the alert must exist for this many poll cycles before the alert will be cleared
-	AlertClearTransitionInterval int32 `json:"alertClearTransitionInterval,omitempty"`
+	AlertClearTransitionInterval int32 `json:"alertClearTransitionInterval"`
 
 	// The alert threshold define for the datapoint. e.g. '> 60 80 90' mean it will:
 	// trigger warn alert if value > 60
 	// trigger error alert if value > 80
 	// trigger critical alert if value > 90
-	AlertExpr string `json:"alertExpr,omitempty"`
+	AlertExpr string `json:"alertExpr"`
 
 	// alert expression note
-	AlertExprNote string `json:"alertExprNote,omitempty"`
+	AlertExprNote string `json:"alertExprNote"`
 
 	// The triggered alert level if we cannot collect data for this datapoint. The values can be 0-4 (0:unused alert, 1:alert ok, 2:warn alert, 2:error alert, 4:critical alert)
-	AlertForNoData int32 `json:"alertForNoData,omitempty"`
+	AlertForNoData int32 `json:"alertForNoData"`
 
 	// The customized alert message subject define. Empty string mean we will use the define in default template
-	AlertSubject string `json:"alertSubject,omitempty"`
+	AlertSubject string `json:"alertSubject"`
 
 	// The count that the alert must exist for this many poll cycles before it will be triggered
-	AlertTransitionInterval int32 `json:"alertTransitionInterval,omitempty"`
+	AlertTransitionInterval int32 `json:"alertTransitionInterval"`
 
 	// The data value type. The values can be 1-8 (1:boolean, 2:byte, 3:short, 4:int, 5:long, 6:float, 7:double, 8:ulong)
-	DataType int32 `json:"dataType,omitempty"`
+	DataType int32 `json:"dataType"`
 
 	// The datapoint description
-	Description string `json:"description,omitempty"`
+	Description string `json:"description"`
 
 	// The max digits of the data value
-	MaxDigits int32 `json:"maxDigits,omitempty"`
+	MaxDigits int32 `json:"maxDigits"`
 
 	// The max value of the datapoint value range
-	MaxValue string `json:"maxValue,omitempty"`
+	MaxValue string `json:"maxValue"`
 
 	// The minimum value of the datapoint value range
-	MinValue string `json:"minValue,omitempty"`
+	MinValue string `json:"minValue"`
 
 	// The datapoint name
 	// Required: true
 	Name *string `json:"name"`
 
+	// user param 1 (OpenMetrics: metric name)
+	UserParam1 string `json:"userParam1"`
+
+	// user param 2 (OpenMetrics: label filter)
+	UserParam2 string `json:"userParam2"`
+
+	// user param 3 (OpenMetrics: aggregation)
+	UserParam3 string `json:"userParam3"`
+
+	// status display names
+	StatusDisplayNames []*DataPointStatusDisplayName `json:"statusDisplayNames"`
+
+	// anomaly detection advanced settings enabled
+	AdAdvSettingEnabled bool `json:"adAdvSettingEnabled"`
+
+	// warn anomaly detection advanced setting
+	WarnAdAdvSetting string `json:"warnAdAdvSetting"`
+
+	// error anomaly detection advanced setting
+	ErrorAdAdvSetting string `json:"errorAdAdvSetting"`
+
+	// critical anomaly detection advanced setting
+	CriticalAdAdvSetting string `json:"criticalAdAdvSetting"`
+
+	// enable anomaly alert suppression
+	EnableAnomalyAlertSuppression string `json:"enableAnomalyAlertSuppression"`
+
 	// The post processor method for the data value. Currently support complex expression and groovy.
-	PostProcessorMethod string `json:"postProcessorMethod,omitempty"`
+	PostProcessorMethod string `json:"postProcessorMethod"`
 
 	// The post processor parameter, e.g. dataPoint1*2
-	PostProcessorParam string `json:"postProcessorParam,omitempty"`
+	PostProcessorParam string `json:"postProcessorParam"`
 
 	// The name of the raw data field name used to fetch value, e.g. avgrtt, output
-	RawDataFieldName string `json:"rawDataFieldName,omitempty"`
+	RawDataFieldName string `json:"rawDataFieldName"`
 
 	// The data metric type. The values can be 0-7 (0:unknown, 1:counter, 2:gauge, 3:derive, 5:status, 6:compute, 7:counter32, 8:counter64)
-	Type int32 `json:"type,omitempty"`
+	Type int32 `json:"type"`
 }
 
 // Validate validates this data point
@@ -119,4 +153,19 @@ func (m *DataPoint) UnmarshalBinary(b []byte) error {
 	}
 	*m = res
 	return nil
+}
+
+// DataPointStatusDisplayName maps a datapoint value to a display name
+//
+// swagger:model DataPointStatusDisplayName
+type DataPointStatusDisplayName struct {
+
+	// status display name
+	StatusDisplayName string `json:"statusDisplayName"`
+
+	// operator, e.g. EQ
+	Operator string `json:"operator"`
+
+	// metric value
+	MetricValue string `json:"metricValue"`
 }

@@ -24,14 +24,14 @@ type AutoDiscoveryFilter struct {
 	Attribute *string `json:"attribute"`
 
 	// comment
-	Comment string `json:"comment,omitempty"`
+	Comment string `json:"comment"`
 
 	// operation
 	// Required: true
 	Operation *string `json:"operation"`
 
 	// value
-	Value string `json:"value,omitempty"`
+	Value string `json:"value"`
 }
 
 // Validate validates this auto discovery filter

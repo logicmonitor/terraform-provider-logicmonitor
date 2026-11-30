@@ -22,6 +22,140 @@ type AutoDiscoveryMethod struct {
 	// name
 	// Required: true
 	Name *string `json:"name"`
+
+	// AutoDiscoveryMethod is polymorphic on name. The fields below belong to ad_openmetrics and ad_script;
+	// each is sent only when set.
+
+	// url (ad_openmetrics)
+	URL string `json:"url,omitempty"`
+
+	// headers (ad_openmetrics)
+	Headers string `json:"headers,omitempty"`
+
+	// connect timeout in ms (ad_openmetrics)
+	ConnectTimeout int32 `json:"connectTimeout,omitempty"`
+
+	// read timeout in ms (ad_openmetrics)
+	ReadTimeout int32 `json:"readTimeout,omitempty"`
+
+	// follow redirect (ad_openmetrics)
+	FollowRedirect bool `json:"followRedirect,omitempty"`
+
+	// metric name (ad_openmetrics)
+	MetricName string `json:"metricName,omitempty"`
+
+	// instance label (ad_openmetrics)
+	InstanceLabel string `json:"instanceLabel,omitempty"`
+
+	// instance property tags (ad_openmetrics)
+	InstancePropertyTags string `json:"instancePropertyTags,omitempty"`
+
+	// group label (ad_openmetrics)
+	GroupLabel string `json:"groupLabel,omitempty"`
+
+	// groovy script (ad_script)
+	GroovyScript string `json:"groovyScript,omitempty"`
+
+	// script type: embeded, file or powerShell (ad_script)
+	Type string `json:"type,omitempty"`
+
+	// linux cmdline (ad_script)
+	LinuxCmdline string `json:"linuxCmdline,omitempty"`
+
+	// linux script (ad_script)
+	LinuxScript string `json:"linuxScript,omitempty"`
+
+	// windows cmdline (ad_script)
+	WinCmdline string `json:"winCmdline,omitempty"`
+
+	// windows script (ad_script)
+	WinScript string `json:"winScript,omitempty"`
+
+	// ad_snmp, ad_wmi, ad_jmx, ad_port, ad_http, ad_jdbc, ad_pdh, ad_xen, ad_cloudwatch
+
+	// OID to walk (ad_snmp)
+	OID string `json:"OID,omitempty"`
+
+	// description OID (ad_snmp)
+	DescriptionOID string `json:"descriptionOID,omitempty"`
+
+	// lookup OID (ad_snmp)
+	LookupOID string `json:"lookupOID,omitempty"`
+
+	// discovery type: value, wildcard or lookup (ad_snmp)
+	DiscoveryType string `json:"discoveryType,omitempty"`
+
+	// collect instance level properties (ad_snmp)
+	EnableSNMPILP bool `json:"enableSNMPILP,omitempty"`
+
+	// instance level properties, e.g. {OID, name, method} (ad_snmp, ad_wmi)
+	ILP []map[string]string `json:"ILP,omitempty"`
+
+	// WMI class (ad_wmi)
+	WmiClass string `json:"wmiClass,omitempty"`
+
+	// property (ad_wmi)
+	Property string `json:"property,omitempty"`
+
+	// namespace (ad_wmi, ad_cloudwatch)
+	Namespace string `json:"namespace,omitempty"`
+
+	// WMI class instance level properties (ad_wmi)
+	EnableWmiClassILP bool `json:"enableWmiClassILP,omitempty"`
+
+	// linked class instance level properties (ad_wmi)
+	EnableLinkedClassILP bool `json:"enableLinkedClassILP,omitempty"`
+
+	// MBean path (ad_jmx)
+	Path string `json:"path,omitempty"`
+
+	// ports (ad_jmx, ad_port, ad_http, ad_jdbc)
+	Ports string `json:"ports,omitempty"`
+
+	// timeout (ad_port)
+	Timeout int32 `json:"timeout,omitempty"`
+
+	// uri (ad_http)
+	URI string `json:"uri,omitempty"`
+
+	// regex (ad_http)
+	Regex string `json:"regex,omitempty"`
+
+	// use SSL (ad_http)
+	UseSSL bool `json:"useSSL,omitempty"`
+
+	// case sensitive (ad_http)
+	CaseSensitive bool `json:"caseSensitive,omitempty"`
+
+	// sid (ad_jdbc)
+	Sid string `json:"sid,omitempty"`
+
+	// query (ad_jdbc)
+	Query string `json:"query,omitempty"`
+
+	// separator (ad_jdbc)
+	Separator string `json:"separator,omitempty"`
+
+	// category (ad_pdh)
+	Category string `json:"category,omitempty"`
+
+	// object regex (ad_pdh)
+	ObjRegex string `json:"objRegex,omitempty"`
+
+	// entity (ad_xen)
+	Entity string `json:"entity,omitempty"`
+
+	// node dimension (ad_cloudwatch)
+	NodeDimension string `json:"nodeDimension,omitempty"`
+
+	// cluster dimension (ad_cloudwatch)
+	ClusterDimension string `json:"clusterDimension,omitempty"`
+
+	// cluster dimension value (ad_cloudwatch)
+	ClusterDimensionValue string `json:"clusterDimensionValue,omitempty"`
+
+	// period (ad_cloudwatch)
+	Period string `json:"period,omitempty"`
 }
 
 // Validate validates this auto discovery method
