@@ -95,11 +95,10 @@ func propertysourceBody(d *schema.ResourceData, include func(attr string) bool) 
 			body[key] = d.Get(attr).(string)
 		}
 	}
+	// numbers are sent whenever included, 0 too: GetOk would drop an explicit 0 (interval = 0 never reached the API)
 	for attr, key := range propertysourceInts {
 		if include(attr) {
-			if v, ok := d.GetOk(attr); ok {
-				body[key] = v.(int)
-			}
+			body[key] = d.Get(attr).(int)
 		}
 	}
 	if include("access_group_ids") {
@@ -111,7 +110,13 @@ func propertysourceBody(d *schema.ResourceData, include func(attr string) bool) 
 }
 
 func createPropertysource(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
-	body := propertysourceBody(d, func(string) bool { return true })
+	// on create, numbers only when written in the config, so an omitted one keeps LogicMonitor's default
+	body := propertysourceBody(d, func(attr string) bool {
+		if _, isInt := propertysourceInts[attr]; isInt {
+			return !d.GetRawConfig().GetAttr(attr).IsNull()
+		}
+		return true
+	})
 	resp, err := m.(*client.LogicMonitorRESTAPI).PolymorphicREST(ctx, http.MethodPost, "/setting/propertyrules", body)
 	if err != nil {
 		return diag.Errorf("unexpected: %s", err)
