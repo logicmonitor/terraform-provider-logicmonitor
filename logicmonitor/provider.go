@@ -132,7 +132,7 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
     httpClient := &http.Client{
         Transport: &retryTransport{
             underlyingTransport: &userAgentTransport{
-                underlyingTransport: http.DefaultTransport,
+                underlyingTransport: &debugTransport{next: http.DefaultTransport},
                 userAgent:           fmt.Sprintf("logicmonitor-terraform-provider/v%s", ProviderVersion),
             },
             maxRetries: 6,
@@ -248,4 +248,34 @@ func (t *retryTransport) capDelay(d time.Duration) time.Duration {
 		return t.maxDelay
 	}
 	return d
+}
+
+// debugTransport logs each API request at DEBUG (shown with TF_LOG=DEBUG): method, URL, status and request body.
+// Headers are never logged, so neither the bearer token nor the LMv1 signature end up in a log.
+type debugTransport struct {
+	next http.RoundTripper
+}
+
+const debugBodyLimit = 64 << 10
+
+func (t *debugTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	body := ""
+	if req.GetBody != nil {
+		if rc, err := req.GetBody(); err == nil {
+			b, _ := io.ReadAll(io.LimitReader(rc, debugBodyLimit))
+			rc.Close()
+			body = string(b)
+		}
+	}
+	resp, err := t.next.RoundTrip(req)
+	if err != nil {
+		log.Printf("[DEBUG] LogicMonitor API %s %s: %v", req.Method, req.URL, err)
+		return resp, err
+	}
+	if body != "" {
+		log.Printf("[DEBUG] LogicMonitor API %s %s -> %d, request body: %s", req.Method, req.URL, resp.StatusCode, body)
+	} else {
+		log.Printf("[DEBUG] LogicMonitor API %s %s -> %d", req.Method, req.URL, resp.StatusCode)
+	}
+	return resp, err
 }
