@@ -125,6 +125,10 @@ The following arguments are **optional**:
   + `alertExprNote` - alert expression note
   + `name` - The datapoint name
   + `alertExpr` - The alert threshold define for the datapoint. e.g.  60 80 90 mean it will: trigger warn alert if value  60 trigger error alert if value  80 trigger critical alert if value  90
+
+  Datapoints are matched by `name`: an update keeps each datapoint's id, and with it its history, whatever its position in the list.
+  Removing a datapoint from the list deletes it and its history.
+  Renaming one is the same as removing it and adding a new one: its history is not carried over.
 * `description` - The description for the LMModule (string)
 * `display_name` - The data source display name (string)
 * `enable_auto_discovery` - Enable Auto Discovery or not when this data source has multi instance: false|true (bool)
@@ -135,6 +139,9 @@ The following arguments are **optional**:
 * `has_multi_instances` - If the DataSource has multi instance: true|false (bool)
 * `tags` - The Tags for the LMModule (string)
 * `technology` - The Technical Notes for the LMModule (string)
+
+An update is refused, before anything is changed, when the stored module has values this provider cannot represent
+(for example the attributes of a wmi or jdbc collector), because the update would erase them. The error lists them.
 
 ## Import
 
