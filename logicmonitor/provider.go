@@ -62,6 +62,7 @@ func Provider() *schema.Provider {
 			"logicmonitor_device_group": resources.DeviceGroup(),
 			"logicmonitor_device_group_cluster_alert_conf": resources.DeviceGroupClusterAlertConf(),
 			"logicmonitor_escalation_chain": resources.EscalationChain(),
+			"logicmonitor_eventsource": resources.Eventsource(),
 			"logicmonitor_report_group": resources.ReportGroup(),
 			"logicmonitor_role": resources.Role(),
 			"logicmonitor_sdt": resources.Sdt(),
