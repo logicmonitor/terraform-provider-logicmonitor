@@ -274,6 +274,10 @@ func readDatasourceGraph(ctx context.Context, d *schema.ResourceData, m interfac
 		if overview {
 			out["name"] = dp["dataPointName"]
 			out["aggregate_method"] = dp["aggregateMethod"]
+			// an overview graph datapoint can be named differently from the datasource datapoint it shows
+			if names[id] != "" && names[id] != dp["dataPointName"] {
+				out["data_point_name"] = names[id]
+			}
 		} else {
 			out["name"] = dp["name"]
 			if names[id] != dp["name"] {
