@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -82,16 +83,16 @@ func SetBigNumberDataPointSubResourceData(m []*models.BigNumberDataPoint) (d []*
 
 func BigNumberDataPointModel(d map[string]interface{}) *models.BigNumberDataPoint {
 	// assume that the incoming map only contains the relevant resource data
-	aggregateFunction := d["aggregate_function"].(string)
-	dataPointID := int32(d["data_point_id"].(int))
-	dataPointName := d["data_point_name"].(string)
-	dataSourceFullName := d["data_source_full_name"].(string)
-	dataSourceID := int32(d["data_source_id"].(int))
-	deviceDisplayName := d["device_display_name"].(string)
-	deviceGroupFullPath := d["device_group_full_path"].(string)
-	instanceName := d["instance_name"].(string)
-	name := d["name"].(string)
-	typeVar := d["type"].(string)
+	aggregateFunction := utils.StringFromMap(d, "aggregate_function")
+	dataPointID := int32(utils.IntFromMap(d, "data_point_id"))
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	dataSourceFullName := utils.StringFromMap(d, "data_source_full_name")
+	dataSourceID := int32(utils.IntFromMap(d, "data_source_id"))
+	deviceDisplayName := utils.StringFromMap(d, "device_display_name")
+	deviceGroupFullPath := utils.StringFromMap(d, "device_group_full_path")
+	instanceName := utils.StringFromMap(d, "instance_name")
+	name := utils.StringFromMap(d, "name")
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.BigNumberDataPoint {
 		AggregateFunction: aggregateFunction,

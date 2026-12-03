@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -130,24 +131,24 @@ func SetAlertFiltersSubResourceData(m []*models.AlertFilters) (d []*map[string]i
 
 func AlertFiltersModel(d map[string]interface{}) *models.AlertFilters {
 	// assume that the incoming map only contains the relevant resource data
-	acked := d["acked"].(string)
-	anomaly := d["anomaly"].(string)
-	chain := d["chain"].(string)
-	cleared := d["cleared"].(string)
-	dataPoint := d["data_point"].(string)
-	dataSource := d["data_source"].(string)
-	dependencyRole := d["dependency_role"].(string)
-	dependencyRoutingState := d["dependency_routing_state"].(string)
-	group := d["group"].(string)
-	host := d["host"].(string)
-	instance := d["instance"].(string)
-	isEscalation := d["is_escalation"].(string)
-	isHistoricalSdt := d["is_historical_sdt"].(string)
-	keyword := d["keyword"].(string)
-	rule := d["rule"].(string)
-	sdted := d["sdted"].(string)
-	severity := d["severity"].(string)
-	suppressionType := d["suppression_type"].(string)
+	acked := utils.StringFromMap(d, "acked")
+	anomaly := utils.StringFromMap(d, "anomaly")
+	chain := utils.StringFromMap(d, "chain")
+	cleared := utils.StringFromMap(d, "cleared")
+	dataPoint := utils.StringFromMap(d, "data_point")
+	dataSource := utils.StringFromMap(d, "data_source")
+	dependencyRole := utils.StringFromMap(d, "dependency_role")
+	dependencyRoutingState := utils.StringFromMap(d, "dependency_routing_state")
+	group := utils.StringFromMap(d, "group")
+	host := utils.StringFromMap(d, "host")
+	instance := utils.StringFromMap(d, "instance")
+	isEscalation := utils.StringFromMap(d, "is_escalation")
+	isHistoricalSdt := utils.StringFromMap(d, "is_historical_sdt")
+	keyword := utils.StringFromMap(d, "keyword")
+	rule := utils.StringFromMap(d, "rule")
+	sdted := utils.StringFromMap(d, "sdted")
+	severity := utils.StringFromMap(d, "severity")
+	suppressionType := utils.StringFromMap(d, "suppression_type")
 	
 	return &models.AlertFilters {
 		Acked: acked,

@@ -62,14 +62,18 @@ func getCollectorListAll(ctx context.Context, d *schema.ResourceData, m interfac
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.Collector
 	var total int32
@@ -96,8 +100,12 @@ func getCollectorListAll(ctx context.Context, d *schema.ResourceData, m interfac
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceCollectorListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetCollectorSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceCollectorListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for collector")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetCollectorSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addCollector(ctx context.Context, d *schema.ResourceData, m interface{}) di
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Collector.AddCollector(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -153,7 +165,12 @@ func deleteCollectorById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -162,7 +179,11 @@ func deleteCollectorById(ctx context.Context, d *schema.ResourceData, m interfac
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Collector.DeleteCollectorByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -187,12 +208,17 @@ func getCollectorById(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -201,7 +227,11 @@ func getCollectorById(ctx context.Context, d *schema.ResourceData, m interface{}
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Collector.GetCollectorByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -226,11 +256,15 @@ func getCollectorList(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Collector.GetCollectorList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -261,13 +295,18 @@ func updateCollectorById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	forceUpdateFailedOverDevicesVal, forceUpdateFailedOverDevicesIsSet := d.GetOk("force_update_failed_over_devices")
 	if forceUpdateFailedOverDevicesIsSet {
-		forceUpdateFailedOverDevices := forceUpdateFailedOverDevicesVal.(bool)
+		forceUpdateFailedOverDevices := utils.ValueAs[bool](forceUpdateFailedOverDevicesVal)
 		params.ForceUpdateFailedOverDevices = &forceUpdateFailedOverDevices
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -287,7 +326,11 @@ func updateCollectorById(ctx context.Context, d *schema.ResourceData, m interfac
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Collector.UpdateCollectorByID(params)
@@ -309,7 +352,10 @@ func updateCollectorById(ctx context.Context, d *schema.ResourceData, m interfac
 }
 
 func resourceCollectorStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the collector directly
 	if utils.IsID(d.Id()) {

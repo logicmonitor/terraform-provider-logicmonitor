@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func DeviceGroupPaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*DeviceGroup  
+			Type: schema.TypeList, //GoType: []*DeviceGroup
 			Elem: &schema.Resource{
 				Schema: DeviceGroupSchema(),
 			},
@@ -44,7 +45,7 @@ func SetDeviceGroupPaginationResponseSubResourceData(m []*models.DeviceGroupPagi
 
 func DeviceGroupPaginationResponseModel(d map[string]interface{}) *models.DeviceGroupPaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.DeviceGroup)
+	items := utils.TypedSlice[*models.DeviceGroup](d["items"])
 	
 	return &models.DeviceGroupPaginationResponse {
 		Items: items,

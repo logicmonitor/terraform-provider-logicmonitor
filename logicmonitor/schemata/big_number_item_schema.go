@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -18,7 +19,7 @@ func BigNumberItemSchema() map[string]*schema.Schema {
 		},
 		
 		"color_thresholds": {
-			Type: schema.TypeList, //GoType: []*ColorThreshold  
+			Type: schema.TypeList, //GoType: []*ColorThreshold
 			Elem: &schema.Resource{
 				Schema: ColorThresholdSchema(),
 			},
@@ -74,14 +75,14 @@ func SetBigNumberItemSubResourceData(m []*models.BigNumberItem) (d []*map[string
 
 func BigNumberItemModel(d map[string]interface{}) *models.BigNumberItem {
 	// assume that the incoming map only contains the relevant resource data
-	bottomLabel := d["bottom_label"].(string)
-	changeThresholdColorToggle := d["change_threshold_color_toggle"].(bool)
-	colorThresholds := d["color_thresholds"].([]*models.ColorThreshold)
-	dataPointName := d["data_point_name"].(string)
-	position := int32(d["position"].(int))
-	rightLabel := d["right_label"].(string)
-	rounding := int32(d["rounding"].(int))
-	useCommaSeparators := d["use_comma_separators"].(bool)
+	bottomLabel := utils.StringFromMap(d, "bottom_label")
+	changeThresholdColorToggle := utils.BoolFromMap(d, "change_threshold_color_toggle")
+	colorThresholds := utils.TypedSlice[*models.ColorThreshold](d["color_thresholds"])
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	position := int32(utils.IntFromMap(d, "position"))
+	rightLabel := utils.StringFromMap(d, "right_label")
+	rounding := int32(utils.IntFromMap(d, "rounding"))
+	useCommaSeparators := utils.BoolFromMap(d, "use_comma_separators")
 	
 	return &models.BigNumberItem {
 		BottomLabel: bottomLabel,

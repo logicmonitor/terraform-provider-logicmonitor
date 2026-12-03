@@ -62,14 +62,18 @@ func getDashboardListAll(ctx context.Context, d *schema.ResourceData, m interfac
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.Dashboard
 	var total int32
@@ -96,8 +100,12 @@ func getDashboardListAll(ctx context.Context, d *schema.ResourceData, m interfac
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDashboardListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDashboardSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDashboardListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for dashboard")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDashboardSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addDashboard(ctx context.Context, d *schema.ResourceData, m interface{}) di
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Dashboard.AddDashboard(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -148,7 +160,12 @@ func deleteDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -157,7 +174,11 @@ func deleteDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Dashboard.DeleteDashboardByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -182,17 +203,22 @@ func getDashboardById(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	formatVal, formatIsSet := d.GetOk("format")
 	if formatIsSet {
-		params.Format = formatVal.(*string)
+		params.Format = utils.ValueAs[*string](formatVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -201,7 +227,11 @@ func getDashboardById(ctx context.Context, d *schema.ResourceData, m interface{}
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Dashboard.GetDashboardByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -226,11 +256,15 @@ func getDashboardList(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Dashboard.GetDashboardList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -261,7 +295,12 @@ func updateDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -272,7 +311,7 @@ func updateDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	overwriteGroupFieldsVal, overwriteGroupFieldsIsSet := d.GetOk("overwrite_group_fields")
 	if overwriteGroupFieldsIsSet {
-		overwriteGroupFields := overwriteGroupFieldsVal.(bool)
+		overwriteGroupFields := utils.ValueAs[bool](overwriteGroupFieldsVal)
 		params.OverwriteGroupFields = &overwriteGroupFields
 	}
 
@@ -287,7 +326,11 @@ func updateDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Dashboard.UpdateDashboardByID(params)
@@ -309,7 +352,10 @@ func updateDashboardById(ctx context.Context, d *schema.ResourceData, m interfac
 }
 
 func resourceDashboardStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the dashboard directly
 	if utils.IsID(d.Id()) {

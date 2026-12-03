@@ -50,7 +50,7 @@ func DeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"checkpoints": {
-			Type: schema.TypeList, //GoType: []*WebsiteCheckPoint  
+			Type: schema.TypeList, //GoType: []*WebsiteCheckPoint
 			Elem: &schema.Resource{
 				Schema: WebsiteCheckPointSchema(),
 			},
@@ -69,7 +69,7 @@ func DeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"collectors": {
-			Type: schema.TypeList, //GoType: []*WebsiteDeviceCollectorInfo  
+			Type: schema.TypeList, //GoType: []*WebsiteDeviceCollectorInfo
 			Elem: &schema.Resource{
 				Schema: WebsiteDeviceCollectorInfoSchema(),
 			},
@@ -342,7 +342,7 @@ func DeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"steps": {
-			Type: schema.TypeList, //GoType: []*UptimeWebCheckStep  
+			Type: schema.TypeList, //GoType: []*UptimeWebCheckStep
 			Elem: &schema.Resource{
 				Schema: UptimeWebCheckStepSchema(),
 			},
@@ -470,7 +470,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"auto_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -499,7 +499,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"checkpoints": {
-			Type: schema.TypeList, //GoType: []*WebsiteCheckPoint 
+			Type: schema.TypeList, //GoType: []*WebsiteCheckPoint
 			Elem: &schema.Resource{
 				Schema: WebsiteCheckPointSchema(),
 			},
@@ -518,7 +518,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"collectors": {
-			Type: schema.TypeList, //GoType: []*WebsiteDeviceCollectorInfo 
+			Type: schema.TypeList, //GoType: []*WebsiteDeviceCollectorInfo
 			Elem: &schema.Resource{
 				Schema: WebsiteDeviceCollectorInfoSchema(),
 			},
@@ -547,7 +547,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"custom_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -642,7 +642,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"inherited_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -761,7 +761,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"resource_ids": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -785,7 +785,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"steps": {
-			Type: schema.TypeList, //GoType: []*UptimeWebCheckStep 
+			Type: schema.TypeList, //GoType: []*UptimeWebCheckStep
 			Elem: &schema.Resource{
 				Schema: UptimeWebCheckStepSchema(),
 			},
@@ -809,7 +809,7 @@ func DataSourceDeviceSchema() map[string]*schema.Schema {
 		},
 		
 		"system_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -1100,66 +1100,61 @@ func SetDeviceSubResourceData(m []*models.Device) (d []*map[string]interface{}) 
 }
 
 func DeviceModel(d *schema.ResourceData) *models.Device {
-	alertExpr := d.Get("alert_expr").(string)
-	autoBalancedCollectorGroupID := int32(d.Get("auto_balanced_collector_group_id").(int))
-	checkpointsTempSlice := d.Get("checkpoints").([]interface{})
-	checkpoints := []*models.WebsiteCheckPoint{}
-	for _, val := range checkpointsTempSlice {
-		checkpoints = append(checkpoints, val.(*models.WebsiteCheckPoint))
-	}
-	containsMultiValue := d.Get("contains_multi_value").(bool)
-	currentCollectorID := int32(d.Get("current_collector_id").(int))
-	currentLogCollectorID := int32(d.Get("current_log_collector_id").(int))
+	alertExpr := utils.ResourceValue[string](d, "alert_expr")
+	autoBalancedCollectorGroupID := int32(utils.ResourceValue[int](d, "auto_balanced_collector_group_id"))
+	checkpointsTempSlice := utils.InterfaceSliceFromValue(d.Get("checkpoints"))
+	checkpoints := utils.TypedElems[*models.WebsiteCheckPoint](checkpointsTempSlice)
+	containsMultiValue := utils.ResourceValue[bool](d, "contains_multi_value")
+	currentCollectorID := int32(utils.ResourceValue[int](d, "current_collector_id"))
+	currentLogCollectorID := int32(utils.ResourceValue[int](d, "current_log_collector_id"))
 	customProperties := utils.GetPropertiesFromResource(d, "custom_properties")
-	description := d.Get("description").(string)
-	deviceType := int32(d.Get("device_type").(int))
-	disableAlerting := d.Get("disable_alerting").(bool)
-	displayName := d.Get("display_name").(string)
-	domain := d.Get("domain").(string)
-	enableNetflow := d.Get("enable_netflow").(bool)
-	globalSmAlertCond := int32(d.Get("global_sm_alert_cond").(int))
-	groupIds := utils.ConvertSetToInt32Slice(d.Get("group_ids").([]interface{}))
-	host := d.Get("host").(string)
-	hostGroupIds := d.Get("host_group_ids").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	ignoreSSL := d.Get("ignore_s_s_l").(bool)
-	individualAlertLevel := d.Get("individual_alert_level").(string)
-	individualSmAlertEnable := d.Get("individual_sm_alert_enable").(bool)
-	isInternal := d.Get("is_internal").(bool)
-	isPreferredLogCollectorConfigured := d.Get("is_preferred_log_collector_configured").(bool)
-	link := d.Get("link").(string)
-	logCollectorID := int32(d.Get("log_collector_id").(int))
-	name := d.Get("name").(string)
-	needStcGrpAndSortedCP := d.Get("need_stc_grp_and_sorted_c_p").(bool)
-	netflowCollectorID := int32(d.Get("netflow_collector_id").(int))
-	op := d.Get("op").(string)
-	overallAlertLevel := d.Get("overall_alert_level").(string)
-	pageLoadAlertTimeInMS := int32(d.Get("page_load_alert_time_in_m_s").(int))
-	percentPktsNotReceiveInTime := int32(d.Get("percent_pkts_not_receive_in_time").(int))
-	pollingInterval := int32(d.Get("polling_interval").(int))
-	preferredCollectorID := int32(d.Get("preferred_collector_id").(int))
-	relatedDeviceID := int32(d.Get("related_device_id").(int))
+	description := utils.ResourceValue[string](d, "description")
+	deviceType := int32(utils.ResourceValue[int](d, "device_type"))
+	disableAlerting := utils.ResourceValue[bool](d, "disable_alerting")
+	displayName := utils.ResourceValue[string](d, "display_name")
+	domain := utils.ResourceValue[string](d, "domain")
+	enableNetflow := utils.ResourceValue[bool](d, "enable_netflow")
+	globalSmAlertCond := int32(utils.ResourceValue[int](d, "global_sm_alert_cond"))
+	groupIds := utils.ConvertSetToInt32Slice(d.Get("group_ids"))
+	host := utils.ResourceValue[string](d, "host")
+	hostGroupIds := utils.ResourceValue[string](d, "host_group_ids")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	ignoreSSL := utils.ResourceValue[bool](d, "ignore_s_s_l")
+	individualAlertLevel := utils.ResourceValue[string](d, "individual_alert_level")
+	individualSmAlertEnable := utils.ResourceValue[bool](d, "individual_sm_alert_enable")
+	isInternal := utils.ResourceValue[bool](d, "is_internal")
+	isPreferredLogCollectorConfigured := utils.ResourceValue[bool](d, "is_preferred_log_collector_configured")
+	link := utils.ResourceValue[string](d, "link")
+	logCollectorID := int32(utils.ResourceValue[int](d, "log_collector_id"))
+	name := utils.ResourceValue[string](d, "name")
+	needStcGrpAndSortedCP := utils.ResourceValue[bool](d, "need_stc_grp_and_sorted_c_p")
+	netflowCollectorID := int32(utils.ResourceValue[int](d, "netflow_collector_id"))
+	op := utils.ResourceValue[string](d, "op")
+	overallAlertLevel := utils.ResourceValue[string](d, "overall_alert_level")
+	pageLoadAlertTimeInMS := int32(utils.ResourceValue[int](d, "page_load_alert_time_in_m_s"))
+	percentPktsNotReceiveInTime := int32(utils.ResourceValue[int](d, "percent_pkts_not_receive_in_time"))
+	pollingInterval := int32(utils.ResourceValue[int](d, "polling_interval"))
+	preferredCollectorID := int32(utils.ResourceValue[int](d, "preferred_collector_id"))
+	relatedDeviceID := int32(utils.ResourceValue[int](d, "related_device_id"))
 	resourceIds := utils.GetPropertiesFromResource(d, "resource_ids")
-	schema := d.Get("schema").(string)
+	schema := utils.ResourceValue[string](d, "schema")
 	steps := utils.GetPropFromUptimeSteps(d, "steps")
-	stopMonitoring := d.Get("stop_monitoring").(bool)
-	syntheticsCollectorIds := utils.ConvertSetToInt32Slice(d.Get("synthetics_collector_ids").([]interface{}))
+	stopMonitoring := utils.ResourceValue[bool](d, "stop_monitoring")
+	syntheticsCollectorIds := utils.ConvertSetToInt32Slice(d.Get("synthetics_collector_ids"))
 	var template *models.JSONObject = nil
-	templateInterface, templateIsSet := d.GetOk("template")
-	if templateIsSet {
-		templateMap := templateInterface.([]interface{})[0].(map[string]interface{})
-		template = JSONObjectModel(templateMap)
+	if templateList := utils.InterfaceSliceFromValue(d.Get("template")); len(templateList) > 0 {
+		template = JSONObjectModel(utils.MapFromValue(templateList[0]))
 	}
     testLocation := utils.GetPropFromLocationMap(d, "test_location")
 
 	          
-	timeoutInMSPktsNotReceive := int32(d.Get("timeout_in_m_s_pkts_not_receive").(int))
-	transition := int32(d.Get("transition").(int))
-	triggerSSLExpirationAlert := d.Get("trigger_s_s_l_expiration_alert").(bool)
-	triggerSSLStatusAlert := d.Get("trigger_s_s_l_status_alert").(bool)
-	typeVar := d.Get("type").(string)
-	useDefaultAlertSetting := d.Get("use_default_alert_setting").(bool)
-	useDefaultLocationSetting := d.Get("use_default_location_setting").(bool)
+	timeoutInMSPktsNotReceive := int32(utils.ResourceValue[int](d, "timeout_in_m_s_pkts_not_receive"))
+	transition := int32(utils.ResourceValue[int](d, "transition"))
+	triggerSSLExpirationAlert := utils.ResourceValue[bool](d, "trigger_s_s_l_expiration_alert")
+	triggerSSLStatusAlert := utils.ResourceValue[bool](d, "trigger_s_s_l_status_alert")
+	typeVar := utils.ResourceValue[string](d, "type")
+	useDefaultAlertSetting := utils.ResourceValue[bool](d, "use_default_alert_setting")
+	useDefaultLocationSetting := utils.ResourceValue[bool](d, "use_default_location_setting")
 	
 	return &models.Device {
 		AlertExpr: alertExpr,

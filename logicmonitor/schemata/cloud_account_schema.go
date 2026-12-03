@@ -146,21 +146,21 @@ func SetCloudAccountSubResourceData(m []*models.CloudAccount) (d []*map[string]i
 
 func CloudAccountModel(d map[string]interface{}) *models.CloudAccount {
 	// assume that the incoming map only contains the relevant resource data
-	accountID := d["account_id"].(string)
-	assumedRoleArn := d["assumed_role_arn"].(string)
-	clientID := d["client_id"].(string)
-	collectorDescription := d["collector_description"].(string)
-	country := d["country"].(string)
-	externalID := d["external_id"].(string)
-	privateKey := d["private_key"].(string)
-	projectID := d["project_id"].(string)
-	schedule := d["schedule"].(string)
-	secretKey := d["secret_key"].(string)
-	serviceAccountKey := d["service_account_key"].(string)
-	subscriptionIds := d["subscription_ids"].(string)
-	tenancyID := d["tenancy_id"].(string)
-	tenantID := d["tenant_id"].(string)
-	userID := d["user_id"].(string)
+	accountID := utils.StringFromMap(d, "account_id")
+	assumedRoleArn := utils.StringFromMap(d, "assumed_role_arn")
+	clientID := utils.StringFromMap(d, "client_id")
+	collectorDescription := utils.StringFromMap(d, "collector_description")
+	country := utils.StringFromMap(d, "country")
+	externalID := utils.StringFromMap(d, "external_id")
+	privateKey := utils.StringFromMap(d, "private_key")
+	projectID := utils.StringFromMap(d, "project_id")
+	schedule := utils.StringFromMap(d, "schedule")
+	secretKey := utils.StringFromMap(d, "secret_key")
+	serviceAccountKey := utils.StringFromMap(d, "service_account_key")
+	subscriptionIds := utils.StringFromMap(d, "subscription_ids")
+	tenancyID := utils.StringFromMap(d, "tenancy_id")
+	tenantID := utils.StringFromMap(d, "tenant_id")
+	userID := utils.StringFromMap(d, "user_id")
 	
 	return &models.CloudAccount {
 		AccountID: accountID,

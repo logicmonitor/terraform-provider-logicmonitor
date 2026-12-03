@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -64,10 +65,10 @@ func SetAccessGroupSubResourceData(m []*models.AccessGroup) (d []*map[string]int
 
 func AccessGroupModel(d map[string]interface{}) *models.AccessGroup {
 	// assume that the incoming map only contains the relevant resource data
-	description := d["description"].(string)
-	id := int32(d["id"].(int))
-	name := d["name"].(string)
-	tenantID := d["tenant_id"].(string)
+	description := utils.StringFromMap(d, "description")
+	id := int32(utils.IntFromMap(d, "id"))
+	name := utils.StringFromMap(d, "name")
+	tenantID := utils.StringFromMap(d, "tenant_id")
 	
 	return &models.AccessGroup {
 		Description: description,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func DeviceGroupClusterAlertConfPaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*DeviceGroupClusterAlertConf  
+			Type: schema.TypeList, //GoType: []*DeviceGroupClusterAlertConf
 			Elem: &schema.Resource{
 				Schema: DeviceGroupClusterAlertConfSchema(),
 			},
@@ -44,7 +45,7 @@ func SetDeviceGroupClusterAlertConfPaginationResponseSubResourceData(m []*models
 
 func DeviceGroupClusterAlertConfPaginationResponseModel(d map[string]interface{}) *models.DeviceGroupClusterAlertConfPaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.DeviceGroupClusterAlertConf)
+	items := utils.TypedSlice[*models.DeviceGroupClusterAlertConf](d["items"])
 	
 	return &models.DeviceGroupClusterAlertConfPaginationResponse {
 		Items: items,

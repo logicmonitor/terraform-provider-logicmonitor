@@ -2,6 +2,7 @@ package schemata
 
 import (
 	"strconv"
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -120,10 +121,10 @@ func SetActionChainSubResourceData(m []*models.ActionChain) (d []*map[string]int
 }
 
 func ActionChainModel(d *schema.ResourceData) *models.ActionChain {
-	description := d.Get("description").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	stagesTempSlice := d.Get("stages").([]interface{})
+	description := utils.ResourceValue[string](d, "description")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	stagesTempSlice := utils.InterfaceSliceFromValue(d.Get("stages"))
 	stages := []*models.Stage{}
 	for _, val := range stagesTempSlice {
 		if m, ok := val.(map[string]interface{}); ok {

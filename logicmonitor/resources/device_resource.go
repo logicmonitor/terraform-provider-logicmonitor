@@ -62,14 +62,18 @@ func getDeviceListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.Device
 	var total int32
@@ -96,8 +100,12 @@ func getDeviceListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDeviceListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDeviceSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDeviceListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for device")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDeviceSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,7 @@ func addDevice(ctx context.Context, d *schema.ResourceData, m interface{}) diag.
 
 	addFromWizardVal, addFromWizardIsSet := d.GetOk("add_from_wizard")
 	if addFromWizardIsSet {
-		addFromWizard := addFromWizardVal.(bool)
+		addFromWizard := utils.ValueAs[bool](addFromWizardVal)
 		params.AddFromWizard = &addFromWizard
 	}
 
@@ -128,26 +136,30 @@ func addDevice(ctx context.Context, d *schema.ResourceData, m interface{}) diag.
 
 	endVal, endIsSet := d.GetOk("end")
 	if endIsSet {
-		params.End = endVal.(*int64)
+		params.End = utils.ValueAs[*int64](endVal)
 	}
 
 	needStcGrpAndSortedCPVal, needStcGrpAndSortedCPIsSet := d.GetOk("need_stc_grp_and_sorted_c_p")
 	if needStcGrpAndSortedCPIsSet {
-		needStcGrpAndSortedCP := needStcGrpAndSortedCPVal.(bool)
+		needStcGrpAndSortedCP := utils.ValueAs[bool](needStcGrpAndSortedCPVal)
 		params.NeedStcGrpAndSortedCP = &needStcGrpAndSortedCP
 	}
 
 	netflowFilterVal, netflowFilterIsSet := d.GetOk("netflow_filter")
 	if netflowFilterIsSet {
-		params.NetflowFilter = netflowFilterVal.(*string)
+		params.NetflowFilter = utils.ValueAs[*string](netflowFilterVal)
 	}
 
 	startVal, startIsSet := d.GetOk("start")
 	if startIsSet {
-		params.Start = startVal.(*int64)
+		params.Start = utils.ValueAs[*int64](startVal)
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Device.AddDevice(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -175,17 +187,22 @@ func deleteDeviceById(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	deleteHardVal, deleteHardIsSet := d.GetOk("delete_hard")
 	if deleteHardIsSet {
-		params.DeleteHard = deleteHardVal.(*bool)
+		params.DeleteHard = utils.ValueAs[*bool](deleteHardVal)
 	}
 
 	endVal, endIsSet := d.GetOk("end")
 	if endIsSet {
-		params.End = endVal.(*int64)
+		params.End = utils.ValueAs[*int64](endVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -196,15 +213,19 @@ func deleteDeviceById(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	netflowFilterVal, netflowFilterIsSet := d.GetOk("netflow_filter")
 	if netflowFilterIsSet {
-		params.NetflowFilter = netflowFilterVal.(*string)
+		params.NetflowFilter = utils.ValueAs[*string](netflowFilterVal)
 	}
 
 	startVal, startIsSet := d.GetOk("start")
 	if startIsSet {
-		params.Start = startVal.(*int64)
+		params.Start = utils.ValueAs[*int64](startVal)
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Device.DeleteDeviceByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -229,17 +250,22 @@ func getDeviceById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 
 	endVal, endIsSet := d.GetOk("end")
 	if endIsSet {
-		params.End = endVal.(*int64)
+		params.End = utils.ValueAs[*int64](endVal)
 	}
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -250,21 +276,25 @@ func getDeviceById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 
 	needStcGrpAndSortedCPVal, needStcGrpAndSortedCPIsSet := d.GetOk("need_stc_grp_and_sorted_c_p")
 	if needStcGrpAndSortedCPIsSet {
-		needStcGrpAndSortedCP := needStcGrpAndSortedCPVal.(bool)
+		needStcGrpAndSortedCP := utils.ValueAs[bool](needStcGrpAndSortedCPVal)
 		params.NeedStcGrpAndSortedCP = &needStcGrpAndSortedCP
 	}
 
 	netflowFilterVal, netflowFilterIsSet := d.GetOk("netflow_filter")
 	if netflowFilterIsSet {
-		params.NetflowFilter = netflowFilterVal.(*string)
+		params.NetflowFilter = utils.ValueAs[*string](netflowFilterVal)
 	}
 
 	startVal, startIsSet := d.GetOk("start")
 	if startIsSet {
-		params.Start = startVal.(*int64)
+		params.Start = utils.ValueAs[*int64](startVal)
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Device.GetDeviceByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -289,11 +319,15 @@ func getDeviceList(ctx context.Context, d *schema.ResourceData, m interface{}) d
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Device.GetDeviceList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -324,12 +358,17 @@ func updateDevice(ctx context.Context, d *schema.ResourceData, m interface{}) di
 
 	endVal, endIsSet := d.GetOk("end")
 	if endIsSet {
-		params.End = endVal.(*int64)
+		params.End = utils.ValueAs[*int64](endVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -340,23 +379,23 @@ func updateDevice(ctx context.Context, d *schema.ResourceData, m interface{}) di
 
 	needStcGrpAndSortedCPVal, needStcGrpAndSortedCPIsSet := d.GetOk("need_stc_grp_and_sorted_c_p")
 	if needStcGrpAndSortedCPIsSet {
-		needStcGrpAndSortedCP := needStcGrpAndSortedCPVal.(bool)
+		needStcGrpAndSortedCP := utils.ValueAs[bool](needStcGrpAndSortedCPVal)
 		params.NeedStcGrpAndSortedCP = &needStcGrpAndSortedCP
 	}
 
 	netflowFilterVal, netflowFilterIsSet := d.GetOk("netflow_filter")
 	if netflowFilterIsSet {
-		params.NetflowFilter = netflowFilterVal.(*string)
+		params.NetflowFilter = utils.ValueAs[*string](netflowFilterVal)
 	}
 
 	opTypeVal, opTypeIsSet := d.GetOk("op_type")
 	if opTypeIsSet {
-		params.OpType = opTypeVal.(*string)
+		params.OpType = utils.ValueAs[*string](opTypeVal)
 	}
 
 	startVal, startIsSet := d.GetOk("start")
 	if startIsSet {
-		params.Start = startVal.(*int64)
+		params.Start = utils.ValueAs[*int64](startVal)
 	}
 
 	// list of available properties
@@ -370,7 +409,11 @@ func updateDevice(ctx context.Context, d *schema.ResourceData, m interface{}) di
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Device.UpdateDevice(params)
@@ -392,7 +435,10 @@ func updateDevice(ctx context.Context, d *schema.ResourceData, m interface{}) di
 }
 
 func resourceDeviceStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the device directly
 	if utils.IsID(d.Id()) {

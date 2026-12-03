@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func TableWidgetColumnSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"alternate_data_points": {
-			Type: schema.TypeList, //GoType: []*TableWidgetDataPoint  
+			Type: schema.TypeList, //GoType: []*TableWidgetDataPoint
 			Elem: &schema.Resource{
 				Schema: TableWidgetDataPointSchema(),
 			},
@@ -95,21 +96,21 @@ func SetTableWidgetColumnSubResourceData(m []*models.TableWidgetColumn) (d []*ma
 
 func TableWidgetColumnModel(d map[string]interface{}) *models.TableWidgetColumn {
 	// assume that the incoming map only contains the relevant resource data
-	alternateDataPoints := d["alternate_data_points"].([]*models.TableWidgetDataPoint)
-	columnName := d["column_name"].(string)
+	alternateDataPoints := utils.TypedSlice[*models.TableWidgetDataPoint](d["alternate_data_points"])
+	columnName := utils.StringFromMap(d, "column_name")
 	var dataPoint *models.TableWidgetDataPoint = nil
-	dataPointList := d["data_point"].([]interface{})
+	dataPointList := utils.InterfaceSliceFromValue(d["data_point"])
 	if len(dataPointList) > 0 { // len(nil) = 0
-		dataPoint = TableWidgetDataPointModel(dataPointList[0].(map[string]interface{}))
+		dataPoint = TableWidgetDataPointModel(utils.MapFromValue(dataPointList[0]))
 	}
-	enableForecast := d["enable_forecast"].(bool)
-	id := d["id"].(string)
-	index := int32(d["index"].(int))
-	position := int32(d["position"].(int))
-	propertiesOptions := d["properties_options"].(string)
-	roundingDecimal := int32(d["rounding_decimal"].(int))
-	rpn := d["rpn"].(string)
-	unitLabel := d["unit_label"].(string)
+	enableForecast := utils.BoolFromMap(d, "enable_forecast")
+	id := utils.StringFromMap(d, "id")
+	index := int32(utils.IntFromMap(d, "index"))
+	position := int32(utils.IntFromMap(d, "position"))
+	propertiesOptions := utils.StringFromMap(d, "properties_options")
+	roundingDecimal := int32(utils.IntFromMap(d, "rounding_decimal"))
+	rpn := utils.StringFromMap(d, "rpn")
+	unitLabel := utils.StringFromMap(d, "unit_label")
 	
 	return &models.TableWidgetColumn {
 		AlternateDataPoints: alternateDataPoints,

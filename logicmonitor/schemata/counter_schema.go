@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetCounterSubResourceData(m []*models.Counter) (d []*map[string]interface{}
 
 func CounterModel(d map[string]interface{}) *models.Counter {
 	// assume that the incoming map only contains the relevant resource data
-	appliesTo := d["applies_to"].(string)
-	name := d["name"].(string)
+	appliesTo := utils.StringFromMap(d, "applies_to")
+	name := utils.StringFromMap(d, "name")
 	
 	return &models.Counter {
 		AppliesTo: appliesTo,

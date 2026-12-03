@@ -56,7 +56,11 @@ func getWidgetList(ctx context.Context, d *schema.ResourceData, m interface{}) d
 		}
 		filter = &s
 	}
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 	respModel, err := apiClient.PolymorphicRESTList(ctx, "/dashboard/widgets", filter)
 	log.Printf("[TRACE] widget list response: %v", respModel)
 	if err != nil {
@@ -107,7 +111,11 @@ func getWidgetListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	allItems := []interface{}{}
 	var total int32
@@ -150,8 +158,12 @@ func getWidgetListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceWidgetListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(allItems, itemSchema)
+	itemResource, ok := schemata.DataSourceWidgetListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for widget")...)
+		return diags
+	}
+	items := utils.ConformToSchema(allItems, itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -168,8 +180,16 @@ func getWidgetListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 
 func getWidgetById(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
 	var diags diag.Diagnostics
-	id, _ := strconv.Atoi(d.Id())
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	id, err := strconv.Atoi(d.Id())
+	if err != nil {
+		diags = append(diags, diag.Errorf("id %q is not an integer: %s", d.Id(), err)...)
+		return diags
+	}
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 	path := fmt.Sprintf("/dashboard/widgets/%d", id)
 	respModel, err := apiClient.PolymorphicREST(ctx, http.MethodGet, path, nil)
 	log.Printf("[TRACE] widget get response: %v", respModel)
@@ -194,7 +214,11 @@ func addWidget(ctx context.Context, d *schema.ResourceData, m interface{}) diag.
 		diags = append(diags, diag.Errorf("payload: %s", err)...)
 		return diags
 	}
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 	respModel, err := apiClient.PolymorphicREST(ctx, http.MethodPost, "/dashboard/widgets", payload)
 	log.Printf("[TRACE] widget create response: %v", respModel)
 	if err != nil {
@@ -214,8 +238,16 @@ func updateWidgetById(ctx context.Context, d *schema.ResourceData, m interface{}
 		diags = append(diags, diag.Errorf("payload: %s", err)...)
 		return diags
 	}
-	apiClient := m.(*client.LogicMonitorRESTAPI)
-	id, _ := strconv.Atoi(d.Id())
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
+	id, err := strconv.Atoi(d.Id())
+	if err != nil {
+		diags = append(diags, diag.Errorf("id %q is not an integer: %s", d.Id(), err)...)
+		return diags
+	}
 	path := fmt.Sprintf("/dashboard/widgets/%d", id)
 	respModel, err := apiClient.PolymorphicREST(ctx, http.MethodPut, path, payload)
 	log.Printf("[TRACE] widget update response: %v", respModel)
@@ -239,7 +271,11 @@ func deleteWidgetById(ctx context.Context, d *schema.ResourceData, m interface{}
 		diags = append(diags, diag.Errorf("invalid id: %s", err)...)
 		return diags
 	}
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 	path := fmt.Sprintf("/dashboard/widgets/%d", id)
 	_, err = apiClient.PolymorphicREST(ctx, http.MethodDelete, path, nil)
 	if err != nil {
@@ -256,7 +292,10 @@ func deleteWidgetById(ctx context.Context, d *schema.ResourceData, m interface{}
 }
 
 func resourceWidgetStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	apiClient := m.(*client.LogicMonitorRESTAPI)
+	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 	if utils.IsID(d.Id()) {
 		id, err := strconv.Atoi(d.Id())
 		if err != nil {

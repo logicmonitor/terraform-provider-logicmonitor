@@ -81,6 +81,16 @@ output "devices" {
           raw_data_field_name = "string"
           post_processor_method = "aggregation"
           post_processor_param = "{\"version\":\"1.0\",\"expression\":{\"funcName\":\"mean\",\"dataSourceName\":\"AWS_Cognito_GlobalAPICallStats\",\"dataPointName\":\"CallCountTotal\"},\"dataLack\":\"ignore\"}"
+          # Set any of the following to "" (or false) to clear it
+          user_param1 = ""
+          user_param2 = ""
+          user_param3 = ""
+          origin_id = ""
+          ad_adv_setting_enabled = false
+          warn_ad_adv_setting = ""
+          error_ad_adv_setting = ""
+          critical_ad_adv_setting = ""
+          enable_anomaly_alert_suppression = ""
       }]
   display_name = "Testdemo"
   collector_attribute = [{

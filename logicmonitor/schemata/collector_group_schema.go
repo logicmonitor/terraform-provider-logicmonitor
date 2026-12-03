@@ -101,7 +101,7 @@ func DataSourceCollectorGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"custom_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -214,13 +214,13 @@ func SetCollectorGroupSubResourceData(m []*models.CollectorGroup) (d []*map[stri
 }
 
 func CollectorGroupModel(d *schema.ResourceData) *models.CollectorGroup {
-	autoBalance := d.Get("auto_balance").(bool)
-	autoBalanceInstanceCountThreshold := int32(d.Get("auto_balance_instance_count_threshold").(int))
-	autoBalanceStrategy := d.Get("auto_balance_strategy").(string)
+	autoBalance := utils.ResourceValue[bool](d, "auto_balance")
+	autoBalanceInstanceCountThreshold := int32(utils.ResourceValue[int](d, "auto_balance_instance_count_threshold"))
+	autoBalanceStrategy := utils.ResourceValue[string](d, "auto_balance_strategy")
 	customProperties := utils.GetPropertiesFromResource(d, "custom_properties")
-	description := d.Get("description").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
+	description := utils.ResourceValue[string](d, "description")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
 	
 	return &models.CollectorGroup {
 		AutoBalance: autoBalance,

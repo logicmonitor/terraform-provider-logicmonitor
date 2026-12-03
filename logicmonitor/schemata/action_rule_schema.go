@@ -72,7 +72,7 @@ func ActionRuleSchema() map[string]*schema.Schema {
 		},
 		
 		"resource_properties": {
-			Type: schema.TypeList, //GoType: []*DeviceProperty  
+			Type: schema.TypeList, //GoType: []*DeviceProperty
 			Elem: &schema.Resource{
 				Schema: DevicePropertySchema(),
 			},
@@ -152,7 +152,7 @@ func DataSourceActionRuleSchema() map[string]*schema.Schema {
 		},
 		
 		"resource_properties": {
-			Type: schema.TypeList, //GoType: []*DeviceProperty 
+			Type: schema.TypeList, //GoType: []*DeviceProperty
 			Elem: &schema.Resource{
 				Schema: DevicePropertySchema(),
 			},
@@ -233,17 +233,17 @@ func SetActionRuleSubResourceData(m []*models.ActionRule) (d []*map[string]inter
 }
 
 func ActionRuleModel(d *schema.ResourceData) *models.ActionRule {
-	actionChainID := int32(d.Get("action_chain_id").(int))
-	datapoint := d.Get("datapoint").(string)
-	datasource := d.Get("datasource").(string)
-	deviceGroups := utils.ConvertSetToStringSlice(d.Get("device_groups").(*schema.Set))
-	devices := utils.ConvertSetToStringSlice(d.Get("devices").(*schema.Set))
-	enabled := d.Get("enabled").(bool)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	instance := d.Get("instance").(string)
-	levelStr := d.Get("level_str").(string)
-	name := d.Get("name").(string)
-	resourceProperties := utils.GetResourceProperties(d.Get("resource_properties").([]interface{}))
+	actionChainID := int32(utils.ResourceValue[int](d, "action_chain_id"))
+	datapoint := utils.ResourceValue[string](d, "datapoint")
+	datasource := utils.ResourceValue[string](d, "datasource")
+	deviceGroups := utils.StringSliceFromValue(d.Get("device_groups"))
+	devices := utils.StringSliceFromValue(d.Get("devices"))
+	enabled := utils.ResourceValue[bool](d, "enabled")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	instance := utils.ResourceValue[string](d, "instance")
+	levelStr := utils.ResourceValue[string](d, "level_str")
+	name := utils.ResourceValue[string](d, "name")
+	resourceProperties := utils.GetResourceProperties(utils.InterfaceSliceFromValue(d.Get("resource_properties")))
 	
 	return &models.ActionRule {
 		ActionChainID: &actionChainID,

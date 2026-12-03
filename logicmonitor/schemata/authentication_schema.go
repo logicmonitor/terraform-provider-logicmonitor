@@ -50,10 +50,10 @@ func SetAuthenticationSubResourceData(m []*models.Authentication) (d []*map[stri
 
 func AuthenticationModel(d map[string]interface{}) *models.Authentication {
 	// assume that the incoming map only contains the relevant resource data
-	domain := d["domain"].(string)
-	password := d["password"].(string)
-	typeVar := d["type"].(string)
-	userName := d["user_name"].(string)
+	domain := utils.StringFromMap(d, "domain")
+	password := utils.StringFromMap(d, "password")
+	typeVar := utils.StringFromMap(d, "type")
+	userName := utils.StringFromMap(d, "user_name")
 	
 	return &models.Authentication {
 		Domain: domain,

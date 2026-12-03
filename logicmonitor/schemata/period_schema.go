@@ -51,10 +51,10 @@ func SetPeriodSubResourceData(m []*models.Period) (d []*map[string]interface{}) 
 
 func PeriodModel(d map[string]interface{}) *models.Period {
 	// assume that the incoming map only contains the relevant resource data
-	endMinutes := int32(d["end_minutes"].(int))
-	startMinutes := int32(d["start_minutes"].(int))
-	timezone := d["timezone"].(string)
-	weekDays := utils.ConvertSetToInt32Slice(d["weekDays"].([]interface{}))
+	endMinutes := int32(utils.IntFromMap(d, "end_minutes"))
+	startMinutes := int32(utils.IntFromMap(d, "start_minutes"))
+	timezone := utils.StringFromMap(d, "timezone")
+	weekDays := utils.ConvertSetToInt32Slice(d["weekDays"])
 	
 	return &models.Period {
 		EndMinutes: &endMinutes,

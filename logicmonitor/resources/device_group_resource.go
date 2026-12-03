@@ -62,14 +62,18 @@ func getDeviceGroupListAll(ctx context.Context, d *schema.ResourceData, m interf
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.DeviceGroup
 	var total int32
@@ -96,8 +100,12 @@ func getDeviceGroupListAll(ctx context.Context, d *schema.ResourceData, m interf
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDeviceGroupListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDeviceGroupSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDeviceGroupListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for device_group")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDeviceGroupSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addDeviceGroup(ctx context.Context, d *schema.ResourceData, m interface{}) 
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroup.AddDeviceGroup(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -148,17 +160,22 @@ func deleteDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 
 	deleteChildrenVal, deleteChildrenIsSet := d.GetOk("delete_children")
 	if deleteChildrenIsSet {
-		params.DeleteChildren = deleteChildrenVal.(*bool)
+		params.DeleteChildren = utils.ValueAs[*bool](deleteChildrenVal)
 	}
 
 	deleteHardVal, deleteHardIsSet := d.GetOk("delete_hard")
 	if deleteHardIsSet {
-		params.DeleteHard = deleteHardVal.(*bool)
+		params.DeleteHard = utils.ValueAs[*bool](deleteHardVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -167,7 +184,11 @@ func deleteDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroup.DeleteDeviceGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -192,12 +213,17 @@ func getDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interface
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -206,7 +232,11 @@ func getDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interface
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroup.GetDeviceGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -231,11 +261,15 @@ func getDeviceGroupList(ctx context.Context, d *schema.ResourceData, m interface
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroup.GetDeviceGroupList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -266,7 +300,12 @@ func updateDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -286,7 +325,11 @@ func updateDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.DeviceGroup.UpdateDeviceGroupByID(params)
@@ -308,7 +351,10 @@ func updateDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 }
 
 func resourceDeviceGroupStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the device group directly
 	if utils.IsID(d.Id()) {

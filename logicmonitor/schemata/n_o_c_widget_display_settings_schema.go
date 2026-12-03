@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetNOCWidgetDisplaySettingsSubResourceData(m []*models.NOCWidgetDisplaySett
 
 func NOCWidgetDisplaySettingsModel(d map[string]interface{}) *models.NOCWidgetDisplaySettings {
 	// assume that the incoming map only contains the relevant resource data
-	displayAs := d["display_as"].(string)
-	overrideFilter := d["override_filter"].(bool)
-	showFilter := d["show_filter"].(bool)
-	showTypeIcon := d["show_type_icon"].(bool)
+	displayAs := utils.StringFromMap(d, "display_as")
+	overrideFilter := utils.BoolFromMap(d, "override_filter")
+	showFilter := utils.BoolFromMap(d, "show_filter")
+	showTypeIcon := utils.BoolFromMap(d, "show_type_icon")
 	
 	return &models.NOCWidgetDisplaySettings {
 		DisplayAs: displayAs,

@@ -201,7 +201,7 @@ func DeviceGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"sub_groups": {
-			Type: schema.TypeList, //GoType: []*DeviceGroupData  
+			Type: schema.TypeList, //GoType: []*DeviceGroupData
 			Elem: &schema.Resource{
 				Schema: DeviceGroupDataSchema(),
 			},
@@ -269,7 +269,7 @@ func DataSourceDeviceGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"custom_properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -413,7 +413,7 @@ func DataSourceDeviceGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"sub_groups": {
-			Type: schema.TypeList, //GoType: []*DeviceGroupData 
+			Type: schema.TypeList, //GoType: []*DeviceGroupData
 			Elem: &schema.Resource{
 				Schema: DeviceGroupDataSchema(),
 			},
@@ -575,23 +575,21 @@ func filterDeviceGroupCustomProperties(groupType string, customProperties []*mod
 }
 
 func DeviceGroupModel(d *schema.ResourceData) *models.DeviceGroup {
-	appliesTo := d.Get("applies_to").(string)
+	appliesTo := utils.ResourceValue[string](d, "applies_to")
 	customProperties := utils.GetPropertiesFromResource(d, "custom_properties")
-	defaultAutoBalancedCollectorGroupID := int32(d.Get("default_auto_balanced_collector_group_id").(int))
-	defaultCollectorID := int32(d.Get("default_collector_id").(int))
-	description := d.Get("description").(string)
-	disableAlerting := d.Get("disable_alerting").(bool)
-	enableNetflow := d.Get("enable_netflow").(bool)
+	defaultAutoBalancedCollectorGroupID := int32(utils.ResourceValue[int](d, "default_auto_balanced_collector_group_id"))
+	defaultCollectorID := int32(utils.ResourceValue[int](d, "default_collector_id"))
+	description := utils.ResourceValue[string](d, "description")
+	disableAlerting := utils.ResourceValue[bool](d, "disable_alerting")
+	enableNetflow := utils.ResourceValue[bool](d, "enable_netflow")
 	var extra *models.CloudAccountExtra = nil
-	extraInterface, extraIsSet := d.GetOk("extra")
-	if extraIsSet {
-		extraMap := extraInterface.([]interface{})[0].(map[string]interface{})
-		extra = CloudAccountExtraModel(extraMap)
+	if extraList := utils.InterfaceSliceFromValue(d.Get("extra")); len(extraList) > 0 {
+		extra = CloudAccountExtraModel(utils.MapFromValue(extraList[0]))
 	}
-	groupType := d.Get("group_type").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	parentID := int32(d.Get("parent_id").(int))
+	groupType := utils.ResourceValue[string](d, "group_type")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	parentID := int32(utils.ResourceValue[int](d, "parent_id"))
 	
 	return &models.DeviceGroup {
 		AppliesTo: appliesTo,

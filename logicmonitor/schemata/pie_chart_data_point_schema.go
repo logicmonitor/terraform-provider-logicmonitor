@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -100,19 +101,19 @@ func SetPieChartDataPointSubResourceData(m []*models.PieChartDataPoint) (d []*ma
 
 func PieChartDataPointModel(d map[string]interface{}) *models.PieChartDataPoint {
 	// assume that the incoming map only contains the relevant resource data
-	aggregate := d["aggregate"].(bool)
-	aggregateFunction := d["aggregate_function"].(string)
-	dataPointID := int32(d["data_point_id"].(int))
-	dataPointName := d["data_point_name"].(string)
-	dataSourceFullName := d["data_source_full_name"].(string)
-	dataSourceID := int32(d["data_source_id"].(int))
-	deviceDisplayName := d["device_display_name"].(string)
-	deviceGroupFullPath := d["device_group_full_path"].(string)
-	globMode := d["glob_mode"].(bool)
-	instanceName := d["instance_name"].(string)
-	name := d["name"].(string)
-	top10 := d["top10"].(bool)
-	typeVar := d["type"].(string)
+	aggregate := utils.BoolFromMap(d, "aggregate")
+	aggregateFunction := utils.StringFromMap(d, "aggregate_function")
+	dataPointID := int32(utils.IntFromMap(d, "data_point_id"))
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	dataSourceFullName := utils.StringFromMap(d, "data_source_full_name")
+	dataSourceID := int32(utils.IntFromMap(d, "data_source_id"))
+	deviceDisplayName := utils.StringFromMap(d, "device_display_name")
+	deviceGroupFullPath := utils.StringFromMap(d, "device_group_full_path")
+	globMode := utils.BoolFromMap(d, "glob_mode")
+	instanceName := utils.StringFromMap(d, "instance_name")
+	name := utils.StringFromMap(d, "name")
+	top10 := utils.BoolFromMap(d, "top10")
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.PieChartDataPoint {
 		Aggregate: aggregate,

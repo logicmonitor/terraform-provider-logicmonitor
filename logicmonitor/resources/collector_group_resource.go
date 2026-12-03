@@ -62,14 +62,18 @@ func getCollectorGroupListAll(ctx context.Context, d *schema.ResourceData, m int
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.CollectorGroup
 	var total int32
@@ -96,8 +100,12 @@ func getCollectorGroupListAll(ctx context.Context, d *schema.ResourceData, m int
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceCollectorGroupListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetCollectorGroupSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceCollectorGroupListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for collector_group")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetCollectorGroupSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addCollectorGroup(ctx context.Context, d *schema.ResourceData, m interface{
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.CollectorGroup.AddCollectorGroup(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -148,7 +160,12 @@ func deleteCollectorGroupById(ctx context.Context, d *schema.ResourceData, m int
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -157,7 +174,11 @@ func deleteCollectorGroupById(ctx context.Context, d *schema.ResourceData, m int
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.CollectorGroup.DeleteCollectorGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -182,12 +203,17 @@ func getCollectorGroupById(ctx context.Context, d *schema.ResourceData, m interf
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -196,7 +222,11 @@ func getCollectorGroupById(ctx context.Context, d *schema.ResourceData, m interf
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.CollectorGroup.GetCollectorGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -221,11 +251,15 @@ func getCollectorGroupList(ctx context.Context, d *schema.ResourceData, m interf
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.CollectorGroup.GetCollectorGroupList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -256,13 +290,18 @@ func updateCollectorGroupById(ctx context.Context, d *schema.ResourceData, m int
 
 	forceUpdateFailedOverDevicesVal, forceUpdateFailedOverDevicesIsSet := d.GetOk("force_update_failed_over_devices")
 	if forceUpdateFailedOverDevicesIsSet {
-		forceUpdateFailedOverDevices := forceUpdateFailedOverDevicesVal.(bool)
+		forceUpdateFailedOverDevices := utils.ValueAs[bool](forceUpdateFailedOverDevicesVal)
 		params.ForceUpdateFailedOverDevices = &forceUpdateFailedOverDevices
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -282,7 +321,11 @@ func updateCollectorGroupById(ctx context.Context, d *schema.ResourceData, m int
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.CollectorGroup.UpdateCollectorGroupByID(params)
@@ -304,7 +347,10 @@ func updateCollectorGroupById(ctx context.Context, d *schema.ResourceData, m int
 }
 
 func resourceCollectorGroupStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the collector group directly
 	if utils.IsID(d.Id()) {

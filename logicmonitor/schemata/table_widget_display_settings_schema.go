@@ -9,7 +9,7 @@ import (
 func TableWidgetDisplaySettingsSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"columns_v4": {
-			Type: schema.TypeList, //GoType: []*TableWidgetColumn  
+			Type: schema.TypeList, //GoType: []*TableWidgetColumn
 			Elem: &schema.Resource{
 				Schema: TableWidgetColumnSchema(),
 			},
@@ -59,11 +59,11 @@ func SetTableWidgetDisplaySettingsSubResourceData(m []*models.TableWidgetDisplay
 
 func TableWidgetDisplaySettingsModel(d map[string]interface{}) *models.TableWidgetDisplaySettings {
 	// assume that the incoming map only contains the relevant resource data
-	columnsV4 := d["columns_v4"].([]*models.TableWidgetColumn)
-	overrideFilter := d["override_filter"].(bool)
-	pageSize := d["page_size"].(string)
-	propertyColumns := utils.ConvertSetToStringSlice(d["property_columns"].(*schema.Set))
-	showFilter := d["show_filter"].(bool)
+	columnsV4 := utils.TypedSlice[*models.TableWidgetColumn](d["columns_v4"])
+	overrideFilter := utils.BoolFromMap(d, "override_filter")
+	pageSize := utils.StringFromMap(d, "page_size")
+	propertyColumns := utils.StringSliceFromValue(d["property_columns"])
+	showFilter := utils.BoolFromMap(d, "show_filter")
 	
 	return &models.TableWidgetDisplaySettings {
 		ColumnsV4: columnsV4,

@@ -7,8 +7,6 @@ description: |-
 ---
 
 # logicmonitor_datasource
-
-
 Provides a LogicMonitor datasource resource. This can be used to create and manage LogicMonitor datasources.
 
 ## Example Usage
@@ -22,6 +20,11 @@ resource "logicmonitor_datasource" "my_datasource" {
     delete_inactive_instance = true
     method {
     name = "ad_script"
+    }
+    # Optional. Omit after import to keep the portal discovery script.
+    ad_script {
+      type = "embed"
+      groovy_script = "println 'discover'"
     }
     instance_auto_group_method = "none"
     instance_auto_group_method_params = ""
@@ -61,8 +64,18 @@ resource "logicmonitor_datasource" "my_datasource" {
     alert_expr_note = "string"
     type = 2
     raw_data_field_name = "string"
+    user_param1 = "1.3.6.1.2.1.1.1.0"
     post_processor_method = "aggregation"
     post_processor_param = "{\"version\":\"1.0\",\"expression\":{\"funcName\":\"mean\",\"dataSourceName\":\"AWS_Cognito_GlobalAPICallStats\",\"dataPointName\":\"CallCountTotal\"},\"dataLack\":\"ignore\"}"
+    # Set any of the following to "" (or false) to clear it
+    user_param2 = ""
+    user_param3 = ""
+    origin_id = ""
+    ad_adv_setting_enabled = false
+    warn_ad_adv_setting = ""
+    error_ad_adv_setting = ""
+    critical_ad_adv_setting = ""
+    enable_anomaly_alert_suppression = ""
 
    }
   ]
@@ -125,6 +138,15 @@ The following arguments are **optional**:
   + `alertExprNote` - alert expression note
   + `name` - The datapoint name
   + `alertExpr` - The alert threshold define for the datapoint. e.g.  60 80 90 mean it will: trigger warn alert if value  60 trigger error alert if value  80 trigger critical alert if value  90
+  + `userParam1` - The first user parameter will be used to fetch the datapoint value. e.g. snmp oid. Set to "" to clear
+  + `userParam2` - The second user parameter will be used to fetch the datapoint value. Set to "" to clear
+  + `userParam3` - The third user parameter will be used to fetch the datapoint value. Set to "" to clear
+  + `originId` - Portable id for origin tracking
+  + `adAdvSettingEnabled` - The AD advance setting enable flag. Set to false to disable
+  + `warnAdAdvSetting` - Enable anomaly detection advance setting for WARN severity. Set to "" to clear
+  + `errorAdAdvSetting` - Enable anomaly detection advance setting for ERROR severity. Set to "" to clear
+  + `criticalAdAdvSetting` - Enable anomaly detection advance setting for CRITICAL severity. Set to "" to clear
+  + `enableAnomalyAlertSuppression` - Expression of anomaly detection setting, split by comma. Set to "" to clear
 * `description` - The description for the LMModule (string)
 * `display_name` - The data source display name (string)
 * `enable_auto_discovery` - Enable Auto Discovery or not when this data source has multi instance: false|true (bool)

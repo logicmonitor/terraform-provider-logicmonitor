@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -28,7 +29,7 @@ func SetCollectorAttributeSubResourceData(m []*models.CollectorAttribute) (d []*
 
 func CollectorAttributeModel(d map[string]interface{}) *models.CollectorAttribute {
 	// assume that the incoming map only contains the relevant resource data
-	name := d["name"].(string)
+	name := utils.StringFromMap(d, "name")
 	
 	return &models.CollectorAttribute {
 		Name: &name,

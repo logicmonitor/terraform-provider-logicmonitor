@@ -19,6 +19,9 @@ import (
 // swagger:model DataPoint
 type DataPoint struct {
 
+	// The AD advance setting enable flag
+	AdAdvSettingEnabled bool `json:"adAdvSettingEnabled,omitempty"`
+
 	// The customized alert message body define.  Empty string mean we will use the define in default template
 	AlertBody string `json:"alertBody,omitempty"`
 
@@ -43,11 +46,20 @@ type DataPoint struct {
 	// The count that the alert must exist for this many poll cycles before it will be triggered
 	AlertTransitionInterval int32 `json:"alertTransitionInterval,omitempty"`
 
+	// Enable anomaly detection advance setting for CRITICAL severity
+	CriticalAdAdvSetting string `json:"criticalAdAdvSetting,omitempty"`
+
 	// The data value type. The values can be 1-8 (1:boolean, 2:byte, 3:short, 4:int, 5:long, 6:float, 7:double, 8:ulong)
 	DataType int32 `json:"dataType,omitempty"`
 
 	// The datapoint description
 	Description string `json:"description,omitempty"`
+
+	// Expression of anomaly detection setting, split by comma
+	EnableAnomalyAlertSuppression string `json:"enableAnomalyAlertSuppression,omitempty"`
+
+	// Enable anomaly detection advance setting for ERROR severity
+	ErrorAdAdvSetting string `json:"errorAdAdvSetting,omitempty"`
 
 	// The max digits of the data value
 	MaxDigits int32 `json:"maxDigits,omitempty"`
@@ -62,6 +74,9 @@ type DataPoint struct {
 	// Required: true
 	Name *string `json:"name"`
 
+	// Portable id for origin tracking
+	OriginID string `json:"originId,omitempty"`
+
 	// The post processor method for the data value. Currently support complex expression and groovy.
 	PostProcessorMethod string `json:"postProcessorMethod,omitempty"`
 
@@ -73,6 +88,18 @@ type DataPoint struct {
 
 	// The data metric type. The values can be 0-7 (0:unknown, 1:counter, 2:gauge, 3:derive, 5:status, 6:compute, 7:counter32, 8:counter64)
 	Type int32 `json:"type,omitempty"`
+
+	// The first user parameter will be used to fetch the datapoint value. e.g. snmp oid
+	UserParam1 string `json:"userParam1,omitempty"`
+
+	// The second user parameter will be used to fetch the datapoint value
+	UserParam2 string `json:"userParam2,omitempty"`
+
+	// The third user parameter will be used to fetch the datapoint value
+	UserParam3 string `json:"userParam3,omitempty"`
+
+	// Enable anomaly detection advance setting for WARN severity
+	WarnAdAdvSetting string `json:"warnAdAdvSetting,omitempty"`
 }
 
 // Validate validates this data point

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetNameAndValueSubResourceData(m []*models.NameAndValue) (d []*map[string]i
 
 func NameAndValueModel(d map[string]interface{}) *models.NameAndValue {
 	// assume that the incoming map only contains the relevant resource data
-	name := d["name"].(string)
-	value := d["value"].(string)
+	name := utils.StringFromMap(d, "name")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.NameAndValue {
 		Name: &name,

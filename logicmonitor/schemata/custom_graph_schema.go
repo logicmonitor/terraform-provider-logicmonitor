@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -13,7 +14,7 @@ func CustomGraphSchema() map[string]*schema.Schema {
 		},
 		
 		"data_points": {
-			Type: schema.TypeList, //GoType: []*CustomFlexibleVirtualDataSourceEx  
+			Type: schema.TypeList, //GoType: []*CustomFlexibleVirtualDataSourceEx
 			Elem: &schema.Resource{
 				Schema: CustomFlexibleVirtualDataSourceExSchema(),
 			},
@@ -68,7 +69,7 @@ func CustomGraphSchema() map[string]*schema.Schema {
 		},
 		
 		"virtual_data_points": {
-			Type: schema.TypeList, //GoType: []*CustomVirtualDataPoint  
+			Type: schema.TypeList, //GoType: []*CustomVirtualDataPoint
 			Elem: &schema.Resource{
 				Schema: CustomVirtualDataPointSchema(),
 			},
@@ -102,17 +103,17 @@ func SetCustomGraphSubResourceData(m []*models.CustomGraph) (d []*map[string]int
 
 func CustomGraphModel(d map[string]interface{}) *models.CustomGraph {
 	// assume that the incoming map only contains the relevant resource data
-	aggregate := d["aggregate"].(bool)
-	dataPoints := d["data_points"].([]*models.CustomFlexibleVirtualDataSourceEx)
-	desc := d["desc"].(bool)
-	globalConsolidateFunction := d["global_consolidate_function"].(string)
-	id := int32(d["id"].(int))
+	aggregate := utils.BoolFromMap(d, "aggregate")
+	dataPoints := utils.TypedSlice[*models.CustomFlexibleVirtualDataSourceEx](d["data_points"])
+	desc := utils.BoolFromMap(d, "desc")
+	globalConsolidateFunction := utils.StringFromMap(d, "global_consolidate_function")
+	id := int32(utils.IntFromMap(d, "id"))
 	maxValue := d["max_value"]
 	minValue := d["min_value"]
-	scaleUnit := int32(d["scale_unit"].(int))
-	topX := int32(d["top_x"].(int))
-	verticalLabel := d["vertical_label"].(string)
-	virtualDataPoints := d["virtual_data_points"].([]*models.CustomVirtualDataPoint)
+	scaleUnit := int32(utils.IntFromMap(d, "scale_unit"))
+	topX := int32(utils.IntFromMap(d, "top_x"))
+	verticalLabel := utils.StringFromMap(d, "vertical_label")
+	virtualDataPoints := utils.TypedSlice[*models.CustomVirtualDataPoint](d["virtual_data_points"])
 	
 	return &models.CustomGraph {
 		Aggregate: aggregate,

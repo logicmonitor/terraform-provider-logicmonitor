@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func AlertWidgetDisplaySettingsSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"columns": {
-			Type: schema.TypeList, //GoType: []*AlertWidgetColumn  
+			Type: schema.TypeList, //GoType: []*AlertWidgetColumn
 			Elem: &schema.Resource{
 				Schema: AlertWidgetColumnSchema(),
 			},
@@ -65,16 +66,16 @@ func SetAlertWidgetDisplaySettingsSubResourceData(m []*models.AlertWidgetDisplay
 
 func AlertWidgetDisplaySettingsModel(d map[string]interface{}) *models.AlertWidgetDisplaySettings {
 	// assume that the incoming map only contains the relevant resource data
-	columns := d["columns"].([]*models.AlertWidgetColumn)
-	fontsize := d["fontsize"].(string)
-	isShowAll := d["is_show_all"].(bool)
+	columns := utils.TypedSlice[*models.AlertWidgetColumn](d["columns"])
+	fontsize := utils.StringFromMap(d, "fontsize")
+	isShowAll := utils.BoolFromMap(d, "is_show_all")
 	var playSound *models.AlertWidgetPlaySoundSettings = nil
-	playSoundList := d["play_sound"].([]interface{})
+	playSoundList := utils.InterfaceSliceFromValue(d["play_sound"])
 	if len(playSoundList) > 0 { // len(nil) = 0
-		playSound = AlertWidgetPlaySoundSettingsModel(playSoundList[0].(map[string]interface{}))
+		playSound = AlertWidgetPlaySoundSettingsModel(utils.MapFromValue(playSoundList[0]))
 	}
-	showFilter := d["show_filter"].(bool)
-	sort := d["sort"].(string)
+	showFilter := utils.BoolFromMap(d, "show_filter")
+	sort := utils.StringFromMap(d, "sort")
 	
 	return &models.AlertWidgetDisplaySettings {
 		Columns: columns,

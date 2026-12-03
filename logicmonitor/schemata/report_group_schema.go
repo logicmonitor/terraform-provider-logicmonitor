@@ -2,6 +2,7 @@ package schemata
 
 import (
 	"strconv"
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -138,9 +139,9 @@ func SetReportGroupSubResourceData(m []*models.ReportGroup) (d []*map[string]int
 }
 
 func ReportGroupModel(d *schema.ResourceData) *models.ReportGroup {
-	description := d.Get("description").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
+	description := utils.ResourceValue[string](d, "description")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
 	
 	return &models.ReportGroup {
 		Description: description,

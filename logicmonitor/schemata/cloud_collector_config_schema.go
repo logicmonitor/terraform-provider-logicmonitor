@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -52,11 +53,11 @@ func SetCloudCollectorConfigSubResourceData(m []*models.CloudCollectorConfig) (d
 
 func CloudCollectorConfigModel(d map[string]interface{}) *models.CloudCollectorConfig {
 	// assume that the incoming map only contains the relevant resource data
-	appliesTo := d["applies_to"].(string)
-	autoBalancedCollectorGroupID := int32(d["auto_balanced_collector_group_id"].(int))
-	collectorID := int32(d["collector_id"].(int))
-	priority := int32(d["priority"].(int))
-	usePublicIP := d["use_public_ip"].(bool)
+	appliesTo := utils.StringFromMap(d, "applies_to")
+	autoBalancedCollectorGroupID := int32(utils.IntFromMap(d, "auto_balanced_collector_group_id"))
+	collectorID := int32(utils.IntFromMap(d, "collector_id"))
+	priority := int32(utils.IntFromMap(d, "priority"))
+	usePublicIP := utils.BoolFromMap(d, "use_public_ip")
 	
 	return &models.CloudCollectorConfig {
 		AppliesTo: &appliesTo,

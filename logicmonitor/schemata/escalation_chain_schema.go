@@ -10,7 +10,7 @@ import (
 func EscalationChainSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"cc_destinations": {
-			Type: schema.TypeList, //GoType: []*Recipient  
+			Type: schema.TypeList, //GoType: []*Recipient
 			Elem: &schema.Resource{
 				Schema: RecipientSchema(),
 			},
@@ -24,7 +24,7 @@ func EscalationChainSchema() map[string]*schema.Schema {
 		},
 		
 		"destinations": {
-			Type: schema.TypeList, //GoType: []*Chain  
+			Type: schema.TypeList, //GoType: []*Chain
 			Elem: &schema.Resource{
 				Schema: ChainSchema(),
 			},
@@ -71,7 +71,7 @@ func EscalationChainSchema() map[string]*schema.Schema {
 func DataSourceEscalationChainSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"cc_destinations": {
-			Type: schema.TypeList, //GoType: []*Recipient 
+			Type: schema.TypeList, //GoType: []*Recipient
 			Elem: &schema.Resource{
 				Schema: RecipientSchema(),
 			},
@@ -85,7 +85,7 @@ func DataSourceEscalationChainSchema() map[string]*schema.Schema {
 		},
 		
 		"destinations": {
-			Type: schema.TypeList, //GoType: []*Chain 
+			Type: schema.TypeList, //GoType: []*Chain
 			Elem: &schema.Resource{
 				Schema: ChainSchema(),
 			},
@@ -192,13 +192,13 @@ func SetEscalationChainSubResourceData(m []*models.EscalationChain) (d []*map[st
 
 func EscalationChainModel(d *schema.ResourceData) *models.EscalationChain {
 	ccDestinations := utils.GetPropFromCCMap(d, "cc_destinations")
-	description := d.Get("description").(string)
+	description := utils.ResourceValue[string](d, "description")
     destinations := utils.GetPropFromDesMap(d, "destinations")
-	enableThrottling := d.Get("enable_throttling").(bool)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	throttlingAlerts := int32(d.Get("throttling_alerts").(int))
-	throttlingPeriod := int32(d.Get("throttling_period").(int))
+	enableThrottling := utils.ResourceValue[bool](d, "enable_throttling")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	throttlingAlerts := int32(utils.ResourceValue[int](d, "throttling_alerts"))
+	throttlingPeriod := int32(utils.ResourceValue[int](d, "throttling_period"))
 	
 	return &models.EscalationChain {
 		CcDestinations: ccDestinations,

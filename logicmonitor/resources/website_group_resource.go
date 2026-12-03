@@ -62,14 +62,18 @@ func getWebsiteGroupListAll(ctx context.Context, d *schema.ResourceData, m inter
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.WebsiteGroup
 	var total int32
@@ -96,8 +100,12 @@ func getWebsiteGroupListAll(ctx context.Context, d *schema.ResourceData, m inter
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceWebsiteGroupListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetWebsiteGroupSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceWebsiteGroupListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for website_group")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetWebsiteGroupSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addWebsiteGroup(ctx context.Context, d *schema.ResourceData, m interface{})
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.WebsiteGroup.AddWebsiteGroup(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -148,13 +160,18 @@ func deleteWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 
 	deleteChildrenVal, deleteChildrenIsSet := d.GetOk("delete_children")
 	if deleteChildrenIsSet {
-		i := int32(deleteChildrenVal.(int))
+		i := int32(utils.ValueAs[int](deleteChildrenVal))
 		params.DeleteChildren = &i
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -163,7 +180,11 @@ func deleteWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.WebsiteGroup.DeleteWebsiteGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -188,7 +209,12 @@ func getWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -197,7 +223,11 @@ func getWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m interfac
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.WebsiteGroup.GetWebsiteGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -222,11 +252,15 @@ func getWebsiteGroupList(ctx context.Context, d *schema.ResourceData, m interfac
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.WebsiteGroup.GetWebsiteGroupList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -257,7 +291,12 @@ func updateWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -268,7 +307,7 @@ func updateWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 
 	opTypeVal, opTypeIsSet := d.GetOk("op_type")
 	if opTypeIsSet {
-		params.OpType = opTypeVal.(*string)
+		params.OpType = utils.ValueAs[*string](opTypeVal)
 	}
 
 	// list of available properties
@@ -282,7 +321,11 @@ func updateWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.WebsiteGroup.UpdateWebsiteGroupByID(params)
@@ -304,7 +347,10 @@ func updateWebsiteGroupById(ctx context.Context, d *schema.ResourceData, m inter
 }
 
 func resourceWebsiteGroupStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the website group directly
 	if utils.IsID(d.Id()) {

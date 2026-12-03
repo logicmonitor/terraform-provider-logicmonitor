@@ -33,7 +33,11 @@ func getAwsExternalId(ctx context.Context, d *schema.ResourceData, m interface{}
 
 	params := data_resource_aws_external_id.NewGetAwsExternalIDParams()
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DataResourceAwsExternalID.GetAwsExternalID(params)
 	log.Printf("[TRACE] response: %v", resp)

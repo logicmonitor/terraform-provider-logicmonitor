@@ -68,7 +68,7 @@ func CloudServiceSettingsSchema() map[string]*schema.Schema {
 		},
 		
 		"tags": {
-			Type: schema.TypeList, //GoType: []*CloudTagFilter  
+			Type: schema.TypeList, //GoType: []*CloudTagFilter
 			Elem: &schema.Resource{
 				Schema: CloudTagFilterSchema(),
 			},
@@ -108,22 +108,22 @@ func SetCloudServiceSettingsSubResourceData(m []*models.CloudServiceSettings) (d
 
 func CloudServiceSettingsModel(d map[string]interface{}) *models.CloudServiceSettings {
 	// assume that the incoming map only contains the relevant resource data
-	customNSPSchedule := d["custom_n_s_p_schedule"].(string)
-	deadOperation := d["dead_operation"].(string)
-	deviceDisplayNameTemplate := d["device_display_name_template"].(string)
-	disableStopTerminateHostMonitor := d["disable_stop_terminate_host_monitor"].(bool)
-	disableTerminatedHostAlerting := d["disable_terminated_host_alerting"].(bool)
-	monitoringRegionInfos := utils.ConvertSetToStringSlice(d["monitoring_region_infos"].(*schema.Set))
-	monitoringRegions := utils.ConvertSetToStringSlice(d["monitoring_regions"].(*schema.Set))
-	nameFilter := utils.ConvertSetToStringSlice(d["name_filter"].(*schema.Set))
+	customNSPSchedule := utils.StringFromMap(d, "custom_n_s_p_schedule")
+	deadOperation := utils.StringFromMap(d, "dead_operation")
+	deviceDisplayNameTemplate := utils.StringFromMap(d, "device_display_name_template")
+	disableStopTerminateHostMonitor := utils.BoolFromMap(d, "disable_stop_terminate_host_monitor")
+	disableTerminatedHostAlerting := utils.BoolFromMap(d, "disable_terminated_host_alerting")
+	monitoringRegionInfos := utils.StringSliceFromValue(d["monitoring_region_infos"])
+	monitoringRegions := utils.StringSliceFromValue(d["monitoring_regions"])
+	nameFilter := utils.StringSliceFromValue(d["name_filter"])
 	var normalCollectorConfig *models.CloudNormalCollectorConfig = nil
-	normalCollectorConfigList := d["normal_collector_config"].([]interface{})
+	normalCollectorConfigList := utils.InterfaceSliceFromValue(d["normal_collector_config"])
 	if len(normalCollectorConfigList) > 0 { // len(nil) = 0
-		normalCollectorConfig = CloudNormalCollectorConfigModel(normalCollectorConfigList[0].(map[string]interface{}))
+		normalCollectorConfig = CloudNormalCollectorConfigModel(utils.MapFromValue(normalCollectorConfigList[0]))
 	}
-	selectAll := d["select_all"].(bool)
-	tags := utils.GetCloudTagFilters(d["tags"].([]interface{}))
-	useDefault := d["use_default"].(bool)
+	selectAll := utils.BoolFromMap(d, "select_all")
+	tags := utils.GetCloudTagFilters(utils.InterfaceSliceFromValue(d["tags"]))
+	useDefault := utils.BoolFromMap(d, "use_default")
 	
 	return &models.CloudServiceSettings {
 		CustomNSPSchedule: customNSPSchedule,

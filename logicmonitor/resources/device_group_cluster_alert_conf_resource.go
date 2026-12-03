@@ -62,14 +62,18 @@ func getDeviceGroupClusterAlertConfListAll(ctx context.Context, d *schema.Resour
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.DeviceGroupClusterAlertConf
 	var total int32
@@ -96,8 +100,12 @@ func getDeviceGroupClusterAlertConfListAll(ctx context.Context, d *schema.Resour
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDeviceGroupClusterAlertConfListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDeviceGroupClusterAlertConfSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDeviceGroupClusterAlertConfListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for device_group_cluster_alert_conf")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDeviceGroupClusterAlertConfSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -122,7 +130,7 @@ func addDeviceGroupClusterAlertConf(ctx context.Context, d *schema.ResourceData,
 
 	deviceGroupIdVal, deviceGroupIdIsSet := d.GetOk("device_group_id")
 	if deviceGroupIdIsSet {
-		i := int32(deviceGroupIdVal.(int))
+		i := int32(utils.ValueAs[int](deviceGroupIdVal))
 		params.DeviceGroupID = i
 	} else {
 		diags = append(diags, diag.Errorf("unexpected: Missing parameter - deviceGroupId")...)
@@ -130,7 +138,11 @@ func addDeviceGroupClusterAlertConf(ctx context.Context, d *schema.ResourceData,
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroupClusterAlertConf.AddDeviceGroupClusterAlertConf(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -158,7 +170,7 @@ func deleteDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 
 	deviceGroupIdVal, deviceGroupIdIsSet := d.GetOk("device_group_id")
 	if deviceGroupIdIsSet {
-		i := int32(deviceGroupIdVal.(int))
+		i := int32(utils.ValueAs[int](deviceGroupIdVal))
 		params.DeviceGroupID = i
 	} else {
 		diags = append(diags, diag.Errorf("unexpected: Missing parameter - deviceGroupId")...)
@@ -168,7 +180,12 @@ func deleteDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -177,7 +194,11 @@ func deleteDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroupClusterAlertConf.DeleteDeviceGroupClusterAlertConfByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -202,7 +223,7 @@ func getDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.ResourceD
 
 	deviceGroupIdVal, deviceGroupIdIsSet := d.GetOk("device_group_id")
 	if deviceGroupIdIsSet {
-		i := int32(deviceGroupIdVal.(int))
+		i := int32(utils.ValueAs[int](deviceGroupIdVal))
 		params.DeviceGroupID = i
 	} else {
 		diags = append(diags, diag.Errorf("unexpected: Missing parameter - deviceGroupId")...)
@@ -212,7 +233,12 @@ func getDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.ResourceD
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -221,7 +247,11 @@ func getDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.ResourceD
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroupClusterAlertConf.GetDeviceGroupClusterAlertConfByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -246,11 +276,15 @@ func getDeviceGroupClusterAlertConfList(ctx context.Context, d *schema.ResourceD
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DeviceGroupClusterAlertConf.GetDeviceGroupClusterAlertConfList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -281,7 +315,7 @@ func updateDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 
 	deviceGroupIdVal, deviceGroupIdIsSet := d.GetOk("device_group_id")
 	if deviceGroupIdIsSet {
-		i := int32(deviceGroupIdVal.(int))
+		i := int32(utils.ValueAs[int](deviceGroupIdVal))
 		params.DeviceGroupID = i
 	} else {
 		diags = append(diags, diag.Errorf("unexpected: Missing parameter - deviceGroupId")...)
@@ -291,7 +325,12 @@ func updateDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -311,7 +350,11 @@ func updateDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.DeviceGroupClusterAlertConf.UpdateDeviceGroupClusterAlertConfByID(params)
@@ -333,7 +376,10 @@ func updateDeviceGroupClusterAlertConfById(ctx context.Context, d *schema.Resour
 }
 
 func resourceDeviceGroupClusterAlertConfStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the device group cluster alert conf directly
 	if utils.IsID(d.Id()) {

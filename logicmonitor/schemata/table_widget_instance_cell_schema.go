@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -52,11 +53,11 @@ func SetTableWidgetInstanceCellSubResourceData(m []*models.TableWidgetInstanceCe
 
 func TableWidgetInstanceCellModel(d map[string]interface{}) *models.TableWidgetInstanceCell {
 	// assume that the incoming map only contains the relevant resource data
-	dataPointID := int32(d["data_point_id"].(int))
-	dataPointName := d["data_point_name"].(string)
-	instanceID := int32(d["instance_id"].(int))
-	instanceName := d["instance_name"].(string)
-	validationStatusCode := int32(d["validation_status_code"].(int))
+	dataPointID := int32(utils.IntFromMap(d, "data_point_id"))
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	instanceID := int32(utils.IntFromMap(d, "instance_id"))
+	instanceName := utils.StringFromMap(d, "instance_name")
+	validationStatusCode := int32(utils.IntFromMap(d, "validation_status_code"))
 	
 	return &models.TableWidgetInstanceCell {
 		DataPointID: dataPointID,

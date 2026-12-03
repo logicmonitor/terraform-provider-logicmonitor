@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -40,9 +41,9 @@ func SetCloudTagFilterSubResourceData(m []*models.CloudTagFilter) (d []*map[stri
 
 func CloudTagFilterModel(d map[string]interface{}) *models.CloudTagFilter {
 	// assume that the incoming map only contains the relevant resource data
-	name := d["name"].(string)
-	operation := d["operation"].(string)
-	value := d["value"].(string)
+	name := utils.StringFromMap(d, "name")
+	operation := utils.StringFromMap(d, "operation")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.CloudTagFilter {
 		Name: &name,

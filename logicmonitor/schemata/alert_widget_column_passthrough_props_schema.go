@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetAlertWidgetColumnPassthroughPropsSubResourceData(m []*models.AlertWidget
 
 func AlertWidgetColumnPassthroughPropsModel(d map[string]interface{}) *models.AlertWidgetColumnPassthroughProps {
 	// assume that the incoming map only contains the relevant resource data
-	hasDisplayName := d["has_display_name"].(bool)
-	hasIcon := d["has_icon"].(bool)
-	hasRelativeTime := d["has_relative_time"].(bool)
-	typeVar := d["type"].(string)
+	hasDisplayName := utils.BoolFromMap(d, "has_display_name")
+	hasIcon := utils.BoolFromMap(d, "has_icon")
+	hasRelativeTime := utils.BoolFromMap(d, "has_relative_time")
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.AlertWidgetColumnPassthroughProps {
 		HasDisplayName: hasDisplayName,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -1805,994 +1806,994 @@ func SetCloudServicesSubResourceData(m []*models.CloudServices) (d []*map[string
 func CloudServicesModel(d map[string]interface{}) *models.CloudServices {
 	// assume that the incoming map only contains the relevant resource data
 	var aCM *models.CloudServiceSettings = nil
-	ACMList := d["a_c_m"].([]interface{})
+	ACMList := utils.InterfaceSliceFromValue(d["a_c_m"])
 	if len(ACMList) > 0 { // len(nil) = 0
-		aCM = CloudServiceSettingsModel(ACMList[0].(map[string]interface{}))
+		aCM = CloudServiceSettingsModel(utils.MapFromValue(ACMList[0]))
 	}
 	var aKSMANAGEDCLUSTER *models.CloudServiceSettings = nil
-	AKSMANAGEDCLUSTERList := d["a_k_s_m_a_n_a_g_e_d_c_l_u_s_t_e_r"].([]interface{})
+	AKSMANAGEDCLUSTERList := utils.InterfaceSliceFromValue(d["a_k_s_m_a_n_a_g_e_d_c_l_u_s_t_e_r"])
 	if len(AKSMANAGEDCLUSTERList) > 0 { // len(nil) = 0
-		aKSMANAGEDCLUSTER = CloudServiceSettingsModel(AKSMANAGEDCLUSTERList[0].(map[string]interface{}))
+		aKSMANAGEDCLUSTER = CloudServiceSettingsModel(utils.MapFromValue(AKSMANAGEDCLUSTERList[0]))
 	}
 	var aLARMS *models.CloudServiceSettings = nil
-	ALARMSList := d["a_l_a_r_m_s"].([]interface{})
+	ALARMSList := utils.InterfaceSliceFromValue(d["a_l_a_r_m_s"])
 	if len(ALARMSList) > 0 { // len(nil) = 0
-		aLARMS = CloudServiceSettingsModel(ALARMSList[0].(map[string]interface{}))
+		aLARMS = CloudServiceSettingsModel(utils.MapFromValue(ALARMSList[0]))
 	}
 	var aNALYSISSERVICE *models.CloudServiceSettings = nil
-	ANALYSISSERVICEList := d["a_n_a_l_y_s_i_s_s_e_r_v_i_c_e"].([]interface{})
+	ANALYSISSERVICEList := utils.InterfaceSliceFromValue(d["a_n_a_l_y_s_i_s_s_e_r_v_i_c_e"])
 	if len(ANALYSISSERVICEList) > 0 { // len(nil) = 0
-		aNALYSISSERVICE = CloudServiceSettingsModel(ANALYSISSERVICEList[0].(map[string]interface{}))
+		aNALYSISSERVICE = CloudServiceSettingsModel(utils.MapFromValue(ANALYSISSERVICEList[0]))
 	}
 	var aPIGATEWAY *models.CloudServiceSettings = nil
-	APIGATEWAYList := d["api_g_a_t_e_w_a_y"].([]interface{})
+	APIGATEWAYList := utils.InterfaceSliceFromValue(d["api_g_a_t_e_w_a_y"])
 	if len(APIGATEWAYList) > 0 { // len(nil) = 0
-		aPIGATEWAY = CloudServiceSettingsModel(APIGATEWAYList[0].(map[string]interface{}))
+		aPIGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(APIGATEWAYList[0]))
 	}
 	var aPIGATEWAYV2 *models.CloudServiceSettings = nil
-	APIGATEWAYV2List := d["api_g_a_t_e_w_a_y_v2"].([]interface{})
+	APIGATEWAYV2List := utils.InterfaceSliceFromValue(d["api_g_a_t_e_w_a_y_v2"])
 	if len(APIGATEWAYV2List) > 0 { // len(nil) = 0
-		aPIGATEWAYV2 = CloudServiceSettingsModel(APIGATEWAYV2List[0].(map[string]interface{}))
+		aPIGATEWAYV2 = CloudServiceSettingsModel(utils.MapFromValue(APIGATEWAYV2List[0]))
 	}
 	var aPIMANAGEMENT *models.CloudServiceSettings = nil
-	APIMANAGEMENTList := d["api_m_a_n_a_g_e_m_e_n_t"].([]interface{})
+	APIMANAGEMENTList := utils.InterfaceSliceFromValue(d["api_m_a_n_a_g_e_m_e_n_t"])
 	if len(APIMANAGEMENTList) > 0 { // len(nil) = 0
-		aPIMANAGEMENT = CloudServiceSettingsModel(APIMANAGEMENTList[0].(map[string]interface{}))
+		aPIMANAGEMENT = CloudServiceSettingsModel(utils.MapFromValue(APIMANAGEMENTList[0]))
 	}
 	var aPPENGINE *models.CloudServiceSettings = nil
-	APPENGINEList := d["a_p_p_e_n_g_i_n_e"].([]interface{})
+	APPENGINEList := utils.InterfaceSliceFromValue(d["a_p_p_e_n_g_i_n_e"])
 	if len(APPENGINEList) > 0 { // len(nil) = 0
-		aPPENGINE = CloudServiceSettingsModel(APPENGINEList[0].(map[string]interface{}))
+		aPPENGINE = CloudServiceSettingsModel(utils.MapFromValue(APPENGINEList[0]))
 	}
 	var aPPLICATIONELB *models.CloudServiceSettings = nil
-	APPLICATIONELBList := d["a_p_p_l_i_c_a_t_i_o_n_e_l_b"].([]interface{})
+	APPLICATIONELBList := utils.InterfaceSliceFromValue(d["a_p_p_l_i_c_a_t_i_o_n_e_l_b"])
 	if len(APPLICATIONELBList) > 0 { // len(nil) = 0
-		aPPLICATIONELB = CloudServiceSettingsModel(APPLICATIONELBList[0].(map[string]interface{}))
+		aPPLICATIONELB = CloudServiceSettingsModel(utils.MapFromValue(APPLICATIONELBList[0]))
 	}
 	var aPPLICATIONGATEWAY *models.CloudServiceSettings = nil
-	APPLICATIONGATEWAYList := d["a_p_p_l_i_c_a_t_i_o_n_g_a_t_e_w_a_y"].([]interface{})
+	APPLICATIONGATEWAYList := utils.InterfaceSliceFromValue(d["a_p_p_l_i_c_a_t_i_o_n_g_a_t_e_w_a_y"])
 	if len(APPLICATIONGATEWAYList) > 0 { // len(nil) = 0
-		aPPLICATIONGATEWAY = CloudServiceSettingsModel(APPLICATIONGATEWAYList[0].(map[string]interface{}))
+		aPPLICATIONGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(APPLICATIONGATEWAYList[0]))
 	}
 	var aPPLICATIONINSIGHTS *models.CloudServiceSettings = nil
-	APPLICATIONINSIGHTSList := d["a_p_p_l_i_c_a_t_i_o_n_i_n_s_i_g_h_t_s"].([]interface{})
+	APPLICATIONINSIGHTSList := utils.InterfaceSliceFromValue(d["a_p_p_l_i_c_a_t_i_o_n_i_n_s_i_g_h_t_s"])
 	if len(APPLICATIONINSIGHTSList) > 0 { // len(nil) = 0
-		aPPLICATIONINSIGHTS = CloudServiceSettingsModel(APPLICATIONINSIGHTSList[0].(map[string]interface{}))
+		aPPLICATIONINSIGHTS = CloudServiceSettingsModel(utils.MapFromValue(APPLICATIONINSIGHTSList[0]))
 	}
 	var aPPLICATIONMIGRATIONSERVICE *models.CloudServiceSettings = nil
-	APPLICATIONMIGRATIONSERVICEList := d["a_p_p_l_i_c_a_t_i_o_n_m_i_g_r_a_t_i_o_n_s_e_r_v_i_c_e"].([]interface{})
+	APPLICATIONMIGRATIONSERVICEList := utils.InterfaceSliceFromValue(d["a_p_p_l_i_c_a_t_i_o_n_m_i_g_r_a_t_i_o_n_s_e_r_v_i_c_e"])
 	if len(APPLICATIONMIGRATIONSERVICEList) > 0 { // len(nil) = 0
-		aPPLICATIONMIGRATIONSERVICE = CloudServiceSettingsModel(APPLICATIONMIGRATIONSERVICEList[0].(map[string]interface{}))
+		aPPLICATIONMIGRATIONSERVICE = CloudServiceSettingsModel(utils.MapFromValue(APPLICATIONMIGRATIONSERVICEList[0]))
 	}
 	var aPPSERVICE *models.CloudServiceSettings = nil
-	APPSERVICEList := d["a_p_p_s_e_r_v_i_c_e"].([]interface{})
+	APPSERVICEList := utils.InterfaceSliceFromValue(d["a_p_p_s_e_r_v_i_c_e"])
 	if len(APPSERVICEList) > 0 { // len(nil) = 0
-		aPPSERVICE = CloudServiceSettingsModel(APPSERVICEList[0].(map[string]interface{}))
+		aPPSERVICE = CloudServiceSettingsModel(utils.MapFromValue(APPSERVICEList[0]))
 	}
 	var aPPSERVICEENVIRONMENT *models.CloudServiceSettings = nil
-	APPSERVICEENVIRONMENTList := d["a_p_p_s_e_r_v_i_c_e_e_n_v_i_r_o_n_m_e_n_t"].([]interface{})
+	APPSERVICEENVIRONMENTList := utils.InterfaceSliceFromValue(d["a_p_p_s_e_r_v_i_c_e_e_n_v_i_r_o_n_m_e_n_t"])
 	if len(APPSERVICEENVIRONMENTList) > 0 { // len(nil) = 0
-		aPPSERVICEENVIRONMENT = CloudServiceSettingsModel(APPSERVICEENVIRONMENTList[0].(map[string]interface{}))
+		aPPSERVICEENVIRONMENT = CloudServiceSettingsModel(utils.MapFromValue(APPSERVICEENVIRONMENTList[0]))
 	}
 	var aPPSERVICEPLAN *models.CloudServiceSettings = nil
-	APPSERVICEPLANList := d["a_p_p_s_e_r_v_i_c_e_p_l_a_n"].([]interface{})
+	APPSERVICEPLANList := utils.InterfaceSliceFromValue(d["a_p_p_s_e_r_v_i_c_e_p_l_a_n"])
 	if len(APPSERVICEPLANList) > 0 { // len(nil) = 0
-		aPPSERVICEPLAN = CloudServiceSettingsModel(APPSERVICEPLANList[0].(map[string]interface{}))
+		aPPSERVICEPLAN = CloudServiceSettingsModel(utils.MapFromValue(APPSERVICEPLANList[0]))
 	}
 	var aPPSTREAM *models.CloudServiceSettings = nil
-	APPSTREAMList := d["a_p_p_s_t_r_e_a_m"].([]interface{})
+	APPSTREAMList := utils.InterfaceSliceFromValue(d["a_p_p_s_t_r_e_a_m"])
 	if len(APPSTREAMList) > 0 { // len(nil) = 0
-		aPPSTREAM = CloudServiceSettingsModel(APPSTREAMList[0].(map[string]interface{}))
+		aPPSTREAM = CloudServiceSettingsModel(utils.MapFromValue(APPSTREAMList[0]))
 	}
 	var aTHENA *models.CloudServiceSettings = nil
-	ATHENAList := d["a_t_h_e_n_a"].([]interface{})
+	ATHENAList := utils.InterfaceSliceFromValue(d["a_t_h_e_n_a"])
 	if len(ATHENAList) > 0 { // len(nil) = 0
-		aTHENA = CloudServiceSettingsModel(ATHENAList[0].(map[string]interface{}))
+		aTHENA = CloudServiceSettingsModel(utils.MapFromValue(ATHENAList[0]))
 	}
 	var aUTOMATIONACCOUNT *models.CloudServiceSettings = nil
-	AUTOMATIONACCOUNTList := d["a_u_t_o_m_a_t_i_o_n_a_c_c_o_u_n_t"].([]interface{})
+	AUTOMATIONACCOUNTList := utils.InterfaceSliceFromValue(d["a_u_t_o_m_a_t_i_o_n_a_c_c_o_u_n_t"])
 	if len(AUTOMATIONACCOUNTList) > 0 { // len(nil) = 0
-		aUTOMATIONACCOUNT = CloudServiceSettingsModel(AUTOMATIONACCOUNTList[0].(map[string]interface{}))
+		aUTOMATIONACCOUNT = CloudServiceSettingsModel(utils.MapFromValue(AUTOMATIONACCOUNTList[0]))
 	}
 	var aUTOSCALING *models.CloudServiceSettings = nil
-	AUTOSCALINGList := d["a_u_t_o_s_c_a_l_i_n_g"].([]interface{})
+	AUTOSCALINGList := utils.InterfaceSliceFromValue(d["a_u_t_o_s_c_a_l_i_n_g"])
 	if len(AUTOSCALINGList) > 0 { // len(nil) = 0
-		aUTOSCALING = CloudServiceSettingsModel(AUTOSCALINGList[0].(map[string]interface{}))
+		aUTOSCALING = CloudServiceSettingsModel(utils.MapFromValue(AUTOSCALINGList[0]))
 	}
 	var bACKUP *models.CloudServiceSettings = nil
-	BACKUPList := d["b_a_c_k_u_p"].([]interface{})
+	BACKUPList := utils.InterfaceSliceFromValue(d["b_a_c_k_u_p"])
 	if len(BACKUPList) > 0 { // len(nil) = 0
-		bACKUP = CloudServiceSettingsModel(BACKUPList[0].(map[string]interface{}))
+		bACKUP = CloudServiceSettingsModel(utils.MapFromValue(BACKUPList[0]))
 	}
 	var bACKUPPROTECTEDITEMS *models.CloudServiceSettings = nil
-	BACKUPPROTECTEDITEMSList := d["b_a_c_k_u_p_p_r_o_t_e_c_t_e_d_i_t_e_m_s"].([]interface{})
+	BACKUPPROTECTEDITEMSList := utils.InterfaceSliceFromValue(d["b_a_c_k_u_p_p_r_o_t_e_c_t_e_d_i_t_e_m_s"])
 	if len(BACKUPPROTECTEDITEMSList) > 0 { // len(nil) = 0
-		bACKUPPROTECTEDITEMS = CloudServiceSettingsModel(BACKUPPROTECTEDITEMSList[0].(map[string]interface{}))
+		bACKUPPROTECTEDITEMS = CloudServiceSettingsModel(utils.MapFromValue(BACKUPPROTECTEDITEMSList[0]))
 	}
 	var bACKUPPROTECTEDRESOURCE *models.CloudServiceSettings = nil
-	BACKUPPROTECTEDRESOURCEList := d["b_a_c_k_u_p_p_r_o_t_e_c_t_e_d_r_e_s_o_u_r_c_e"].([]interface{})
+	BACKUPPROTECTEDRESOURCEList := utils.InterfaceSliceFromValue(d["b_a_c_k_u_p_p_r_o_t_e_c_t_e_d_r_e_s_o_u_r_c_e"])
 	if len(BACKUPPROTECTEDRESOURCEList) > 0 { // len(nil) = 0
-		bACKUPPROTECTEDRESOURCE = CloudServiceSettingsModel(BACKUPPROTECTEDRESOURCEList[0].(map[string]interface{}))
+		bACKUPPROTECTEDRESOURCE = CloudServiceSettingsModel(utils.MapFromValue(BACKUPPROTECTEDRESOURCEList[0]))
 	}
 	var bATCHACCOUNT *models.CloudServiceSettings = nil
-	BATCHACCOUNTList := d["b_a_t_c_h_a_c_c_o_u_n_t"].([]interface{})
+	BATCHACCOUNTList := utils.InterfaceSliceFromValue(d["b_a_t_c_h_a_c_c_o_u_n_t"])
 	if len(BATCHACCOUNTList) > 0 { // len(nil) = 0
-		bATCHACCOUNT = CloudServiceSettingsModel(BATCHACCOUNTList[0].(map[string]interface{}))
+		bATCHACCOUNT = CloudServiceSettingsModel(utils.MapFromValue(BATCHACCOUNTList[0]))
 	}
 	var bEDROCK *models.CloudServiceSettings = nil
-	BEDROCKList := d["b_e_d_r_o_c_k"].([]interface{})
+	BEDROCKList := utils.InterfaceSliceFromValue(d["b_e_d_r_o_c_k"])
 	if len(BEDROCKList) > 0 { // len(nil) = 0
-		bEDROCK = CloudServiceSettingsModel(BEDROCKList[0].(map[string]interface{}))
+		bEDROCK = CloudServiceSettingsModel(utils.MapFromValue(BEDROCKList[0]))
 	}
 	var bLOBSTORAGE *models.CloudServiceSettings = nil
-	BLOBSTORAGEList := d["b_l_o_b_s_t_o_r_a_g_e"].([]interface{})
+	BLOBSTORAGEList := utils.InterfaceSliceFromValue(d["b_l_o_b_s_t_o_r_a_g_e"])
 	if len(BLOBSTORAGEList) > 0 { // len(nil) = 0
-		bLOBSTORAGE = CloudServiceSettingsModel(BLOBSTORAGEList[0].(map[string]interface{}))
+		bLOBSTORAGE = CloudServiceSettingsModel(utils.MapFromValue(BLOBSTORAGEList[0]))
 	}
 	var bOTSERVICES *models.CloudServiceSettings = nil
-	BOTSERVICESList := d["b_o_t_s_e_r_v_i_c_e_s"].([]interface{})
+	BOTSERVICESList := utils.InterfaceSliceFromValue(d["b_o_t_s_e_r_v_i_c_e_s"])
 	if len(BOTSERVICESList) > 0 { // len(nil) = 0
-		bOTSERVICES = CloudServiceSettingsModel(BOTSERVICESList[0].(map[string]interface{}))
+		bOTSERVICES = CloudServiceSettingsModel(utils.MapFromValue(BOTSERVICESList[0]))
 	}
 	var cDNPROFILE *models.CloudServiceSettings = nil
-	CDNPROFILEList := d["c_d_n_p_r_o_f_i_l_e"].([]interface{})
+	CDNPROFILEList := utils.InterfaceSliceFromValue(d["c_d_n_p_r_o_f_i_l_e"])
 	if len(CDNPROFILEList) > 0 { // len(nil) = 0
-		cDNPROFILE = CloudServiceSettingsModel(CDNPROFILEList[0].(map[string]interface{}))
+		cDNPROFILE = CloudServiceSettingsModel(utils.MapFromValue(CDNPROFILEList[0]))
 	}
 	var cLOUDAIPLATFORM *models.CloudServiceSettings = nil
-	CLOUDAIPLATFORMList := d["c_l_o_u_d_a_ip_l_a_t_f_o_r_m"].([]interface{})
+	CLOUDAIPLATFORMList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_a_ip_l_a_t_f_o_r_m"])
 	if len(CLOUDAIPLATFORMList) > 0 { // len(nil) = 0
-		cLOUDAIPLATFORM = CloudServiceSettingsModel(CLOUDAIPLATFORMList[0].(map[string]interface{}))
+		cLOUDAIPLATFORM = CloudServiceSettingsModel(utils.MapFromValue(CLOUDAIPLATFORMList[0]))
 	}
 	var cLOUDBIGTABLE *models.CloudServiceSettings = nil
-	CLOUDBIGTABLEList := d["c_l_o_u_d_b_i_g_t_a_b_l_e"].([]interface{})
+	CLOUDBIGTABLEList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_b_i_g_t_a_b_l_e"])
 	if len(CLOUDBIGTABLEList) > 0 { // len(nil) = 0
-		cLOUDBIGTABLE = CloudServiceSettingsModel(CLOUDBIGTABLEList[0].(map[string]interface{}))
+		cLOUDBIGTABLE = CloudServiceSettingsModel(utils.MapFromValue(CLOUDBIGTABLEList[0]))
 	}
 	var cLOUDCOMPOSER *models.CloudServiceSettings = nil
-	CLOUDCOMPOSERList := d["c_l_o_u_d_c_o_m_p_o_s_e_r"].([]interface{})
+	CLOUDCOMPOSERList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_c_o_m_p_o_s_e_r"])
 	if len(CLOUDCOMPOSERList) > 0 { // len(nil) = 0
-		cLOUDCOMPOSER = CloudServiceSettingsModel(CLOUDCOMPOSERList[0].(map[string]interface{}))
+		cLOUDCOMPOSER = CloudServiceSettingsModel(utils.MapFromValue(CLOUDCOMPOSERList[0]))
 	}
 	var cLOUDDATAFLOW *models.CloudServiceSettings = nil
-	CLOUDDATAFLOWList := d["c_l_o_u_d_d_a_t_a_f_l_o_w"].([]interface{})
+	CLOUDDATAFLOWList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_d_a_t_a_f_l_o_w"])
 	if len(CLOUDDATAFLOWList) > 0 { // len(nil) = 0
-		cLOUDDATAFLOW = CloudServiceSettingsModel(CLOUDDATAFLOWList[0].(map[string]interface{}))
+		cLOUDDATAFLOW = CloudServiceSettingsModel(utils.MapFromValue(CLOUDDATAFLOWList[0]))
 	}
 	var cLOUDDATAPROC *models.CloudServiceSettings = nil
-	CLOUDDATAPROCList := d["c_l_o_u_d_d_a_t_a_p_r_o_c"].([]interface{})
+	CLOUDDATAPROCList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_d_a_t_a_p_r_o_c"])
 	if len(CLOUDDATAPROCList) > 0 { // len(nil) = 0
-		cLOUDDATAPROC = CloudServiceSettingsModel(CLOUDDATAPROCList[0].(map[string]interface{}))
+		cLOUDDATAPROC = CloudServiceSettingsModel(utils.MapFromValue(CLOUDDATAPROCList[0]))
 	}
 	var cLOUDDLP *models.CloudServiceSettings = nil
-	CLOUDDLPList := d["c_l_o_u_d_d_l_p"].([]interface{})
+	CLOUDDLPList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_d_l_p"])
 	if len(CLOUDDLPList) > 0 { // len(nil) = 0
-		cLOUDDLP = CloudServiceSettingsModel(CLOUDDLPList[0].(map[string]interface{}))
+		cLOUDDLP = CloudServiceSettingsModel(utils.MapFromValue(CLOUDDLPList[0]))
 	}
 	var cLOUDDNS *models.CloudServiceSettings = nil
-	CLOUDDNSList := d["c_l_o_u_d_dns"].([]interface{})
+	CLOUDDNSList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_dns"])
 	if len(CLOUDDNSList) > 0 { // len(nil) = 0
-		cLOUDDNS = CloudServiceSettingsModel(CLOUDDNSList[0].(map[string]interface{}))
+		cLOUDDNS = CloudServiceSettingsModel(utils.MapFromValue(CLOUDDNSList[0]))
 	}
 	var cLOUDFILESTORE *models.CloudServiceSettings = nil
-	CLOUDFILESTOREList := d["c_l_o_u_d_f_i_l_e_s_t_o_r_e"].([]interface{})
+	CLOUDFILESTOREList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_f_i_l_e_s_t_o_r_e"])
 	if len(CLOUDFILESTOREList) > 0 { // len(nil) = 0
-		cLOUDFILESTORE = CloudServiceSettingsModel(CLOUDFILESTOREList[0].(map[string]interface{}))
+		cLOUDFILESTORE = CloudServiceSettingsModel(utils.MapFromValue(CLOUDFILESTOREList[0]))
 	}
 	var cLOUDFIRESTORE *models.CloudServiceSettings = nil
-	CLOUDFIRESTOREList := d["c_l_o_u_d_f_i_r_e_s_t_o_r_e"].([]interface{})
+	CLOUDFIRESTOREList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_f_i_r_e_s_t_o_r_e"])
 	if len(CLOUDFIRESTOREList) > 0 { // len(nil) = 0
-		cLOUDFIRESTORE = CloudServiceSettingsModel(CLOUDFIRESTOREList[0].(map[string]interface{}))
+		cLOUDFIRESTORE = CloudServiceSettingsModel(utils.MapFromValue(CLOUDFIRESTOREList[0]))
 	}
 	var cLOUDFRONT *models.CloudServiceSettings = nil
-	CLOUDFRONTList := d["c_l_o_u_d_f_r_o_n_t"].([]interface{})
+	CLOUDFRONTList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_f_r_o_n_t"])
 	if len(CLOUDFRONTList) > 0 { // len(nil) = 0
-		cLOUDFRONT = CloudServiceSettingsModel(CLOUDFRONTList[0].(map[string]interface{}))
+		cLOUDFRONT = CloudServiceSettingsModel(utils.MapFromValue(CLOUDFRONTList[0]))
 	}
 	var cLOUDFUNCTION *models.CloudServiceSettings = nil
-	CLOUDFUNCTIONList := d["c_l_o_u_d_f_u_n_c_t_i_o_n"].([]interface{})
+	CLOUDFUNCTIONList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_f_u_n_c_t_i_o_n"])
 	if len(CLOUDFUNCTIONList) > 0 { // len(nil) = 0
-		cLOUDFUNCTION = CloudServiceSettingsModel(CLOUDFUNCTIONList[0].(map[string]interface{}))
+		cLOUDFUNCTION = CloudServiceSettingsModel(utils.MapFromValue(CLOUDFUNCTIONList[0]))
 	}
 	var cLOUDINTERCONNECT *models.CloudServiceSettings = nil
-	CLOUDINTERCONNECTList := d["c_l_o_u_d_i_n_t_e_r_c_o_n_n_e_c_t"].([]interface{})
+	CLOUDINTERCONNECTList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_i_n_t_e_r_c_o_n_n_e_c_t"])
 	if len(CLOUDINTERCONNECTList) > 0 { // len(nil) = 0
-		cLOUDINTERCONNECT = CloudServiceSettingsModel(CLOUDINTERCONNECTList[0].(map[string]interface{}))
+		cLOUDINTERCONNECT = CloudServiceSettingsModel(utils.MapFromValue(CLOUDINTERCONNECTList[0]))
 	}
 	var cLOUDIOT *models.CloudServiceSettings = nil
-	CLOUDIOTList := d["c_l_o_u_d_i_o_t"].([]interface{})
+	CLOUDIOTList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_i_o_t"])
 	if len(CLOUDIOTList) > 0 { // len(nil) = 0
-		cLOUDIOT = CloudServiceSettingsModel(CLOUDIOTList[0].(map[string]interface{}))
+		cLOUDIOT = CloudServiceSettingsModel(utils.MapFromValue(CLOUDIOTList[0]))
 	}
 	var cLOUDPUBSUB *models.CloudServiceSettings = nil
-	CLOUDPUBSUBList := d["c_l_o_udp_u_b_s_u_b"].([]interface{})
+	CLOUDPUBSUBList := utils.InterfaceSliceFromValue(d["c_l_o_udp_u_b_s_u_b"])
 	if len(CLOUDPUBSUBList) > 0 { // len(nil) = 0
-		cLOUDPUBSUB = CloudServiceSettingsModel(CLOUDPUBSUBList[0].(map[string]interface{}))
+		cLOUDPUBSUB = CloudServiceSettingsModel(utils.MapFromValue(CLOUDPUBSUBList[0]))
 	}
 	var cLOUDREDIS *models.CloudServiceSettings = nil
-	CLOUDREDISList := d["c_l_o_u_d_r_e_d_i_s"].([]interface{})
+	CLOUDREDISList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_r_e_d_i_s"])
 	if len(CLOUDREDISList) > 0 { // len(nil) = 0
-		cLOUDREDIS = CloudServiceSettingsModel(CLOUDREDISList[0].(map[string]interface{}))
+		cLOUDREDIS = CloudServiceSettingsModel(utils.MapFromValue(CLOUDREDISList[0]))
 	}
 	var cLOUDROUTER *models.CloudServiceSettings = nil
-	CLOUDROUTERList := d["c_l_o_u_d_r_o_u_t_e_r"].([]interface{})
+	CLOUDROUTERList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_r_o_u_t_e_r"])
 	if len(CLOUDROUTERList) > 0 { // len(nil) = 0
-		cLOUDROUTER = CloudServiceSettingsModel(CLOUDROUTERList[0].(map[string]interface{}))
+		cLOUDROUTER = CloudServiceSettingsModel(utils.MapFromValue(CLOUDROUTERList[0]))
 	}
 	var cLOUDRUN *models.CloudServiceSettings = nil
-	CLOUDRUNList := d["c_l_o_u_d_r_u_n"].([]interface{})
+	CLOUDRUNList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_r_u_n"])
 	if len(CLOUDRUNList) > 0 { // len(nil) = 0
-		cLOUDRUN = CloudServiceSettingsModel(CLOUDRUNList[0].(map[string]interface{}))
+		cLOUDRUN = CloudServiceSettingsModel(utils.MapFromValue(CLOUDRUNList[0]))
 	}
 	var cLOUDSEARCH *models.CloudServiceSettings = nil
-	CLOUDSEARCHList := d["c_l_o_u_d_s_e_a_r_c_h"].([]interface{})
+	CLOUDSEARCHList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_s_e_a_r_c_h"])
 	if len(CLOUDSEARCHList) > 0 { // len(nil) = 0
-		cLOUDSEARCH = CloudServiceSettingsModel(CLOUDSEARCHList[0].(map[string]interface{}))
+		cLOUDSEARCH = CloudServiceSettingsModel(utils.MapFromValue(CLOUDSEARCHList[0]))
 	}
 	var cLOUDSPANNER *models.CloudServiceSettings = nil
-	CLOUDSPANNERList := d["c_l_o_u_d_s_p_a_n_n_e_r"].([]interface{})
+	CLOUDSPANNERList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_s_p_a_n_n_e_r"])
 	if len(CLOUDSPANNERList) > 0 { // len(nil) = 0
-		cLOUDSPANNER = CloudServiceSettingsModel(CLOUDSPANNERList[0].(map[string]interface{}))
+		cLOUDSPANNER = CloudServiceSettingsModel(utils.MapFromValue(CLOUDSPANNERList[0]))
 	}
 	var cLOUDSQL *models.CloudServiceSettings = nil
-	CLOUDSQLList := d["c_l_o_u_d_sql"].([]interface{})
+	CLOUDSQLList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_sql"])
 	if len(CLOUDSQLList) > 0 { // len(nil) = 0
-		cLOUDSQL = CloudServiceSettingsModel(CLOUDSQLList[0].(map[string]interface{}))
+		cLOUDSQL = CloudServiceSettingsModel(utils.MapFromValue(CLOUDSQLList[0]))
 	}
 	var cLOUDSTORAGE *models.CloudServiceSettings = nil
-	CLOUDSTORAGEList := d["c_l_o_u_d_s_t_o_r_a_g_e"].([]interface{})
+	CLOUDSTORAGEList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_s_t_o_r_a_g_e"])
 	if len(CLOUDSTORAGEList) > 0 { // len(nil) = 0
-		cLOUDSTORAGE = CloudServiceSettingsModel(CLOUDSTORAGEList[0].(map[string]interface{}))
+		cLOUDSTORAGE = CloudServiceSettingsModel(utils.MapFromValue(CLOUDSTORAGEList[0]))
 	}
 	var cLOUDTASKS *models.CloudServiceSettings = nil
-	CLOUDTASKSList := d["c_l_o_u_d_t_a_s_k_s"].([]interface{})
+	CLOUDTASKSList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_t_a_s_k_s"])
 	if len(CLOUDTASKSList) > 0 { // len(nil) = 0
-		cLOUDTASKS = CloudServiceSettingsModel(CLOUDTASKSList[0].(map[string]interface{}))
+		cLOUDTASKS = CloudServiceSettingsModel(utils.MapFromValue(CLOUDTASKSList[0]))
 	}
 	var cLOUDTPU *models.CloudServiceSettings = nil
-	CLOUDTPUList := d["c_l_o_u_d_t_p_u"].([]interface{})
+	CLOUDTPUList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_t_p_u"])
 	if len(CLOUDTPUList) > 0 { // len(nil) = 0
-		cLOUDTPU = CloudServiceSettingsModel(CLOUDTPUList[0].(map[string]interface{}))
+		cLOUDTPU = CloudServiceSettingsModel(utils.MapFromValue(CLOUDTPUList[0]))
 	}
 	var cLOUDTRACE *models.CloudServiceSettings = nil
-	CLOUDTRACEList := d["c_l_o_u_d_t_r_a_c_e"].([]interface{})
+	CLOUDTRACEList := utils.InterfaceSliceFromValue(d["c_l_o_u_d_t_r_a_c_e"])
 	if len(CLOUDTRACEList) > 0 { // len(nil) = 0
-		cLOUDTRACE = CloudServiceSettingsModel(CLOUDTRACEList[0].(map[string]interface{}))
+		cLOUDTRACE = CloudServiceSettingsModel(utils.MapFromValue(CLOUDTRACEList[0]))
 	}
 	var cODEBUILD *models.CloudServiceSettings = nil
-	CODEBUILDList := d["c_o_d_e_b_ui_l_d"].([]interface{})
+	CODEBUILDList := utils.InterfaceSliceFromValue(d["c_o_d_e_b_ui_l_d"])
 	if len(CODEBUILDList) > 0 { // len(nil) = 0
-		cODEBUILD = CloudServiceSettingsModel(CODEBUILDList[0].(map[string]interface{}))
+		cODEBUILD = CloudServiceSettingsModel(utils.MapFromValue(CODEBUILDList[0]))
 	}
 	var cOGNITIVESEARCH *models.CloudServiceSettings = nil
-	COGNITIVESEARCHList := d["c_o_g_n_i_t_i_v_e_s_e_a_r_c_h"].([]interface{})
+	COGNITIVESEARCHList := utils.InterfaceSliceFromValue(d["c_o_g_n_i_t_i_v_e_s_e_a_r_c_h"])
 	if len(COGNITIVESEARCHList) > 0 { // len(nil) = 0
-		cOGNITIVESEARCH = CloudServiceSettingsModel(COGNITIVESEARCHList[0].(map[string]interface{}))
+		cOGNITIVESEARCH = CloudServiceSettingsModel(utils.MapFromValue(COGNITIVESEARCHList[0]))
 	}
 	var cOGNITIVESERVICES *models.CloudServiceSettings = nil
-	COGNITIVESERVICESList := d["c_o_g_n_i_t_i_v_e_s_e_r_v_i_c_e_s"].([]interface{})
+	COGNITIVESERVICESList := utils.InterfaceSliceFromValue(d["c_o_g_n_i_t_i_v_e_s_e_r_v_i_c_e_s"])
 	if len(COGNITIVESERVICESList) > 0 { // len(nil) = 0
-		cOGNITIVESERVICES = CloudServiceSettingsModel(COGNITIVESERVICESList[0].(map[string]interface{}))
+		cOGNITIVESERVICES = CloudServiceSettingsModel(utils.MapFromValue(COGNITIVESERVICESList[0]))
 	}
 	var cOGNITO *models.CloudServiceSettings = nil
-	COGNITOList := d["c_o_g_n_i_t_o"].([]interface{})
+	COGNITOList := utils.InterfaceSliceFromValue(d["c_o_g_n_i_t_o"])
 	if len(COGNITOList) > 0 { // len(nil) = 0
-		cOGNITO = CloudServiceSettingsModel(COGNITOList[0].(map[string]interface{}))
+		cOGNITO = CloudServiceSettingsModel(utils.MapFromValue(COGNITOList[0]))
 	}
 	var cOMPUTEENGINE *models.CloudServiceSettings = nil
-	COMPUTEENGINEList := d["c_o_m_p_u_t_e_e_n_g_i_n_e"].([]interface{})
+	COMPUTEENGINEList := utils.InterfaceSliceFromValue(d["c_o_m_p_u_t_e_e_n_g_i_n_e"])
 	if len(COMPUTEENGINEList) > 0 { // len(nil) = 0
-		cOMPUTEENGINE = CloudServiceSettingsModel(COMPUTEENGINEList[0].(map[string]interface{}))
+		cOMPUTEENGINE = CloudServiceSettingsModel(utils.MapFromValue(COMPUTEENGINEList[0]))
 	}
 	var cOMPUTEENGINEAUTOSCALER *models.CloudServiceSettings = nil
-	COMPUTEENGINEAUTOSCALERList := d["c_o_m_p_u_t_e_e_n_g_i_n_e_a_u_t_o_s_c_a_l_e_r"].([]interface{})
+	COMPUTEENGINEAUTOSCALERList := utils.InterfaceSliceFromValue(d["c_o_m_p_u_t_e_e_n_g_i_n_e_a_u_t_o_s_c_a_l_e_r"])
 	if len(COMPUTEENGINEAUTOSCALERList) > 0 { // len(nil) = 0
-		cOMPUTEENGINEAUTOSCALER = CloudServiceSettingsModel(COMPUTEENGINEAUTOSCALERList[0].(map[string]interface{}))
+		cOMPUTEENGINEAUTOSCALER = CloudServiceSettingsModel(utils.MapFromValue(COMPUTEENGINEAUTOSCALERList[0]))
 	}
 	var cONTAINERAPPS *models.CloudServiceSettings = nil
-	CONTAINERAPPSList := d["c_o_n_t_a_i_n_e_r_a_p_p_s"].([]interface{})
+	CONTAINERAPPSList := utils.InterfaceSliceFromValue(d["c_o_n_t_a_i_n_e_r_a_p_p_s"])
 	if len(CONTAINERAPPSList) > 0 { // len(nil) = 0
-		cONTAINERAPPS = CloudServiceSettingsModel(CONTAINERAPPSList[0].(map[string]interface{}))
+		cONTAINERAPPS = CloudServiceSettingsModel(utils.MapFromValue(CONTAINERAPPSList[0]))
 	}
 	var cONTAINERINSTANCE *models.CloudServiceSettings = nil
-	CONTAINERINSTANCEList := d["c_o_n_t_a_i_n_e_r_i_n_s_t_a_n_c_e"].([]interface{})
+	CONTAINERINSTANCEList := utils.InterfaceSliceFromValue(d["c_o_n_t_a_i_n_e_r_i_n_s_t_a_n_c_e"])
 	if len(CONTAINERINSTANCEList) > 0 { // len(nil) = 0
-		cONTAINERINSTANCE = CloudServiceSettingsModel(CONTAINERINSTANCEList[0].(map[string]interface{}))
+		cONTAINERINSTANCE = CloudServiceSettingsModel(utils.MapFromValue(CONTAINERINSTANCEList[0]))
 	}
 	var cONTAINERREGISTRY *models.CloudServiceSettings = nil
-	CONTAINERREGISTRYList := d["c_o_n_t_a_i_n_e_r_r_e_g_i_s_t_r_y"].([]interface{})
+	CONTAINERREGISTRYList := utils.InterfaceSliceFromValue(d["c_o_n_t_a_i_n_e_r_r_e_g_i_s_t_r_y"])
 	if len(CONTAINERREGISTRYList) > 0 { // len(nil) = 0
-		cONTAINERREGISTRY = CloudServiceSettingsModel(CONTAINERREGISTRYList[0].(map[string]interface{}))
+		cONTAINERREGISTRY = CloudServiceSettingsModel(utils.MapFromValue(CONTAINERREGISTRYList[0]))
 	}
 	var cOSMOSDB *models.CloudServiceSettings = nil
-	COSMOSDBList := d["c_o_s_m_o_s_d_b"].([]interface{})
+	COSMOSDBList := utils.InterfaceSliceFromValue(d["c_o_s_m_o_s_d_b"])
 	if len(COSMOSDBList) > 0 { // len(nil) = 0
-		cOSMOSDB = CloudServiceSettingsModel(COSMOSDBList[0].(map[string]interface{}))
+		cOSMOSDB = CloudServiceSettingsModel(utils.MapFromValue(COSMOSDBList[0]))
 	}
 	var dATABRICKS *models.CloudServiceSettings = nil
-	DATABRICKSList := d["d_a_t_a_b_r_i_c_k_s"].([]interface{})
+	DATABRICKSList := utils.InterfaceSliceFromValue(d["d_a_t_a_b_r_i_c_k_s"])
 	if len(DATABRICKSList) > 0 { // len(nil) = 0
-		dATABRICKS = CloudServiceSettingsModel(DATABRICKSList[0].(map[string]interface{}))
+		dATABRICKS = CloudServiceSettingsModel(utils.MapFromValue(DATABRICKSList[0]))
 	}
 	var dATAFACTORY *models.CloudServiceSettings = nil
-	DATAFACTORYList := d["d_a_t_a_f_a_c_t_o_r_y"].([]interface{})
+	DATAFACTORYList := utils.InterfaceSliceFromValue(d["d_a_t_a_f_a_c_t_o_r_y"])
 	if len(DATAFACTORYList) > 0 { // len(nil) = 0
-		dATAFACTORY = CloudServiceSettingsModel(DATAFACTORYList[0].(map[string]interface{}))
+		dATAFACTORY = CloudServiceSettingsModel(utils.MapFromValue(DATAFACTORYList[0]))
 	}
 	var dATALAKEANALYTICS *models.CloudServiceSettings = nil
-	DATALAKEANALYTICSList := d["d_a_t_a_l_a_k_e_a_n_a_l_y_t_i_c_s"].([]interface{})
+	DATALAKEANALYTICSList := utils.InterfaceSliceFromValue(d["d_a_t_a_l_a_k_e_a_n_a_l_y_t_i_c_s"])
 	if len(DATALAKEANALYTICSList) > 0 { // len(nil) = 0
-		dATALAKEANALYTICS = CloudServiceSettingsModel(DATALAKEANALYTICSList[0].(map[string]interface{}))
+		dATALAKEANALYTICS = CloudServiceSettingsModel(utils.MapFromValue(DATALAKEANALYTICSList[0]))
 	}
 	var dATALAKESTORE *models.CloudServiceSettings = nil
-	DATALAKESTOREList := d["d_a_t_a_l_a_k_e_s_t_o_r_e"].([]interface{})
+	DATALAKESTOREList := utils.InterfaceSliceFromValue(d["d_a_t_a_l_a_k_e_s_t_o_r_e"])
 	if len(DATALAKESTOREList) > 0 { // len(nil) = 0
-		dATALAKESTORE = CloudServiceSettingsModel(DATALAKESTOREList[0].(map[string]interface{}))
+		dATALAKESTORE = CloudServiceSettingsModel(utils.MapFromValue(DATALAKESTOREList[0]))
 	}
 	var dBCLUSTER *models.CloudServiceSettings = nil
-	DBCLUSTERList := d["d_b_c_l_u_s_t_e_r"].([]interface{})
+	DBCLUSTERList := utils.InterfaceSliceFromValue(d["d_b_c_l_u_s_t_e_r"])
 	if len(DBCLUSTERList) > 0 { // len(nil) = 0
-		dBCLUSTER = CloudServiceSettingsModel(DBCLUSTERList[0].(map[string]interface{}))
+		dBCLUSTER = CloudServiceSettingsModel(utils.MapFromValue(DBCLUSTERList[0]))
 	}
 	var dIRECTCONNECT *models.CloudServiceSettings = nil
-	DIRECTCONNECTList := d["d_i_r_e_c_t_c_o_n_n_e_c_t"].([]interface{})
+	DIRECTCONNECTList := utils.InterfaceSliceFromValue(d["d_i_r_e_c_t_c_o_n_n_e_c_t"])
 	if len(DIRECTCONNECTList) > 0 { // len(nil) = 0
-		dIRECTCONNECT = CloudServiceSettingsModel(DIRECTCONNECTList[0].(map[string]interface{}))
+		dIRECTCONNECT = CloudServiceSettingsModel(utils.MapFromValue(DIRECTCONNECTList[0]))
 	}
 	var dIRECTCONNECTVIRTUALINTERFACE *models.CloudServiceSettings = nil
-	DIRECTCONNECT_VIRTUALINTERFACEList := d["d_i_r_e_c_t_c_o_n_n_e_c_t_v_i_r_t_u_a_l_i_n_t_e_r_f_a_c_e"].([]interface{})
+	DIRECTCONNECT_VIRTUALINTERFACEList := utils.InterfaceSliceFromValue(d["d_i_r_e_c_t_c_o_n_n_e_c_t_v_i_r_t_u_a_l_i_n_t_e_r_f_a_c_e"])
 	if len(DIRECTCONNECT_VIRTUALINTERFACEList) > 0 { // len(nil) = 0
-		dIRECTCONNECTVIRTUALINTERFACE = CloudServiceSettingsModel(DIRECTCONNECT_VIRTUALINTERFACEList[0].(map[string]interface{}))
+		dIRECTCONNECTVIRTUALINTERFACE = CloudServiceSettingsModel(utils.MapFromValue(DIRECTCONNECT_VIRTUALINTERFACEList[0]))
 	}
 	var dISKS *models.CloudServiceSettings = nil
-	DISKSList := d["d_i_s_k_s"].([]interface{})
+	DISKSList := utils.InterfaceSliceFromValue(d["d_i_s_k_s"])
 	if len(DISKSList) > 0 { // len(nil) = 0
-		dISKS = CloudServiceSettingsModel(DISKSList[0].(map[string]interface{}))
+		dISKS = CloudServiceSettingsModel(utils.MapFromValue(DISKSList[0]))
 	}
 	var dMSREPLICATION *models.CloudServiceSettings = nil
-	DMSREPLICATIONList := d["d_m_s_r_e_p_l_i_c_a_t_i_o_n"].([]interface{})
+	DMSREPLICATIONList := utils.InterfaceSliceFromValue(d["d_m_s_r_e_p_l_i_c_a_t_i_o_n"])
 	if len(DMSREPLICATIONList) > 0 { // len(nil) = 0
-		dMSREPLICATION = CloudServiceSettingsModel(DMSREPLICATIONList[0].(map[string]interface{}))
+		dMSREPLICATION = CloudServiceSettingsModel(utils.MapFromValue(DMSREPLICATIONList[0]))
 	}
 	var dMSREPLICATIONTASKS *models.CloudServiceSettings = nil
-	DMSREPLICATIONTASKSList := d["d_m_s_r_e_p_l_i_c_a_t_i_o_n_t_a_s_k_s"].([]interface{})
+	DMSREPLICATIONTASKSList := utils.InterfaceSliceFromValue(d["d_m_s_r_e_p_l_i_c_a_t_i_o_n_t_a_s_k_s"])
 	if len(DMSREPLICATIONTASKSList) > 0 { // len(nil) = 0
-		dMSREPLICATIONTASKS = CloudServiceSettingsModel(DMSREPLICATIONTASKSList[0].(map[string]interface{}))
+		dMSREPLICATIONTASKS = CloudServiceSettingsModel(utils.MapFromValue(DMSREPLICATIONTASKSList[0]))
 	}
 	var dOCDB *models.CloudServiceSettings = nil
-	DOCDBList := d["d_o_c_d_b"].([]interface{})
+	DOCDBList := utils.InterfaceSliceFromValue(d["d_o_c_d_b"])
 	if len(DOCDBList) > 0 { // len(nil) = 0
-		dOCDB = CloudServiceSettingsModel(DOCDBList[0].(map[string]interface{}))
+		dOCDB = CloudServiceSettingsModel(utils.MapFromValue(DOCDBList[0]))
 	}
 	var dYNAMODB *models.CloudServiceSettings = nil
-	DYNAMODBList := d["d_y_n_a_m_o_d_b"].([]interface{})
+	DYNAMODBList := utils.InterfaceSliceFromValue(d["d_y_n_a_m_o_d_b"])
 	if len(DYNAMODBList) > 0 { // len(nil) = 0
-		dYNAMODB = CloudServiceSettingsModel(DYNAMODBList[0].(map[string]interface{}))
+		dYNAMODB = CloudServiceSettingsModel(utils.MapFromValue(DYNAMODBList[0]))
 	}
 	var eBS *models.CloudServiceSettings = nil
-	EBSList := d["e_b_s"].([]interface{})
+	EBSList := utils.InterfaceSliceFromValue(d["e_b_s"])
 	if len(EBSList) > 0 { // len(nil) = 0
-		eBS = CloudServiceSettingsModel(EBSList[0].(map[string]interface{}))
+		eBS = CloudServiceSettingsModel(utils.MapFromValue(EBSList[0]))
 	}
 	var eC2 *models.CloudServiceSettings = nil
-	EC2List := d["e_c2"].([]interface{})
+	EC2List := utils.InterfaceSliceFromValue(d["e_c2"])
 	if len(EC2List) > 0 { // len(nil) = 0
-		eC2 = CloudServiceSettingsModel(EC2List[0].(map[string]interface{}))
+		eC2 = CloudServiceSettingsModel(utils.MapFromValue(EC2List[0]))
 	}
 	var eCR *models.CloudServiceSettings = nil
-	ECRList := d["e_c_r"].([]interface{})
+	ECRList := utils.InterfaceSliceFromValue(d["e_c_r"])
 	if len(ECRList) > 0 { // len(nil) = 0
-		eCR = CloudServiceSettingsModel(ECRList[0].(map[string]interface{}))
+		eCR = CloudServiceSettingsModel(utils.MapFromValue(ECRList[0]))
 	}
 	var eCS *models.CloudServiceSettings = nil
-	ECSList := d["e_c_s"].([]interface{})
+	ECSList := utils.InterfaceSliceFromValue(d["e_c_s"])
 	if len(ECSList) > 0 { // len(nil) = 0
-		eCS = CloudServiceSettingsModel(ECSList[0].(map[string]interface{}))
+		eCS = CloudServiceSettingsModel(utils.MapFromValue(ECSList[0]))
 	}
 	var eFS *models.CloudServiceSettings = nil
-	EFSList := d["e_f_s"].([]interface{})
+	EFSList := utils.InterfaceSliceFromValue(d["e_f_s"])
 	if len(EFSList) > 0 { // len(nil) = 0
-		eFS = CloudServiceSettingsModel(EFSList[0].(map[string]interface{}))
+		eFS = CloudServiceSettingsModel(utils.MapFromValue(EFSList[0]))
 	}
 	var eKS *models.CloudServiceSettings = nil
-	EKSList := d["e_k_s"].([]interface{})
+	EKSList := utils.InterfaceSliceFromValue(d["e_k_s"])
 	if len(EKSList) > 0 { // len(nil) = 0
-		eKS = CloudServiceSettingsModel(EKSList[0].(map[string]interface{}))
+		eKS = CloudServiceSettingsModel(utils.MapFromValue(EKSList[0]))
 	}
 	var eLASTICACHE *models.CloudServiceSettings = nil
-	ELASTICACHEList := d["e_l_a_s_t_i_c_a_c_h_e"].([]interface{})
+	ELASTICACHEList := utils.InterfaceSliceFromValue(d["e_l_a_s_t_i_c_a_c_h_e"])
 	if len(ELASTICACHEList) > 0 { // len(nil) = 0
-		eLASTICACHE = CloudServiceSettingsModel(ELASTICACHEList[0].(map[string]interface{}))
+		eLASTICACHE = CloudServiceSettingsModel(utils.MapFromValue(ELASTICACHEList[0]))
 	}
 	var eLASTICBEANSTALK *models.CloudServiceSettings = nil
-	ELASTICBEANSTALKList := d["e_l_a_s_t_i_c_b_e_a_n_s_t_a_l_k"].([]interface{})
+	ELASTICBEANSTALKList := utils.InterfaceSliceFromValue(d["e_l_a_s_t_i_c_b_e_a_n_s_t_a_l_k"])
 	if len(ELASTICBEANSTALKList) > 0 { // len(nil) = 0
-		eLASTICBEANSTALK = CloudServiceSettingsModel(ELASTICBEANSTALKList[0].(map[string]interface{}))
+		eLASTICBEANSTALK = CloudServiceSettingsModel(utils.MapFromValue(ELASTICBEANSTALKList[0]))
 	}
 	var eLASTICSEARCH *models.CloudServiceSettings = nil
-	ELASTICSEARCHList := d["e_l_a_s_t_i_c_s_e_a_r_c_h"].([]interface{})
+	ELASTICSEARCHList := utils.InterfaceSliceFromValue(d["e_l_a_s_t_i_c_s_e_a_r_c_h"])
 	if len(ELASTICSEARCHList) > 0 { // len(nil) = 0
-		eLASTICSEARCH = CloudServiceSettingsModel(ELASTICSEARCHList[0].(map[string]interface{}))
+		eLASTICSEARCH = CloudServiceSettingsModel(utils.MapFromValue(ELASTICSEARCHList[0]))
 	}
 	var eLASTICTRANSCODER *models.CloudServiceSettings = nil
-	ELASTICTRANSCODERList := d["e_l_a_s_t_i_c_t_r_a_n_s_c_o_d_e_r"].([]interface{})
+	ELASTICTRANSCODERList := utils.InterfaceSliceFromValue(d["e_l_a_s_t_i_c_t_r_a_n_s_c_o_d_e_r"])
 	if len(ELASTICTRANSCODERList) > 0 { // len(nil) = 0
-		eLASTICTRANSCODER = CloudServiceSettingsModel(ELASTICTRANSCODERList[0].(map[string]interface{}))
+		eLASTICTRANSCODER = CloudServiceSettingsModel(utils.MapFromValue(ELASTICTRANSCODERList[0]))
 	}
 	var eLB *models.CloudServiceSettings = nil
-	ELBList := d["e_l_b"].([]interface{})
+	ELBList := utils.InterfaceSliceFromValue(d["e_l_b"])
 	if len(ELBList) > 0 { // len(nil) = 0
-		eLB = CloudServiceSettingsModel(ELBList[0].(map[string]interface{}))
+		eLB = CloudServiceSettingsModel(utils.MapFromValue(ELBList[0]))
 	}
 	var eMR *models.CloudServiceSettings = nil
-	EMRList := d["e_m_r"].([]interface{})
+	EMRList := utils.InterfaceSliceFromValue(d["e_m_r"])
 	if len(EMRList) > 0 { // len(nil) = 0
-		eMR = CloudServiceSettingsModel(EMRList[0].(map[string]interface{}))
+		eMR = CloudServiceSettingsModel(utils.MapFromValue(EMRList[0]))
 	}
 	var eVENTBRIDGE *models.CloudServiceSettings = nil
-	EVENTBRIDGEList := d["e_v_e_n_t_b_r_id_g_e"].([]interface{})
+	EVENTBRIDGEList := utils.InterfaceSliceFromValue(d["e_v_e_n_t_b_r_id_g_e"])
 	if len(EVENTBRIDGEList) > 0 { // len(nil) = 0
-		eVENTBRIDGE = CloudServiceSettingsModel(EVENTBRIDGEList[0].(map[string]interface{}))
+		eVENTBRIDGE = CloudServiceSettingsModel(utils.MapFromValue(EVENTBRIDGEList[0]))
 	}
 	var eVENTGRID *models.CloudServiceSettings = nil
-	EVENTGRIDList := d["e_v_e_n_t_g_r_id"].([]interface{})
+	EVENTGRIDList := utils.InterfaceSliceFromValue(d["e_v_e_n_t_g_r_id"])
 	if len(EVENTGRIDList) > 0 { // len(nil) = 0
-		eVENTGRID = CloudServiceSettingsModel(EVENTGRIDList[0].(map[string]interface{}))
+		eVENTGRID = CloudServiceSettingsModel(utils.MapFromValue(EVENTGRIDList[0]))
 	}
 	var eVENTHUB *models.CloudServiceSettings = nil
-	EVENTHUBList := d["e_v_e_n_t_h_u_b"].([]interface{})
+	EVENTHUBList := utils.InterfaceSliceFromValue(d["e_v_e_n_t_h_u_b"])
 	if len(EVENTHUBList) > 0 { // len(nil) = 0
-		eVENTHUB = CloudServiceSettingsModel(EVENTHUBList[0].(map[string]interface{}))
+		eVENTHUB = CloudServiceSettingsModel(utils.MapFromValue(EVENTHUBList[0]))
 	}
 	var eXPRESSROUTECIRCUIT *models.CloudServiceSettings = nil
-	EXPRESSROUTECIRCUITList := d["e_x_p_r_e_s_s_r_o_u_t_e_c_i_r_c_ui_t"].([]interface{})
+	EXPRESSROUTECIRCUITList := utils.InterfaceSliceFromValue(d["e_x_p_r_e_s_s_r_o_u_t_e_c_i_r_c_ui_t"])
 	if len(EXPRESSROUTECIRCUITList) > 0 { // len(nil) = 0
-		eXPRESSROUTECIRCUIT = CloudServiceSettingsModel(EXPRESSROUTECIRCUITList[0].(map[string]interface{}))
+		eXPRESSROUTECIRCUIT = CloudServiceSettingsModel(utils.MapFromValue(EXPRESSROUTECIRCUITList[0]))
 	}
 	var fILESTORAGE *models.CloudServiceSettings = nil
-	FILESTORAGEList := d["f_i_l_e_s_t_o_r_a_g_e"].([]interface{})
+	FILESTORAGEList := utils.InterfaceSliceFromValue(d["f_i_l_e_s_t_o_r_a_g_e"])
 	if len(FILESTORAGEList) > 0 { // len(nil) = 0
-		fILESTORAGE = CloudServiceSettingsModel(FILESTORAGEList[0].(map[string]interface{}))
+		fILESTORAGE = CloudServiceSettingsModel(utils.MapFromValue(FILESTORAGEList[0]))
 	}
 	var fIREHOSE *models.CloudServiceSettings = nil
-	FIREHOSEList := d["f_i_r_e_h_o_s_e"].([]interface{})
+	FIREHOSEList := utils.InterfaceSliceFromValue(d["f_i_r_e_h_o_s_e"])
 	if len(FIREHOSEList) > 0 { // len(nil) = 0
-		fIREHOSE = CloudServiceSettingsModel(FIREHOSEList[0].(map[string]interface{}))
+		fIREHOSE = CloudServiceSettingsModel(utils.MapFromValue(FIREHOSEList[0]))
 	}
 	var fIREWALL *models.CloudServiceSettings = nil
-	FIREWALLList := d["f_i_r_e_w_a_l_l"].([]interface{})
+	FIREWALLList := utils.InterfaceSliceFromValue(d["f_i_r_e_w_a_l_l"])
 	if len(FIREWALLList) > 0 { // len(nil) = 0
-		fIREWALL = CloudServiceSettingsModel(FIREWALLList[0].(map[string]interface{}))
+		fIREWALL = CloudServiceSettingsModel(utils.MapFromValue(FIREWALLList[0]))
 	}
 	var fRONTDOORS *models.CloudServiceSettings = nil
-	FRONTDOORSList := d["f_r_o_n_t_d_o_o_r_s"].([]interface{})
+	FRONTDOORSList := utils.InterfaceSliceFromValue(d["f_r_o_n_t_d_o_o_r_s"])
 	if len(FRONTDOORSList) > 0 { // len(nil) = 0
-		fRONTDOORS = CloudServiceSettingsModel(FRONTDOORSList[0].(map[string]interface{}))
+		fRONTDOORS = CloudServiceSettingsModel(utils.MapFromValue(FRONTDOORSList[0]))
 	}
 	var fSX *models.CloudServiceSettings = nil
-	FSXList := d["f_s_x"].([]interface{})
+	FSXList := utils.InterfaceSliceFromValue(d["f_s_x"])
 	if len(FSXList) > 0 { // len(nil) = 0
-		fSX = CloudServiceSettingsModel(FSXList[0].(map[string]interface{}))
+		fSX = CloudServiceSettingsModel(utils.MapFromValue(FSXList[0]))
 	}
 	var fUNCTION *models.CloudServiceSettings = nil
-	FUNCTIONList := d["f_u_n_c_t_i_o_n"].([]interface{})
+	FUNCTIONList := utils.InterfaceSliceFromValue(d["f_u_n_c_t_i_o_n"])
 	if len(FUNCTIONList) > 0 { // len(nil) = 0
-		fUNCTION = CloudServiceSettingsModel(FUNCTIONList[0].(map[string]interface{}))
+		fUNCTION = CloudServiceSettingsModel(utils.MapFromValue(FUNCTIONList[0]))
 	}
 	var gATEWAYELB *models.CloudServiceSettings = nil
-	GATEWAYELBList := d["g_a_t_e_w_a_y_e_l_b"].([]interface{})
+	GATEWAYELBList := utils.InterfaceSliceFromValue(d["g_a_t_e_w_a_y_e_l_b"])
 	if len(GATEWAYELBList) > 0 { // len(nil) = 0
-		gATEWAYELB = CloudServiceSettingsModel(GATEWAYELBList[0].(map[string]interface{}))
+		gATEWAYELB = CloudServiceSettingsModel(utils.MapFromValue(GATEWAYELBList[0]))
 	}
 	var gLOBALNETWORKS *models.CloudServiceSettings = nil
-	GLOBAL_NETWORKSList := d["g_l_o_b_a_l_n_e_t_w_o_r_k_s"].([]interface{})
+	GLOBAL_NETWORKSList := utils.InterfaceSliceFromValue(d["g_l_o_b_a_l_n_e_t_w_o_r_k_s"])
 	if len(GLOBAL_NETWORKSList) > 0 { // len(nil) = 0
-		gLOBALNETWORKS = CloudServiceSettingsModel(GLOBAL_NETWORKSList[0].(map[string]interface{}))
+		gLOBALNETWORKS = CloudServiceSettingsModel(utils.MapFromValue(GLOBAL_NETWORKSList[0]))
 	}
 	var gLUE *models.CloudServiceSettings = nil
-	GLUEList := d["g_l_u_e"].([]interface{})
+	GLUEList := utils.InterfaceSliceFromValue(d["g_l_u_e"])
 	if len(GLUEList) > 0 { // len(nil) = 0
-		gLUE = CloudServiceSettingsModel(GLUEList[0].(map[string]interface{}))
+		gLUE = CloudServiceSettingsModel(utils.MapFromValue(GLUEList[0]))
 	}
 	var hDINSIGHT *models.CloudServiceSettings = nil
-	HDINSIGHTList := d["h_d_i_n_s_i_g_h_t"].([]interface{})
+	HDINSIGHTList := utils.InterfaceSliceFromValue(d["h_d_i_n_s_i_g_h_t"])
 	if len(HDINSIGHTList) > 0 { // len(nil) = 0
-		hDINSIGHT = CloudServiceSettingsModel(HDINSIGHTList[0].(map[string]interface{}))
+		hDINSIGHT = CloudServiceSettingsModel(utils.MapFromValue(HDINSIGHTList[0]))
 	}
 	var hTTPSLOADBALANCER *models.CloudServiceSettings = nil
-	HTTPSLOADBALANCERList := d["https_l_o_a_d_b_a_l_a_n_c_e_r"].([]interface{})
+	HTTPSLOADBALANCERList := utils.InterfaceSliceFromValue(d["https_l_o_a_d_b_a_l_a_n_c_e_r"])
 	if len(HTTPSLOADBALANCERList) > 0 { // len(nil) = 0
-		hTTPSLOADBALANCER = CloudServiceSettingsModel(HTTPSLOADBALANCERList[0].(map[string]interface{}))
+		hTTPSLOADBALANCER = CloudServiceSettingsModel(utils.MapFromValue(HTTPSLOADBALANCERList[0]))
 	}
 	var iNTERCONNECTATTACHMENT *models.CloudServiceSettings = nil
-	INTERCONNECTATTACHMENTList := d["i_n_t_e_r_c_o_n_n_e_c_t_a_t_t_a_c_h_m_e_n_t"].([]interface{})
+	INTERCONNECTATTACHMENTList := utils.InterfaceSliceFromValue(d["i_n_t_e_r_c_o_n_n_e_c_t_a_t_t_a_c_h_m_e_n_t"])
 	if len(INTERCONNECTATTACHMENTList) > 0 { // len(nil) = 0
-		iNTERCONNECTATTACHMENT = CloudServiceSettingsModel(INTERCONNECTATTACHMENTList[0].(map[string]interface{}))
+		iNTERCONNECTATTACHMENT = CloudServiceSettingsModel(utils.MapFromValue(INTERCONNECTATTACHMENTList[0]))
 	}
 	var iOTHUB *models.CloudServiceSettings = nil
-	IOTHUBList := d["i_o_t_h_u_b"].([]interface{})
+	IOTHUBList := utils.InterfaceSliceFromValue(d["i_o_t_h_u_b"])
 	if len(IOTHUBList) > 0 { // len(nil) = 0
-		iOTHUB = CloudServiceSettingsModel(IOTHUBList[0].(map[string]interface{}))
+		iOTHUB = CloudServiceSettingsModel(utils.MapFromValue(IOTHUBList[0]))
 	}
 	var kEYVAULT *models.CloudServiceSettings = nil
-	KEYVAULTList := d["k_e_y_v_a_u_l_t"].([]interface{})
+	KEYVAULTList := utils.InterfaceSliceFromValue(d["k_e_y_v_a_u_l_t"])
 	if len(KEYVAULTList) > 0 { // len(nil) = 0
-		kEYVAULT = CloudServiceSettingsModel(KEYVAULTList[0].(map[string]interface{}))
+		kEYVAULT = CloudServiceSettingsModel(utils.MapFromValue(KEYVAULTList[0]))
 	}
 	var kINESIS *models.CloudServiceSettings = nil
-	KINESISList := d["k_i_n_e_s_i_s"].([]interface{})
+	KINESISList := utils.InterfaceSliceFromValue(d["k_i_n_e_s_i_s"])
 	if len(KINESISList) > 0 { // len(nil) = 0
-		kINESIS = CloudServiceSettingsModel(KINESISList[0].(map[string]interface{}))
+		kINESIS = CloudServiceSettingsModel(utils.MapFromValue(KINESISList[0]))
 	}
 	var kINESISVIDEO *models.CloudServiceSettings = nil
-	KINESISVIDEOList := d["k_i_n_e_s_i_s_v_id_e_o"].([]interface{})
+	KINESISVIDEOList := utils.InterfaceSliceFromValue(d["k_i_n_e_s_i_s_v_id_e_o"])
 	if len(KINESISVIDEOList) > 0 { // len(nil) = 0
-		kINESISVIDEO = CloudServiceSettingsModel(KINESISVIDEOList[0].(map[string]interface{}))
+		kINESISVIDEO = CloudServiceSettingsModel(utils.MapFromValue(KINESISVIDEOList[0]))
 	}
 	var lAMBDA *models.CloudServiceSettings = nil
-	LAMBDAList := d["l_a_m_b_d_a"].([]interface{})
+	LAMBDAList := utils.InterfaceSliceFromValue(d["l_a_m_b_d_a"])
 	if len(LAMBDAList) > 0 { // len(nil) = 0
-		lAMBDA = CloudServiceSettingsModel(LAMBDAList[0].(map[string]interface{}))
+		lAMBDA = CloudServiceSettingsModel(utils.MapFromValue(LAMBDAList[0]))
 	}
 	var lOADBALANCERS *models.CloudServiceSettings = nil
-	LOADBALANCERSList := d["l_o_a_d_b_a_l_a_n_c_e_r_s"].([]interface{})
+	LOADBALANCERSList := utils.InterfaceSliceFromValue(d["l_o_a_d_b_a_l_a_n_c_e_r_s"])
 	if len(LOADBALANCERSList) > 0 { // len(nil) = 0
-		lOADBALANCERS = CloudServiceSettingsModel(LOADBALANCERSList[0].(map[string]interface{}))
+		lOADBALANCERS = CloudServiceSettingsModel(utils.MapFromValue(LOADBALANCERSList[0]))
 	}
 	var lOGANALYTICSWORKSPACES *models.CloudServiceSettings = nil
-	LOGANALYTICSWORKSPACESList := d["l_o_g_a_n_a_l_y_t_i_c_s_w_o_r_k_s_p_a_c_e_s"].([]interface{})
+	LOGANALYTICSWORKSPACESList := utils.InterfaceSliceFromValue(d["l_o_g_a_n_a_l_y_t_i_c_s_w_o_r_k_s_p_a_c_e_s"])
 	if len(LOGANALYTICSWORKSPACESList) > 0 { // len(nil) = 0
-		lOGANALYTICSWORKSPACES = CloudServiceSettingsModel(LOGANALYTICSWORKSPACESList[0].(map[string]interface{}))
+		lOGANALYTICSWORKSPACES = CloudServiceSettingsModel(utils.MapFromValue(LOGANALYTICSWORKSPACESList[0]))
 	}
 	var lOGICAPPS *models.CloudServiceSettings = nil
-	LOGICAPPSList := d["l_o_g_i_c_a_p_p_s"].([]interface{})
+	LOGICAPPSList := utils.InterfaceSliceFromValue(d["l_o_g_i_c_a_p_p_s"])
 	if len(LOGICAPPSList) > 0 { // len(nil) = 0
-		lOGICAPPS = CloudServiceSettingsModel(LOGICAPPSList[0].(map[string]interface{}))
+		lOGICAPPS = CloudServiceSettingsModel(utils.MapFromValue(LOGICAPPSList[0]))
 	}
 	var mANAGEDSERVICEFORMICROSOFTAD *models.CloudServiceSettings = nil
-	MANAGEDSERVICEFORMICROSOFTADList := d["m_a_n_a_g_e_d_s_e_r_v_i_c_e_f_o_r_m_i_c_r_o_s_o_f_t_a_d"].([]interface{})
+	MANAGEDSERVICEFORMICROSOFTADList := utils.InterfaceSliceFromValue(d["m_a_n_a_g_e_d_s_e_r_v_i_c_e_f_o_r_m_i_c_r_o_s_o_f_t_a_d"])
 	if len(MANAGEDSERVICEFORMICROSOFTADList) > 0 { // len(nil) = 0
-		mANAGEDSERVICEFORMICROSOFTAD = CloudServiceSettingsModel(MANAGEDSERVICEFORMICROSOFTADList[0].(map[string]interface{}))
+		mANAGEDSERVICEFORMICROSOFTAD = CloudServiceSettingsModel(utils.MapFromValue(MANAGEDSERVICEFORMICROSOFTADList[0]))
 	}
 	var mARIADB *models.CloudServiceSettings = nil
-	MARIADBList := d["m_a_r_i_a_d_b"].([]interface{})
+	MARIADBList := utils.InterfaceSliceFromValue(d["m_a_r_i_a_d_b"])
 	if len(MARIADBList) > 0 { // len(nil) = 0
-		mARIADB = CloudServiceSettingsModel(MARIADBList[0].(map[string]interface{}))
+		mARIADB = CloudServiceSettingsModel(utils.MapFromValue(MARIADBList[0]))
 	}
 	var mEDIACONNECT *models.CloudServiceSettings = nil
-	MEDIACONNECTList := d["m_e_d_i_a_c_o_n_n_e_c_t"].([]interface{})
+	MEDIACONNECTList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_c_o_n_n_e_c_t"])
 	if len(MEDIACONNECTList) > 0 { // len(nil) = 0
-		mEDIACONNECT = CloudServiceSettingsModel(MEDIACONNECTList[0].(map[string]interface{}))
+		mEDIACONNECT = CloudServiceSettingsModel(utils.MapFromValue(MEDIACONNECTList[0]))
 	}
 	var mEDIACONVERT *models.CloudServiceSettings = nil
-	MEDIACONVERTList := d["m_e_d_i_a_c_o_n_v_e_r_t"].([]interface{})
+	MEDIACONVERTList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_c_o_n_v_e_r_t"])
 	if len(MEDIACONVERTList) > 0 { // len(nil) = 0
-		mEDIACONVERT = CloudServiceSettingsModel(MEDIACONVERTList[0].(map[string]interface{}))
+		mEDIACONVERT = CloudServiceSettingsModel(utils.MapFromValue(MEDIACONVERTList[0]))
 	}
 	var mEDIAPACKAGELIVE *models.CloudServiceSettings = nil
-	MEDIAPACKAGELIVEList := d["m_e_d_i_a_p_a_c_k_a_g_e_l_i_v_e"].([]interface{})
+	MEDIAPACKAGELIVEList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_p_a_c_k_a_g_e_l_i_v_e"])
 	if len(MEDIAPACKAGELIVEList) > 0 { // len(nil) = 0
-		mEDIAPACKAGELIVE = CloudServiceSettingsModel(MEDIAPACKAGELIVEList[0].(map[string]interface{}))
+		mEDIAPACKAGELIVE = CloudServiceSettingsModel(utils.MapFromValue(MEDIAPACKAGELIVEList[0]))
 	}
 	var mEDIAPACKAGEVOD *models.CloudServiceSettings = nil
-	MEDIAPACKAGEVODList := d["m_e_d_i_a_p_a_c_k_a_g_e_v_o_d"].([]interface{})
+	MEDIAPACKAGEVODList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_p_a_c_k_a_g_e_v_o_d"])
 	if len(MEDIAPACKAGEVODList) > 0 { // len(nil) = 0
-		mEDIAPACKAGEVOD = CloudServiceSettingsModel(MEDIAPACKAGEVODList[0].(map[string]interface{}))
+		mEDIAPACKAGEVOD = CloudServiceSettingsModel(utils.MapFromValue(MEDIAPACKAGEVODList[0]))
 	}
 	var mEDIASTORE *models.CloudServiceSettings = nil
-	MEDIASTOREList := d["m_e_d_i_a_s_t_o_r_e"].([]interface{})
+	MEDIASTOREList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_s_t_o_r_e"])
 	if len(MEDIASTOREList) > 0 { // len(nil) = 0
-		mEDIASTORE = CloudServiceSettingsModel(MEDIASTOREList[0].(map[string]interface{}))
+		mEDIASTORE = CloudServiceSettingsModel(utils.MapFromValue(MEDIASTOREList[0]))
 	}
 	var mEDIATAILOR *models.CloudServiceSettings = nil
-	MEDIATAILORList := d["m_e_d_i_a_t_a_i_l_o_r"].([]interface{})
+	MEDIATAILORList := utils.InterfaceSliceFromValue(d["m_e_d_i_a_t_a_i_l_o_r"])
 	if len(MEDIATAILORList) > 0 { // len(nil) = 0
-		mEDIATAILOR = CloudServiceSettingsModel(MEDIATAILORList[0].(map[string]interface{}))
+		mEDIATAILOR = CloudServiceSettingsModel(utils.MapFromValue(MEDIATAILORList[0]))
 	}
 	var mLWORKSPACES *models.CloudServiceSettings = nil
-	MLWORKSPACESList := d["m_l_w_o_r_k_s_p_a_c_e_s"].([]interface{})
+	MLWORKSPACESList := utils.InterfaceSliceFromValue(d["m_l_w_o_r_k_s_p_a_c_e_s"])
 	if len(MLWORKSPACESList) > 0 { // len(nil) = 0
-		mLWORKSPACES = CloudServiceSettingsModel(MLWORKSPACESList[0].(map[string]interface{}))
+		mLWORKSPACES = CloudServiceSettingsModel(utils.MapFromValue(MLWORKSPACESList[0]))
 	}
 	var mQ *models.CloudServiceSettings = nil
-	MQList := d["m_q"].([]interface{})
+	MQList := utils.InterfaceSliceFromValue(d["m_q"])
 	if len(MQList) > 0 { // len(nil) = 0
-		mQ = CloudServiceSettingsModel(MQList[0].(map[string]interface{}))
+		mQ = CloudServiceSettingsModel(utils.MapFromValue(MQList[0]))
 	}
 	var mSKBROKER *models.CloudServiceSettings = nil
-	MSKBROKERList := d["m_s_k_b_r_o_k_e_r"].([]interface{})
+	MSKBROKERList := utils.InterfaceSliceFromValue(d["m_s_k_b_r_o_k_e_r"])
 	if len(MSKBROKERList) > 0 { // len(nil) = 0
-		mSKBROKER = CloudServiceSettingsModel(MSKBROKERList[0].(map[string]interface{}))
+		mSKBROKER = CloudServiceSettingsModel(utils.MapFromValue(MSKBROKERList[0]))
 	}
 	var mSKCLUSTER *models.CloudServiceSettings = nil
-	MSKCLUSTERList := d["m_s_k_c_l_u_s_t_e_r"].([]interface{})
+	MSKCLUSTERList := utils.InterfaceSliceFromValue(d["m_s_k_c_l_u_s_t_e_r"])
 	if len(MSKCLUSTERList) > 0 { // len(nil) = 0
-		mSKCLUSTER = CloudServiceSettingsModel(MSKCLUSTERList[0].(map[string]interface{}))
+		mSKCLUSTER = CloudServiceSettingsModel(utils.MapFromValue(MSKCLUSTERList[0]))
 	}
 	var mYSQL *models.CloudServiceSettings = nil
-	MYSQLList := d["m_y_sql"].([]interface{})
+	MYSQLList := utils.InterfaceSliceFromValue(d["m_y_sql"])
 	if len(MYSQLList) > 0 { // len(nil) = 0
-		mYSQL = CloudServiceSettingsModel(MYSQLList[0].(map[string]interface{}))
+		mYSQL = CloudServiceSettingsModel(utils.MapFromValue(MYSQLList[0]))
 	}
 	var mYSQLFLEXIBLE *models.CloudServiceSettings = nil
-	MYSQLFLEXIBLEList := d["m_y_sql_f_l_e_x_i_b_l_e"].([]interface{})
+	MYSQLFLEXIBLEList := utils.InterfaceSliceFromValue(d["m_y_sql_f_l_e_x_i_b_l_e"])
 	if len(MYSQLFLEXIBLEList) > 0 { // len(nil) = 0
-		mYSQLFLEXIBLE = CloudServiceSettingsModel(MYSQLFLEXIBLEList[0].(map[string]interface{}))
+		mYSQLFLEXIBLE = CloudServiceSettingsModel(utils.MapFromValue(MYSQLFLEXIBLEList[0]))
 	}
 	var nATGATEWAY *models.CloudServiceSettings = nil
-	NATGATEWAYList := d["n_a_t_g_a_t_e_w_a_y"].([]interface{})
+	NATGATEWAYList := utils.InterfaceSliceFromValue(d["n_a_t_g_a_t_e_w_a_y"])
 	if len(NATGATEWAYList) > 0 { // len(nil) = 0
-		nATGATEWAY = CloudServiceSettingsModel(NATGATEWAYList[0].(map[string]interface{}))
+		nATGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(NATGATEWAYList[0]))
 	}
 	var nATGATEWAYS *models.CloudServiceSettings = nil
-	NATGATEWAYSList := d["n_a_t_g_a_t_e_w_a_y_s"].([]interface{})
+	NATGATEWAYSList := utils.InterfaceSliceFromValue(d["n_a_t_g_a_t_e_w_a_y_s"])
 	if len(NATGATEWAYSList) > 0 { // len(nil) = 0
-		nATGATEWAYS = CloudServiceSettingsModel(NATGATEWAYSList[0].(map[string]interface{}))
+		nATGATEWAYS = CloudServiceSettingsModel(utils.MapFromValue(NATGATEWAYSList[0]))
 	}
 	var nETAPPPOOLS *models.CloudServiceSettings = nil
-	NETAPPPOOLSList := d["n_e_t_a_p_p_p_o_o_l_s"].([]interface{})
+	NETAPPPOOLSList := utils.InterfaceSliceFromValue(d["n_e_t_a_p_p_p_o_o_l_s"])
 	if len(NETAPPPOOLSList) > 0 { // len(nil) = 0
-		nETAPPPOOLS = CloudServiceSettingsModel(NETAPPPOOLSList[0].(map[string]interface{}))
+		nETAPPPOOLS = CloudServiceSettingsModel(utils.MapFromValue(NETAPPPOOLSList[0]))
 	}
 	var nETWORKELB *models.CloudServiceSettings = nil
-	NETWORKELBList := d["n_e_t_w_o_r_k_e_l_b"].([]interface{})
+	NETWORKELBList := utils.InterfaceSliceFromValue(d["n_e_t_w_o_r_k_e_l_b"])
 	if len(NETWORKELBList) > 0 { // len(nil) = 0
-		nETWORKELB = CloudServiceSettingsModel(NETWORKELBList[0].(map[string]interface{}))
+		nETWORKELB = CloudServiceSettingsModel(utils.MapFromValue(NETWORKELBList[0]))
 	}
 	var nETWORKINTERFACE *models.CloudServiceSettings = nil
-	NETWORKINTERFACEList := d["n_e_t_w_o_r_k_i_n_t_e_r_f_a_c_e"].([]interface{})
+	NETWORKINTERFACEList := utils.InterfaceSliceFromValue(d["n_e_t_w_o_r_k_i_n_t_e_r_f_a_c_e"])
 	if len(NETWORKINTERFACEList) > 0 { // len(nil) = 0
-		nETWORKINTERFACE = CloudServiceSettingsModel(NETWORKINTERFACEList[0].(map[string]interface{}))
+		nETWORKINTERFACE = CloudServiceSettingsModel(utils.MapFromValue(NETWORKINTERFACEList[0]))
 	}
 	var nETWORKLOADBALANCER *models.CloudServiceSettings = nil
-	NETWORKLOADBALANCERList := d["n_e_t_w_o_r_k_l_o_a_d_b_a_l_a_n_c_e_r"].([]interface{})
+	NETWORKLOADBALANCERList := utils.InterfaceSliceFromValue(d["n_e_t_w_o_r_k_l_o_a_d_b_a_l_a_n_c_e_r"])
 	if len(NETWORKLOADBALANCERList) > 0 { // len(nil) = 0
-		nETWORKLOADBALANCER = CloudServiceSettingsModel(NETWORKLOADBALANCERList[0].(map[string]interface{}))
+		nETWORKLOADBALANCER = CloudServiceSettingsModel(utils.MapFromValue(NETWORKLOADBALANCERList[0]))
 	}
 	var nOTIFICATIONHUBS *models.CloudServiceSettings = nil
-	NOTIFICATIONHUBSList := d["n_o_t_i_f_i_c_a_t_i_o_n_h_u_b_s"].([]interface{})
+	NOTIFICATIONHUBSList := utils.InterfaceSliceFromValue(d["n_o_t_i_f_i_c_a_t_i_o_n_h_u_b_s"])
 	if len(NOTIFICATIONHUBSList) > 0 { // len(nil) = 0
-		nOTIFICATIONHUBS = CloudServiceSettingsModel(NOTIFICATIONHUBSList[0].(map[string]interface{}))
+		nOTIFICATIONHUBS = CloudServiceSettingsModel(utils.MapFromValue(NOTIFICATIONHUBSList[0]))
 	}
 	var oCIAUTONOMOUSDATABASE *models.CloudServiceSettings = nil
-	OCIAUTONOMOUSDATABASEList := d["o_c_i_a_u_t_o_n_o_m_o_u_s_d_a_t_a_b_a_s_e"].([]interface{})
+	OCIAUTONOMOUSDATABASEList := utils.InterfaceSliceFromValue(d["o_c_i_a_u_t_o_n_o_m_o_u_s_d_a_t_a_b_a_s_e"])
 	if len(OCIAUTONOMOUSDATABASEList) > 0 { // len(nil) = 0
-		oCIAUTONOMOUSDATABASE = CloudServiceSettingsModel(OCIAUTONOMOUSDATABASEList[0].(map[string]interface{}))
+		oCIAUTONOMOUSDATABASE = CloudServiceSettingsModel(utils.MapFromValue(OCIAUTONOMOUSDATABASEList[0]))
 	}
 	var oCIBLOCKSTORAGE *models.CloudServiceSettings = nil
-	OCIBLOCKSTORAGEList := d["o_c_i_b_l_o_c_k_s_t_o_r_a_g_e"].([]interface{})
+	OCIBLOCKSTORAGEList := utils.InterfaceSliceFromValue(d["o_c_i_b_l_o_c_k_s_t_o_r_a_g_e"])
 	if len(OCIBLOCKSTORAGEList) > 0 { // len(nil) = 0
-		oCIBLOCKSTORAGE = CloudServiceSettingsModel(OCIBLOCKSTORAGEList[0].(map[string]interface{}))
+		oCIBLOCKSTORAGE = CloudServiceSettingsModel(utils.MapFromValue(OCIBLOCKSTORAGEList[0]))
 	}
 	var oCICOMPUTE *models.CloudServiceSettings = nil
-	OCICOMPUTEList := d["o_c_i_c_o_m_p_u_t_e"].([]interface{})
+	OCICOMPUTEList := utils.InterfaceSliceFromValue(d["o_c_i_c_o_m_p_u_t_e"])
 	if len(OCICOMPUTEList) > 0 { // len(nil) = 0
-		oCICOMPUTE = CloudServiceSettingsModel(OCICOMPUTEList[0].(map[string]interface{}))
+		oCICOMPUTE = CloudServiceSettingsModel(utils.MapFromValue(OCICOMPUTEList[0]))
 	}
 	var oCIDYNAMICROUTINGGATEWAY *models.CloudServiceSettings = nil
-	OCIDYNAMICROUTINGGATEWAYList := d["o_c_id_y_n_a_m_i_c_r_o_u_t_i_n_g_g_a_t_e_w_a_y"].([]interface{})
+	OCIDYNAMICROUTINGGATEWAYList := utils.InterfaceSliceFromValue(d["o_c_id_y_n_a_m_i_c_r_o_u_t_i_n_g_g_a_t_e_w_a_y"])
 	if len(OCIDYNAMICROUTINGGATEWAYList) > 0 { // len(nil) = 0
-		oCIDYNAMICROUTINGGATEWAY = CloudServiceSettingsModel(OCIDYNAMICROUTINGGATEWAYList[0].(map[string]interface{}))
+		oCIDYNAMICROUTINGGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(OCIDYNAMICROUTINGGATEWAYList[0]))
 	}
 	var oCIFUNCTIONS *models.CloudServiceSettings = nil
-	OCIFUNCTIONSList := d["o_c_i_f_u_n_c_t_i_o_n_s"].([]interface{})
+	OCIFUNCTIONSList := utils.InterfaceSliceFromValue(d["o_c_i_f_u_n_c_t_i_o_n_s"])
 	if len(OCIFUNCTIONSList) > 0 { // len(nil) = 0
-		oCIFUNCTIONS = CloudServiceSettingsModel(OCIFUNCTIONSList[0].(map[string]interface{}))
+		oCIFUNCTIONS = CloudServiceSettingsModel(utils.MapFromValue(OCIFUNCTIONSList[0]))
 	}
 	var oCIOBJECTSTORAGE *models.CloudServiceSettings = nil
-	OCIOBJECTSTORAGEList := d["o_c_i_o_b_j_e_c_t_s_t_o_r_a_g_e"].([]interface{})
+	OCIOBJECTSTORAGEList := utils.InterfaceSliceFromValue(d["o_c_i_o_b_j_e_c_t_s_t_o_r_a_g_e"])
 	if len(OCIOBJECTSTORAGEList) > 0 { // len(nil) = 0
-		oCIOBJECTSTORAGE = CloudServiceSettingsModel(OCIOBJECTSTORAGEList[0].(map[string]interface{}))
+		oCIOBJECTSTORAGE = CloudServiceSettingsModel(utils.MapFromValue(OCIOBJECTSTORAGEList[0]))
 	}
 	var oCISITETOSITEVPN *models.CloudServiceSettings = nil
-	OCISITETOSITEVPNList := d["o_c_i_s_i_t_e_t_o_s_i_t_e_v_p_n"].([]interface{})
+	OCISITETOSITEVPNList := utils.InterfaceSliceFromValue(d["o_c_i_s_i_t_e_t_o_s_i_t_e_v_p_n"])
 	if len(OCISITETOSITEVPNList) > 0 { // len(nil) = 0
-		oCISITETOSITEVPN = CloudServiceSettingsModel(OCISITETOSITEVPNList[0].(map[string]interface{}))
+		oCISITETOSITEVPN = CloudServiceSettingsModel(utils.MapFromValue(OCISITETOSITEVPNList[0]))
 	}
 	var oPENAISERVICES *models.CloudServiceSettings = nil
-	OPENAISERVICESList := d["o_p_e_n_a_i_s_e_r_v_i_c_e_s"].([]interface{})
+	OPENAISERVICESList := utils.InterfaceSliceFromValue(d["o_p_e_n_a_i_s_e_r_v_i_c_e_s"])
 	if len(OPENAISERVICESList) > 0 { // len(nil) = 0
-		oPENAISERVICES = CloudServiceSettingsModel(OPENAISERVICESList[0].(map[string]interface{}))
+		oPENAISERVICES = CloudServiceSettingsModel(utils.MapFromValue(OPENAISERVICESList[0]))
 	}
 	var oPSWORKS *models.CloudServiceSettings = nil
-	OPSWORKSList := d["o_p_s_w_o_r_k_s"].([]interface{})
+	OPSWORKSList := utils.InterfaceSliceFromValue(d["o_p_s_w_o_r_k_s"])
 	if len(OPSWORKSList) > 0 { // len(nil) = 0
-		oPSWORKS = CloudServiceSettingsModel(OPSWORKSList[0].(map[string]interface{}))
+		oPSWORKS = CloudServiceSettingsModel(utils.MapFromValue(OPSWORKSList[0]))
 	}
 	var pOSTGRESQL *models.CloudServiceSettings = nil
-	POSTGRESQLList := d["p_o_s_t_g_r_e_sql"].([]interface{})
+	POSTGRESQLList := utils.InterfaceSliceFromValue(d["p_o_s_t_g_r_e_sql"])
 	if len(POSTGRESQLList) > 0 { // len(nil) = 0
-		pOSTGRESQL = CloudServiceSettingsModel(POSTGRESQLList[0].(map[string]interface{}))
+		pOSTGRESQL = CloudServiceSettingsModel(utils.MapFromValue(POSTGRESQLList[0]))
 	}
 	var pOSTGRESQLCITUS *models.CloudServiceSettings = nil
-	POSTGRESQLCITUSList := d["p_o_s_t_g_r_e_sql_c_i_t_u_s"].([]interface{})
+	POSTGRESQLCITUSList := utils.InterfaceSliceFromValue(d["p_o_s_t_g_r_e_sql_c_i_t_u_s"])
 	if len(POSTGRESQLCITUSList) > 0 { // len(nil) = 0
-		pOSTGRESQLCITUS = CloudServiceSettingsModel(POSTGRESQLCITUSList[0].(map[string]interface{}))
+		pOSTGRESQLCITUS = CloudServiceSettingsModel(utils.MapFromValue(POSTGRESQLCITUSList[0]))
 	}
 	var pOSTGRESQLFLEXIBLE *models.CloudServiceSettings = nil
-	POSTGRESQLFLEXIBLEList := d["p_o_s_t_g_r_e_sql_f_l_e_x_i_b_l_e"].([]interface{})
+	POSTGRESQLFLEXIBLEList := utils.InterfaceSliceFromValue(d["p_o_s_t_g_r_e_sql_f_l_e_x_i_b_l_e"])
 	if len(POSTGRESQLFLEXIBLEList) > 0 { // len(nil) = 0
-		pOSTGRESQLFLEXIBLE = CloudServiceSettingsModel(POSTGRESQLFLEXIBLEList[0].(map[string]interface{}))
+		pOSTGRESQLFLEXIBLE = CloudServiceSettingsModel(utils.MapFromValue(POSTGRESQLFLEXIBLEList[0]))
 	}
 	var pOWERBIEMBEDDED *models.CloudServiceSettings = nil
-	POWERBIEMBEDDEDList := d["p_o_w_e_r_b_i_e_m_b_e_d_d_e_d"].([]interface{})
+	POWERBIEMBEDDEDList := utils.InterfaceSliceFromValue(d["p_o_w_e_r_b_i_e_m_b_e_d_d_e_d"])
 	if len(POWERBIEMBEDDEDList) > 0 { // len(nil) = 0
-		pOWERBIEMBEDDED = CloudServiceSettingsModel(POWERBIEMBEDDEDList[0].(map[string]interface{}))
+		pOWERBIEMBEDDED = CloudServiceSettingsModel(utils.MapFromValue(POWERBIEMBEDDEDList[0]))
 	}
 	var pRIVATELINKENDPOINTS *models.CloudServiceSettings = nil
-	PRIVATELINK_ENDPOINTSList := d["p_r_i_v_a_t_e_l_i_n_k_e_n_d_p_o_i_n_t_s"].([]interface{})
+	PRIVATELINK_ENDPOINTSList := utils.InterfaceSliceFromValue(d["p_r_i_v_a_t_e_l_i_n_k_e_n_d_p_o_i_n_t_s"])
 	if len(PRIVATELINK_ENDPOINTSList) > 0 { // len(nil) = 0
-		pRIVATELINKENDPOINTS = CloudServiceSettingsModel(PRIVATELINK_ENDPOINTSList[0].(map[string]interface{}))
+		pRIVATELINKENDPOINTS = CloudServiceSettingsModel(utils.MapFromValue(PRIVATELINK_ENDPOINTSList[0]))
 	}
 	var pRIVATELINKSERVICES *models.CloudServiceSettings = nil
-	PRIVATELINK_SERVICESList := d["p_r_i_v_a_t_e_l_i_n_k_s_e_r_v_i_c_e_s"].([]interface{})
+	PRIVATELINK_SERVICESList := utils.InterfaceSliceFromValue(d["p_r_i_v_a_t_e_l_i_n_k_s_e_r_v_i_c_e_s"])
 	if len(PRIVATELINK_SERVICESList) > 0 { // len(nil) = 0
-		pRIVATELINKSERVICES = CloudServiceSettingsModel(PRIVATELINK_SERVICESList[0].(map[string]interface{}))
+		pRIVATELINKSERVICES = CloudServiceSettingsModel(utils.MapFromValue(PRIVATELINK_SERVICESList[0]))
 	}
 	var pUBLICIP *models.CloudServiceSettings = nil
-	PUBLICIPList := d["p_u_b_l_i_c_ip"].([]interface{})
+	PUBLICIPList := utils.InterfaceSliceFromValue(d["p_u_b_l_i_c_ip"])
 	if len(PUBLICIPList) > 0 { // len(nil) = 0
-		pUBLICIP = CloudServiceSettingsModel(PUBLICIPList[0].(map[string]interface{}))
+		pUBLICIP = CloudServiceSettingsModel(utils.MapFromValue(PUBLICIPList[0]))
 	}
 	var qBUSINESS *models.CloudServiceSettings = nil
-	QBUSINESSList := d["q_b_u_s_i_n_e_s_s"].([]interface{})
+	QBUSINESSList := utils.InterfaceSliceFromValue(d["q_b_u_s_i_n_e_s_s"])
 	if len(QBUSINESSList) > 0 { // len(nil) = 0
-		qBUSINESS = CloudServiceSettingsModel(QBUSINESSList[0].(map[string]interface{}))
+		qBUSINESS = CloudServiceSettingsModel(utils.MapFromValue(QBUSINESSList[0]))
 	}
 	var qUEUESTORAGE *models.CloudServiceSettings = nil
-	QUEUESTORAGEList := d["q_u_e_u_e_s_t_o_r_a_g_e"].([]interface{})
+	QUEUESTORAGEList := utils.InterfaceSliceFromValue(d["q_u_e_u_e_s_t_o_r_a_g_e"])
 	if len(QUEUESTORAGEList) > 0 { // len(nil) = 0
-		qUEUESTORAGE = CloudServiceSettingsModel(QUEUESTORAGEList[0].(map[string]interface{}))
+		qUEUESTORAGE = CloudServiceSettingsModel(utils.MapFromValue(QUEUESTORAGEList[0]))
 	}
 	var qUICKSIGHTDASHBOARDS *models.CloudServiceSettings = nil
-	QUICKSIGHT_DASHBOARDSList := d["q_ui_c_k_s_i_g_h_t_d_a_s_h_b_o_a_r_d_s"].([]interface{})
+	QUICKSIGHT_DASHBOARDSList := utils.InterfaceSliceFromValue(d["q_ui_c_k_s_i_g_h_t_d_a_s_h_b_o_a_r_d_s"])
 	if len(QUICKSIGHT_DASHBOARDSList) > 0 { // len(nil) = 0
-		qUICKSIGHTDASHBOARDS = CloudServiceSettingsModel(QUICKSIGHT_DASHBOARDSList[0].(map[string]interface{}))
+		qUICKSIGHTDASHBOARDS = CloudServiceSettingsModel(utils.MapFromValue(QUICKSIGHT_DASHBOARDSList[0]))
 	}
 	var qUICKSIGHTDATASETS *models.CloudServiceSettings = nil
-	QUICKSIGHT_DATASETSList := d["q_ui_c_k_s_i_g_h_t_d_a_t_a_s_e_t_s"].([]interface{})
+	QUICKSIGHT_DATASETSList := utils.InterfaceSliceFromValue(d["q_ui_c_k_s_i_g_h_t_d_a_t_a_s_e_t_s"])
 	if len(QUICKSIGHT_DATASETSList) > 0 { // len(nil) = 0
-		qUICKSIGHTDATASETS = CloudServiceSettingsModel(QUICKSIGHT_DATASETSList[0].(map[string]interface{}))
+		qUICKSIGHTDATASETS = CloudServiceSettingsModel(utils.MapFromValue(QUICKSIGHT_DATASETSList[0]))
 	}
 	var rDS *models.CloudServiceSettings = nil
-	RDSList := d["r_d_s"].([]interface{})
+	RDSList := utils.InterfaceSliceFromValue(d["r_d_s"])
 	if len(RDSList) > 0 { // len(nil) = 0
-		rDS = CloudServiceSettingsModel(RDSList[0].(map[string]interface{}))
+		rDS = CloudServiceSettingsModel(utils.MapFromValue(RDSList[0]))
 	}
 	var rECOVERYPROTECTEDITEMS *models.CloudServiceSettings = nil
-	RECOVERYPROTECTEDITEMSList := d["r_e_c_o_v_e_r_y_p_r_o_t_e_c_t_e_d_i_t_e_m_s"].([]interface{})
+	RECOVERYPROTECTEDITEMSList := utils.InterfaceSliceFromValue(d["r_e_c_o_v_e_r_y_p_r_o_t_e_c_t_e_d_i_t_e_m_s"])
 	if len(RECOVERYPROTECTEDITEMSList) > 0 { // len(nil) = 0
-		rECOVERYPROTECTEDITEMS = CloudServiceSettingsModel(RECOVERYPROTECTEDITEMSList[0].(map[string]interface{}))
+		rECOVERYPROTECTEDITEMS = CloudServiceSettingsModel(utils.MapFromValue(RECOVERYPROTECTEDITEMSList[0]))
 	}
 	var rECOVERYSERVICES *models.CloudServiceSettings = nil
-	RECOVERYSERVICESList := d["r_e_c_o_v_e_r_y_s_e_r_v_i_c_e_s"].([]interface{})
+	RECOVERYSERVICESList := utils.InterfaceSliceFromValue(d["r_e_c_o_v_e_r_y_s_e_r_v_i_c_e_s"])
 	if len(RECOVERYSERVICESList) > 0 { // len(nil) = 0
-		rECOVERYSERVICES = CloudServiceSettingsModel(RECOVERYSERVICESList[0].(map[string]interface{}))
+		rECOVERYSERVICES = CloudServiceSettingsModel(utils.MapFromValue(RECOVERYSERVICESList[0]))
 	}
 	var rEDISCACHE *models.CloudServiceSettings = nil
-	REDISCACHEList := d["r_e_d_i_s_c_a_c_h_e"].([]interface{})
+	REDISCACHEList := utils.InterfaceSliceFromValue(d["r_e_d_i_s_c_a_c_h_e"])
 	if len(REDISCACHEList) > 0 { // len(nil) = 0
-		rEDISCACHE = CloudServiceSettingsModel(REDISCACHEList[0].(map[string]interface{}))
+		rEDISCACHE = CloudServiceSettingsModel(utils.MapFromValue(REDISCACHEList[0]))
 	}
 	var rEDISCACHEENTERPRISE *models.CloudServiceSettings = nil
-	REDISCACHEENTERPRISEList := d["r_e_d_i_s_c_a_c_h_e_e_n_t_e_r_p_r_i_s_e"].([]interface{})
+	REDISCACHEENTERPRISEList := utils.InterfaceSliceFromValue(d["r_e_d_i_s_c_a_c_h_e_e_n_t_e_r_p_r_i_s_e"])
 	if len(REDISCACHEENTERPRISEList) > 0 { // len(nil) = 0
-		rEDISCACHEENTERPRISE = CloudServiceSettingsModel(REDISCACHEENTERPRISEList[0].(map[string]interface{}))
+		rEDISCACHEENTERPRISE = CloudServiceSettingsModel(utils.MapFromValue(REDISCACHEENTERPRISEList[0]))
 	}
 	var rEDSHIFT *models.CloudServiceSettings = nil
-	REDSHIFTList := d["r_e_d_s_h_i_f_t"].([]interface{})
+	REDSHIFTList := utils.InterfaceSliceFromValue(d["r_e_d_s_h_i_f_t"])
 	if len(REDSHIFTList) > 0 { // len(nil) = 0
-		rEDSHIFT = CloudServiceSettingsModel(REDSHIFTList[0].(map[string]interface{}))
+		rEDSHIFT = CloudServiceSettingsModel(utils.MapFromValue(REDSHIFTList[0]))
 	}
 	var rEDSHIFTSERVERLESS *models.CloudServiceSettings = nil
-	REDSHIFTSERVERLESSList := d["r_e_d_s_h_i_f_t_s_e_r_v_e_r_l_e_s_s"].([]interface{})
+	REDSHIFTSERVERLESSList := utils.InterfaceSliceFromValue(d["r_e_d_s_h_i_f_t_s_e_r_v_e_r_l_e_s_s"])
 	if len(REDSHIFTSERVERLESSList) > 0 { // len(nil) = 0
-		rEDSHIFTSERVERLESS = CloudServiceSettingsModel(REDSHIFTSERVERLESSList[0].(map[string]interface{}))
+		rEDSHIFTSERVERLESS = CloudServiceSettingsModel(utils.MapFromValue(REDSHIFTSERVERLESSList[0]))
 	}
 	var rEGIONALHTTPSLOADBALANCER *models.CloudServiceSettings = nil
-	REGIONALHTTPSLOADBALANCERList := d["r_e_g_i_o_n_a_l_https_l_o_a_d_b_a_l_a_n_c_e_r"].([]interface{})
+	REGIONALHTTPSLOADBALANCERList := utils.InterfaceSliceFromValue(d["r_e_g_i_o_n_a_l_https_l_o_a_d_b_a_l_a_n_c_e_r"])
 	if len(REGIONALHTTPSLOADBALANCERList) > 0 { // len(nil) = 0
-		rEGIONALHTTPSLOADBALANCER = CloudServiceSettingsModel(REGIONALHTTPSLOADBALANCERList[0].(map[string]interface{}))
+		rEGIONALHTTPSLOADBALANCER = CloudServiceSettingsModel(utils.MapFromValue(REGIONALHTTPSLOADBALANCERList[0]))
 	}
 	var rEGIONALNETWORKLOADBALANCER *models.CloudServiceSettings = nil
-	REGIONALNETWORKLOADBALANCERList := d["r_e_g_i_o_n_a_l_n_e_t_w_o_r_k_l_o_a_d_b_a_l_a_n_c_e_r"].([]interface{})
+	REGIONALNETWORKLOADBALANCERList := utils.InterfaceSliceFromValue(d["r_e_g_i_o_n_a_l_n_e_t_w_o_r_k_l_o_a_d_b_a_l_a_n_c_e_r"])
 	if len(REGIONALNETWORKLOADBALANCERList) > 0 { // len(nil) = 0
-		rEGIONALNETWORKLOADBALANCER = CloudServiceSettingsModel(REGIONALNETWORKLOADBALANCERList[0].(map[string]interface{}))
+		rEGIONALNETWORKLOADBALANCER = CloudServiceSettingsModel(utils.MapFromValue(REGIONALNETWORKLOADBALANCERList[0]))
 	}
 	var rELAYNAMESPACES *models.CloudServiceSettings = nil
-	RELAYNAMESPACESList := d["r_e_l_a_y_n_a_m_e_s_p_a_c_e_s"].([]interface{})
+	RELAYNAMESPACESList := utils.InterfaceSliceFromValue(d["r_e_l_a_y_n_a_m_e_s_p_a_c_e_s"])
 	if len(RELAYNAMESPACESList) > 0 { // len(nil) = 0
-		rELAYNAMESPACES = CloudServiceSettingsModel(RELAYNAMESPACESList[0].(map[string]interface{}))
+		rELAYNAMESPACES = CloudServiceSettingsModel(utils.MapFromValue(RELAYNAMESPACESList[0]))
 	}
 	var rOUTE53 *models.CloudServiceSettings = nil
-	ROUTE53List := d["r_o_u_t_e53"].([]interface{})
+	ROUTE53List := utils.InterfaceSliceFromValue(d["r_o_u_t_e53"])
 	if len(ROUTE53List) > 0 { // len(nil) = 0
-		rOUTE53 = CloudServiceSettingsModel(ROUTE53List[0].(map[string]interface{}))
+		rOUTE53 = CloudServiceSettingsModel(utils.MapFromValue(ROUTE53List[0]))
 	}
 	var rOUTE53HOSTEDZONE *models.CloudServiceSettings = nil
-	ROUTE53HOSTEDZONEList := d["r_o_u_t_e53_h_o_s_t_e_d_z_o_n_e"].([]interface{})
+	ROUTE53HOSTEDZONEList := utils.InterfaceSliceFromValue(d["r_o_u_t_e53_h_o_s_t_e_d_z_o_n_e"])
 	if len(ROUTE53HOSTEDZONEList) > 0 { // len(nil) = 0
-		rOUTE53HOSTEDZONE = CloudServiceSettingsModel(ROUTE53HOSTEDZONEList[0].(map[string]interface{}))
+		rOUTE53HOSTEDZONE = CloudServiceSettingsModel(utils.MapFromValue(ROUTE53HOSTEDZONEList[0]))
 	}
 	var rOUTE53RESOLVER *models.CloudServiceSettings = nil
-	ROUTE53RESOLVERList := d["r_o_u_t_e53_r_e_s_o_l_v_e_r"].([]interface{})
+	ROUTE53RESOLVERList := utils.InterfaceSliceFromValue(d["r_o_u_t_e53_r_e_s_o_l_v_e_r"])
 	if len(ROUTE53RESOLVERList) > 0 { // len(nil) = 0
-		rOUTE53RESOLVER = CloudServiceSettingsModel(ROUTE53RESOLVERList[0].(map[string]interface{}))
+		rOUTE53RESOLVER = CloudServiceSettingsModel(utils.MapFromValue(ROUTE53RESOLVERList[0]))
 	}
 	var s3 *models.CloudServiceSettings = nil
-	S3List := d["s3"].([]interface{})
+	S3List := utils.InterfaceSliceFromValue(d["s3"])
 	if len(S3List) > 0 { // len(nil) = 0
-		s3 = CloudServiceSettingsModel(S3List[0].(map[string]interface{}))
+		s3 = CloudServiceSettingsModel(utils.MapFromValue(S3List[0]))
 	}
 	var sAGEMAKER *models.CloudServiceSettings = nil
-	SAGEMAKERList := d["s_a_g_e_m_a_k_e_r"].([]interface{})
+	SAGEMAKERList := utils.InterfaceSliceFromValue(d["s_a_g_e_m_a_k_e_r"])
 	if len(SAGEMAKERList) > 0 { // len(nil) = 0
-		sAGEMAKER = CloudServiceSettingsModel(SAGEMAKERList[0].(map[string]interface{}))
+		sAGEMAKER = CloudServiceSettingsModel(utils.MapFromValue(SAGEMAKERList[0]))
 	}
 	var sERVICEBUS *models.CloudServiceSettings = nil
-	SERVICEBUSList := d["s_e_r_v_i_c_e_b_u_s"].([]interface{})
+	SERVICEBUSList := utils.InterfaceSliceFromValue(d["s_e_r_v_i_c_e_b_u_s"])
 	if len(SERVICEBUSList) > 0 { // len(nil) = 0
-		sERVICEBUS = CloudServiceSettingsModel(SERVICEBUSList[0].(map[string]interface{}))
+		sERVICEBUS = CloudServiceSettingsModel(utils.MapFromValue(SERVICEBUSList[0]))
 	}
 	var sERVICEFABRICMESH *models.CloudServiceSettings = nil
-	SERVICEFABRICMESHList := d["s_e_r_v_i_c_e_f_a_b_r_i_c_m_e_s_h"].([]interface{})
+	SERVICEFABRICMESHList := utils.InterfaceSliceFromValue(d["s_e_r_v_i_c_e_f_a_b_r_i_c_m_e_s_h"])
 	if len(SERVICEFABRICMESHList) > 0 { // len(nil) = 0
-		sERVICEFABRICMESH = CloudServiceSettingsModel(SERVICEFABRICMESHList[0].(map[string]interface{}))
+		sERVICEFABRICMESH = CloudServiceSettingsModel(utils.MapFromValue(SERVICEFABRICMESHList[0]))
 	}
 	var sES *models.CloudServiceSettings = nil
-	SESList := d["s_e_s"].([]interface{})
+	SESList := utils.InterfaceSliceFromValue(d["s_e_s"])
 	if len(SESList) > 0 { // len(nil) = 0
-		sES = CloudServiceSettingsModel(SESList[0].(map[string]interface{}))
+		sES = CloudServiceSettingsModel(utils.MapFromValue(SESList[0]))
 	}
 	var sIGNALR *models.CloudServiceSettings = nil
-	SIGNALRList := d["s_i_g_n_a_l_r"].([]interface{})
+	SIGNALRList := utils.InterfaceSliceFromValue(d["s_i_g_n_a_l_r"])
 	if len(SIGNALRList) > 0 { // len(nil) = 0
-		sIGNALR = CloudServiceSettingsModel(SIGNALRList[0].(map[string]interface{}))
+		sIGNALR = CloudServiceSettingsModel(utils.MapFromValue(SIGNALRList[0]))
 	}
 	var sNS *models.CloudServiceSettings = nil
-	SNSList := d["s_n_s"].([]interface{})
+	SNSList := utils.InterfaceSliceFromValue(d["s_n_s"])
 	if len(SNSList) > 0 { // len(nil) = 0
-		sNS = CloudServiceSettingsModel(SNSList[0].(map[string]interface{}))
+		sNS = CloudServiceSettingsModel(utils.MapFromValue(SNSList[0]))
 	}
 	var sQLDATABASE *models.CloudServiceSettings = nil
-	SQLDATABASEList := d["sql_d_a_t_a_b_a_s_e"].([]interface{})
+	SQLDATABASEList := utils.InterfaceSliceFromValue(d["sql_d_a_t_a_b_a_s_e"])
 	if len(SQLDATABASEList) > 0 { // len(nil) = 0
-		sQLDATABASE = CloudServiceSettingsModel(SQLDATABASEList[0].(map[string]interface{}))
+		sQLDATABASE = CloudServiceSettingsModel(utils.MapFromValue(SQLDATABASEList[0]))
 	}
 	var sQLELASTICPOOL *models.CloudServiceSettings = nil
-	SQLELASTICPOOLList := d["sql_e_l_a_s_t_i_c_p_o_o_l"].([]interface{})
+	SQLELASTICPOOLList := utils.InterfaceSliceFromValue(d["sql_e_l_a_s_t_i_c_p_o_o_l"])
 	if len(SQLELASTICPOOLList) > 0 { // len(nil) = 0
-		sQLELASTICPOOL = CloudServiceSettingsModel(SQLELASTICPOOLList[0].(map[string]interface{}))
+		sQLELASTICPOOL = CloudServiceSettingsModel(utils.MapFromValue(SQLELASTICPOOLList[0]))
 	}
 	var sQLMANAGEDINSTANCE *models.CloudServiceSettings = nil
-	SQLMANAGEDINSTANCEList := d["sql_m_a_n_a_g_e_d_i_n_s_t_a_n_c_e"].([]interface{})
+	SQLMANAGEDINSTANCEList := utils.InterfaceSliceFromValue(d["sql_m_a_n_a_g_e_d_i_n_s_t_a_n_c_e"])
 	if len(SQLMANAGEDINSTANCEList) > 0 { // len(nil) = 0
-		sQLMANAGEDINSTANCE = CloudServiceSettingsModel(SQLMANAGEDINSTANCEList[0].(map[string]interface{}))
+		sQLMANAGEDINSTANCE = CloudServiceSettingsModel(utils.MapFromValue(SQLMANAGEDINSTANCEList[0]))
 	}
 	var sQS *models.CloudServiceSettings = nil
-	SQSList := d["s_q_s"].([]interface{})
+	SQSList := utils.InterfaceSliceFromValue(d["s_q_s"])
 	if len(SQSList) > 0 { // len(nil) = 0
-		sQS = CloudServiceSettingsModel(SQSList[0].(map[string]interface{}))
+		sQS = CloudServiceSettingsModel(utils.MapFromValue(SQSList[0]))
 	}
 	var sTEPFUNCTIONS *models.CloudServiceSettings = nil
-	STEPFUNCTIONSList := d["s_t_e_p_f_u_n_c_t_i_o_n_s"].([]interface{})
+	STEPFUNCTIONSList := utils.InterfaceSliceFromValue(d["s_t_e_p_f_u_n_c_t_i_o_n_s"])
 	if len(STEPFUNCTIONSList) > 0 { // len(nil) = 0
-		sTEPFUNCTIONS = CloudServiceSettingsModel(STEPFUNCTIONSList[0].(map[string]interface{}))
+		sTEPFUNCTIONS = CloudServiceSettingsModel(utils.MapFromValue(STEPFUNCTIONSList[0]))
 	}
 	var sTORAGEACCOUNT *models.CloudServiceSettings = nil
-	STORAGEACCOUNTList := d["s_t_o_r_a_g_e_a_c_c_o_u_n_t"].([]interface{})
+	STORAGEACCOUNTList := utils.InterfaceSliceFromValue(d["s_t_o_r_a_g_e_a_c_c_o_u_n_t"])
 	if len(STORAGEACCOUNTList) > 0 { // len(nil) = 0
-		sTORAGEACCOUNT = CloudServiceSettingsModel(STORAGEACCOUNTList[0].(map[string]interface{}))
+		sTORAGEACCOUNT = CloudServiceSettingsModel(utils.MapFromValue(STORAGEACCOUNTList[0]))
 	}
 	var sTREAMANALYTICS *models.CloudServiceSettings = nil
-	STREAMANALYTICSList := d["s_t_r_e_a_m_a_n_a_l_y_t_i_c_s"].([]interface{})
+	STREAMANALYTICSList := utils.InterfaceSliceFromValue(d["s_t_r_e_a_m_a_n_a_l_y_t_i_c_s"])
 	if len(STREAMANALYTICSList) > 0 { // len(nil) = 0
-		sTREAMANALYTICS = CloudServiceSettingsModel(STREAMANALYTICSList[0].(map[string]interface{}))
+		sTREAMANALYTICS = CloudServiceSettingsModel(utils.MapFromValue(STREAMANALYTICSList[0]))
 	}
 	var sWFACTIVITY *models.CloudServiceSettings = nil
-	SWFACTIVITYList := d["s_w_f_a_c_t_i_v_i_t_y"].([]interface{})
+	SWFACTIVITYList := utils.InterfaceSliceFromValue(d["s_w_f_a_c_t_i_v_i_t_y"])
 	if len(SWFACTIVITYList) > 0 { // len(nil) = 0
-		sWFACTIVITY = CloudServiceSettingsModel(SWFACTIVITYList[0].(map[string]interface{}))
+		sWFACTIVITY = CloudServiceSettingsModel(utils.MapFromValue(SWFACTIVITYList[0]))
 	}
 	var sWFWORKFLOW *models.CloudServiceSettings = nil
-	SWFWORKFLOWList := d["s_w_f_w_o_r_k_f_l_o_w"].([]interface{})
+	SWFWORKFLOWList := utils.InterfaceSliceFromValue(d["s_w_f_w_o_r_k_f_l_o_w"])
 	if len(SWFWORKFLOWList) > 0 { // len(nil) = 0
-		sWFWORKFLOW = CloudServiceSettingsModel(SWFWORKFLOWList[0].(map[string]interface{}))
+		sWFWORKFLOW = CloudServiceSettingsModel(utils.MapFromValue(SWFWORKFLOWList[0]))
 	}
 	var sYNAPSEWORKSPACES *models.CloudServiceSettings = nil
-	SYNAPSEWORKSPACESList := d["s_y_n_a_p_s_e_w_o_r_k_s_p_a_c_e_s"].([]interface{})
+	SYNAPSEWORKSPACESList := utils.InterfaceSliceFromValue(d["s_y_n_a_p_s_e_w_o_r_k_s_p_a_c_e_s"])
 	if len(SYNAPSEWORKSPACESList) > 0 { // len(nil) = 0
-		sYNAPSEWORKSPACES = CloudServiceSettingsModel(SYNAPSEWORKSPACESList[0].(map[string]interface{}))
+		sYNAPSEWORKSPACES = CloudServiceSettingsModel(utils.MapFromValue(SYNAPSEWORKSPACESList[0]))
 	}
 	var tABLESTORAGE *models.CloudServiceSettings = nil
-	TABLESTORAGEList := d["t_a_b_l_e_s_t_o_r_a_g_e"].([]interface{})
+	TABLESTORAGEList := utils.InterfaceSliceFromValue(d["t_a_b_l_e_s_t_o_r_a_g_e"])
 	if len(TABLESTORAGEList) > 0 { // len(nil) = 0
-		tABLESTORAGE = CloudServiceSettingsModel(TABLESTORAGEList[0].(map[string]interface{}))
+		tABLESTORAGE = CloudServiceSettingsModel(utils.MapFromValue(TABLESTORAGEList[0]))
 	}
 	var tRAFFICMANAGER *models.CloudServiceSettings = nil
-	TRAFFICMANAGERList := d["t_r_a_f_f_i_c_m_a_n_a_g_e_r"].([]interface{})
+	TRAFFICMANAGERList := utils.InterfaceSliceFromValue(d["t_r_a_f_f_i_c_m_a_n_a_g_e_r"])
 	if len(TRAFFICMANAGERList) > 0 { // len(nil) = 0
-		tRAFFICMANAGER = CloudServiceSettingsModel(TRAFFICMANAGERList[0].(map[string]interface{}))
+		tRAFFICMANAGER = CloudServiceSettingsModel(utils.MapFromValue(TRAFFICMANAGERList[0]))
 	}
 	var tRANSFER *models.CloudServiceSettings = nil
-	TRANSFERList := d["t_r_a_n_s_f_e_r"].([]interface{})
+	TRANSFERList := utils.InterfaceSliceFromValue(d["t_r_a_n_s_f_e_r"])
 	if len(TRANSFERList) > 0 { // len(nil) = 0
-		tRANSFER = CloudServiceSettingsModel(TRANSFERList[0].(map[string]interface{}))
+		tRANSFER = CloudServiceSettingsModel(utils.MapFromValue(TRANSFERList[0]))
 	}
 	var tRANSITGATEWAY *models.CloudServiceSettings = nil
-	TRANSITGATEWAYList := d["t_r_a_n_s_i_t_g_a_t_e_w_a_y"].([]interface{})
+	TRANSITGATEWAYList := utils.InterfaceSliceFromValue(d["t_r_a_n_s_i_t_g_a_t_e_w_a_y"])
 	if len(TRANSITGATEWAYList) > 0 { // len(nil) = 0
-		tRANSITGATEWAY = CloudServiceSettingsModel(TRANSITGATEWAYList[0].(map[string]interface{}))
+		tRANSITGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(TRANSITGATEWAYList[0]))
 	}
 	var tRANSITGATEWAYATTACHMENT *models.CloudServiceSettings = nil
-	TRANSITGATEWAYATTACHMENTList := d["t_r_a_n_s_i_t_g_a_t_e_w_a_y_a_t_t_a_c_h_m_e_n_t"].([]interface{})
+	TRANSITGATEWAYATTACHMENTList := utils.InterfaceSliceFromValue(d["t_r_a_n_s_i_t_g_a_t_e_w_a_y_a_t_t_a_c_h_m_e_n_t"])
 	if len(TRANSITGATEWAYATTACHMENTList) > 0 { // len(nil) = 0
-		tRANSITGATEWAYATTACHMENT = CloudServiceSettingsModel(TRANSITGATEWAYATTACHMENTList[0].(map[string]interface{}))
+		tRANSITGATEWAYATTACHMENT = CloudServiceSettingsModel(utils.MapFromValue(TRANSITGATEWAYATTACHMENTList[0]))
 	}
 	var vIRTUALDESKTOP *models.CloudServiceSettings = nil
-	VIRTUALDESKTOPList := d["v_i_r_t_u_a_l_d_e_s_k_t_o_p"].([]interface{})
+	VIRTUALDESKTOPList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_d_e_s_k_t_o_p"])
 	if len(VIRTUALDESKTOPList) > 0 { // len(nil) = 0
-		vIRTUALDESKTOP = CloudServiceSettingsModel(VIRTUALDESKTOPList[0].(map[string]interface{}))
+		vIRTUALDESKTOP = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALDESKTOPList[0]))
 	}
 	var vIRTUALHUBS *models.CloudServiceSettings = nil
-	VIRTUALHUBSList := d["v_i_r_t_u_a_l_h_u_b_s"].([]interface{})
+	VIRTUALHUBSList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_h_u_b_s"])
 	if len(VIRTUALHUBSList) > 0 { // len(nil) = 0
-		vIRTUALHUBS = CloudServiceSettingsModel(VIRTUALHUBSList[0].(map[string]interface{}))
+		vIRTUALHUBS = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALHUBSList[0]))
 	}
 	var vIRTUALMACHINE *models.CloudServiceSettings = nil
-	VIRTUALMACHINEList := d["v_i_r_t_u_a_l_m_a_c_h_i_n_e"].([]interface{})
+	VIRTUALMACHINEList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_m_a_c_h_i_n_e"])
 	if len(VIRTUALMACHINEList) > 0 { // len(nil) = 0
-		vIRTUALMACHINE = CloudServiceSettingsModel(VIRTUALMACHINEList[0].(map[string]interface{}))
+		vIRTUALMACHINE = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALMACHINEList[0]))
 	}
 	var vIRTUALMACHINESCALESET *models.CloudServiceSettings = nil
-	VIRTUALMACHINESCALESETList := d["v_i_r_t_u_a_l_m_a_c_h_i_n_e_s_c_a_l_e_s_e_t"].([]interface{})
+	VIRTUALMACHINESCALESETList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_m_a_c_h_i_n_e_s_c_a_l_e_s_e_t"])
 	if len(VIRTUALMACHINESCALESETList) > 0 { // len(nil) = 0
-		vIRTUALMACHINESCALESET = CloudServiceSettingsModel(VIRTUALMACHINESCALESETList[0].(map[string]interface{}))
+		vIRTUALMACHINESCALESET = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALMACHINESCALESETList[0]))
 	}
 	var vIRTUALMACHINESCALESETVM *models.CloudServiceSettings = nil
-	VIRTUALMACHINESCALESETVMList := d["v_i_r_t_u_a_l_m_a_c_h_i_n_e_s_c_a_l_e_s_e_t_vm"].([]interface{})
+	VIRTUALMACHINESCALESETVMList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_m_a_c_h_i_n_e_s_c_a_l_e_s_e_t_vm"])
 	if len(VIRTUALMACHINESCALESETVMList) > 0 { // len(nil) = 0
-		vIRTUALMACHINESCALESETVM = CloudServiceSettingsModel(VIRTUALMACHINESCALESETVMList[0].(map[string]interface{}))
+		vIRTUALMACHINESCALESETVM = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALMACHINESCALESETVMList[0]))
 	}
 	var vIRTUALNETWORKGATEWAY *models.CloudServiceSettings = nil
-	VIRTUALNETWORKGATEWAYList := d["v_i_r_t_u_a_l_n_e_t_w_o_r_k_g_a_t_e_w_a_y"].([]interface{})
+	VIRTUALNETWORKGATEWAYList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_n_e_t_w_o_r_k_g_a_t_e_w_a_y"])
 	if len(VIRTUALNETWORKGATEWAYList) > 0 { // len(nil) = 0
-		vIRTUALNETWORKGATEWAY = CloudServiceSettingsModel(VIRTUALNETWORKGATEWAYList[0].(map[string]interface{}))
+		vIRTUALNETWORKGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALNETWORKGATEWAYList[0]))
 	}
 	var vIRTUALNETWORKS *models.CloudServiceSettings = nil
-	VIRTUALNETWORKSList := d["v_i_r_t_u_a_l_n_e_t_w_o_r_k_s"].([]interface{})
+	VIRTUALNETWORKSList := utils.InterfaceSliceFromValue(d["v_i_r_t_u_a_l_n_e_t_w_o_r_k_s"])
 	if len(VIRTUALNETWORKSList) > 0 { // len(nil) = 0
-		vIRTUALNETWORKS = CloudServiceSettingsModel(VIRTUALNETWORKSList[0].(map[string]interface{}))
+		vIRTUALNETWORKS = CloudServiceSettingsModel(utils.MapFromValue(VIRTUALNETWORKSList[0]))
 	}
 	var vPN *models.CloudServiceSettings = nil
-	VPNList := d["v_p_n"].([]interface{})
+	VPNList := utils.InterfaceSliceFromValue(d["v_p_n"])
 	if len(VPNList) > 0 { // len(nil) = 0
-		vPN = CloudServiceSettingsModel(VPNList[0].(map[string]interface{}))
+		vPN = CloudServiceSettingsModel(utils.MapFromValue(VPNList[0]))
 	}
 	var vPNGATEWAY *models.CloudServiceSettings = nil
-	VPNGATEWAYList := d["v_p_n_g_a_t_e_w_a_y"].([]interface{})
+	VPNGATEWAYList := utils.InterfaceSliceFromValue(d["v_p_n_g_a_t_e_w_a_y"])
 	if len(VPNGATEWAYList) > 0 { // len(nil) = 0
-		vPNGATEWAY = CloudServiceSettingsModel(VPNGATEWAYList[0].(map[string]interface{}))
+		vPNGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(VPNGATEWAYList[0]))
 	}
 	var vPNGATEWAYS *models.CloudServiceSettings = nil
-	VPNGATEWAYSList := d["v_p_n_g_a_t_e_w_a_y_s"].([]interface{})
+	VPNGATEWAYSList := utils.InterfaceSliceFromValue(d["v_p_n_g_a_t_e_w_a_y_s"])
 	if len(VPNGATEWAYSList) > 0 { // len(nil) = 0
-		vPNGATEWAYS = CloudServiceSettingsModel(VPNGATEWAYSList[0].(map[string]interface{}))
+		vPNGATEWAYS = CloudServiceSettingsModel(utils.MapFromValue(VPNGATEWAYSList[0]))
 	}
 	var vPNHAGATEWAY *models.CloudServiceSettings = nil
-	VPNHAGATEWAYList := d["v_p_n_h_a_g_a_t_e_w_a_y"].([]interface{})
+	VPNHAGATEWAYList := utils.InterfaceSliceFromValue(d["v_p_n_h_a_g_a_t_e_w_a_y"])
 	if len(VPNHAGATEWAYList) > 0 { // len(nil) = 0
-		vPNHAGATEWAY = CloudServiceSettingsModel(VPNHAGATEWAYList[0].(map[string]interface{}))
+		vPNHAGATEWAY = CloudServiceSettingsModel(utils.MapFromValue(VPNHAGATEWAYList[0]))
 	}
 	var wORKSPACE *models.CloudServiceSettings = nil
-	WORKSPACEList := d["w_o_r_k_s_p_a_c_e"].([]interface{})
+	WORKSPACEList := utils.InterfaceSliceFromValue(d["w_o_r_k_s_p_a_c_e"])
 	if len(WORKSPACEList) > 0 { // len(nil) = 0
-		wORKSPACE = CloudServiceSettingsModel(WORKSPACEList[0].(map[string]interface{}))
+		wORKSPACE = CloudServiceSettingsModel(utils.MapFromValue(WORKSPACEList[0]))
 	}
 	var wORKSPACEDIRECTORY *models.CloudServiceSettings = nil
-	WORKSPACEDIRECTORYList := d["w_o_r_k_s_p_a_c_e_d_i_r_e_c_t_o_r_y"].([]interface{})
+	WORKSPACEDIRECTORYList := utils.InterfaceSliceFromValue(d["w_o_r_k_s_p_a_c_e_d_i_r_e_c_t_o_r_y"])
 	if len(WORKSPACEDIRECTORYList) > 0 { // len(nil) = 0
-		wORKSPACEDIRECTORY = CloudServiceSettingsModel(WORKSPACEDIRECTORYList[0].(map[string]interface{}))
+		wORKSPACEDIRECTORY = CloudServiceSettingsModel(utils.MapFromValue(WORKSPACEDIRECTORYList[0]))
 	}
 	
 	return &models.CloudServices {

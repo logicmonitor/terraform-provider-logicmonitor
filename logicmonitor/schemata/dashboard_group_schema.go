@@ -10,7 +10,7 @@ import (
 func DashboardGroupSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"dashboards": {
-			Type: schema.TypeList, //GoType: []*DashboardData  
+			Type: schema.TypeList, //GoType: []*DashboardData
 			Elem: &schema.Resource{
 				Schema: DashboardDataSchema(),
 			},
@@ -72,7 +72,7 @@ func DashboardGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"widget_tokens": {
-			Type: schema.TypeList, //GoType: []*WidgetToken  
+			Type: schema.TypeList, //GoType: []*WidgetToken
 			Elem: &schema.Resource{
 				Schema: WidgetTokenSchema(),
 			},
@@ -89,7 +89,7 @@ func DashboardGroupSchema() map[string]*schema.Schema {
 func DataSourceDashboardGroupSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"dashboards": {
-			Type: schema.TypeList, //GoType: []*DashboardData 
+			Type: schema.TypeList, //GoType: []*DashboardData
 			Elem: &schema.Resource{
 				Schema: DashboardDataSchema(),
 			},
@@ -152,7 +152,7 @@ func DataSourceDashboardGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"widget_tokens": {
-			Type: schema.TypeList, //GoType: []*WidgetToken 
+			Type: schema.TypeList, //GoType: []*WidgetToken
 			Elem: &schema.Resource{
 				Schema: WidgetTokenSchema(),
 			},
@@ -233,10 +233,10 @@ func SetDashboardGroupSubResourceData(m []*models.DashboardGroup) (d []*map[stri
 }
 
 func DashboardGroupModel(d *schema.ResourceData) *models.DashboardGroup {
-	description := d.Get("description").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	parentID := int32(d.Get("parent_id").(int))
+	description := utils.ResourceValue[string](d, "description")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	parentID := int32(utils.ResourceValue[int](d, "parent_id"))
 	template := d.Get("template")
 	widgetTokens := utils.GetPropFromWTMap(d, "widget_tokens")
 	

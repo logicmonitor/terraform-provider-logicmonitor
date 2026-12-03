@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetWidgetRefreshFrequencySubResourceData(m []*models.WidgetRefreshFrequency
 
 func WidgetRefreshFrequencyModel(d map[string]interface{}) *models.WidgetRefreshFrequency {
 	// assume that the incoming map only contains the relevant resource data
-	offset := int32(d["offset"].(int))
-	units := d["units"].(string)
+	offset := int32(utils.IntFromMap(d, "offset"))
+	units := utils.StringFromMap(d, "units")
 	
 	return &models.WidgetRefreshFrequency {
 		Offset: offset,

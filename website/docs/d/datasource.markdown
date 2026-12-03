@@ -29,6 +29,7 @@ The following arguments are supported:
 * `collector_attribute` - Collector type name only. Use attribute syntax: `collector_attribute = [{ name = "script" }]`.
 * `collector_script` - Script fields returned for `script` and `batchscript` collectors: `groovy_script`, `script_type`, `windows_script`, `linux_script`, `windows_cmdline`, `linux_cmdline`, `manual_connections`, and `properties`.
 * `collector_attribute_extras` - JSON of the other collector-type fields returned by the API, such as an SNMP `ip` or a JDBC `query` and `password`. Sensitive. Values such as passwords are stored in Terraform state.
+* `discovery_method_extras` - JSON of the other active-discovery method fields returned by the API for `auto_discovery_config`. Read-only and sensitive. Recomputed when the discovery method name changes.
 
 * `depends_on` - (Optional) meta-argument within data blocks defers reading of the data source until after all changes to the dependencies have been applied.
 

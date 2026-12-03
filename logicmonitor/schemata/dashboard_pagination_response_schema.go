@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func DashboardPaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*Dashboard  
+			Type: schema.TypeList, //GoType: []*Dashboard
 			Elem: &schema.Resource{
 				Schema: DashboardSchema(),
 			},
@@ -44,7 +45,7 @@ func SetDashboardPaginationResponseSubResourceData(m []*models.DashboardPaginati
 
 func DashboardPaginationResponseModel(d map[string]interface{}) *models.DashboardPaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.Dashboard)
+	items := utils.TypedSlice[*models.Dashboard](d["items"])
 	
 	return &models.DashboardPaginationResponse {
 		Items: items,

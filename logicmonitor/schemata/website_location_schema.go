@@ -49,9 +49,9 @@ func SetWebsiteLocationSubResourceData(m []*models.WebsiteLocation) (d []*map[st
 
 func WebsiteLocationModel(d map[string]interface{}) *models.WebsiteLocation {
 	// assume that the incoming map only contains the relevant resource data
-	all := d["all"].(bool)
-	collectorIds := utils.ConvertSetToInt32Slice(d["collectorIds"].([]interface{}))
-	smgIds := utils.ConvertSetToInt32Slice(d["smgIds"].([]interface{}))
+	all := utils.BoolFromMap(d, "all")
+	collectorIds := utils.ConvertSetToInt32Slice(d["collectorIds"])
+	smgIds := utils.ConvertSetToInt32Slice(d["smgIds"])
 	
 	return &models.WebsiteLocation {
 		All: all,

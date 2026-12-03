@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func WidgetTokenSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"inherit_list": {
-			Type: schema.TypeList, //GoType: []*WidgetTokenInheritance  
+			Type: schema.TypeList, //GoType: []*WidgetTokenInheritance
 			Elem: &schema.Resource{
 				Schema: WidgetTokenInheritanceSchema(),
 			},
@@ -50,9 +51,9 @@ func SetWidgetTokenSubResourceData(m []*models.WidgetToken) (d []*map[string]int
 
 func WidgetTokenModel(d map[string]interface{}) *models.WidgetToken {
 	// assume that the incoming map only contains the relevant resource data
-	inheritList := d["inherit_list"].([]*models.WidgetTokenInheritance)
-	name := d["name"].(string)
-	value := d["value"].(string)
+	inheritList := utils.TypedSlice[*models.WidgetTokenInheritance](d["inherit_list"])
+	name := utils.StringFromMap(d, "name")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.WidgetToken {
 		InheritList: inheritList,

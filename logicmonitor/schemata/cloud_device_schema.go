@@ -37,8 +37,8 @@ func SetCloudDeviceSubResourceData(m []*models.CloudDevice) (d []*map[string]int
 
 func CloudDeviceModel(d map[string]interface{}) *models.CloudDevice {
 	// assume that the incoming map only contains the relevant resource data
-	deviceType := int32(d["device_type"].(int))
-	requiredProps := utils.ConvertSetToStringSlice(d["required_props"].(*schema.Set))
+	deviceType := int32(utils.IntFromMap(d, "device_type"))
+	requiredProps := utils.StringSliceFromValue(d["required_props"])
 	
 	return &models.CloudDevice {
 		DeviceType: &deviceType,

@@ -48,6 +48,9 @@ type AutoDiscoveryConfiguration struct {
 
 	// schedule interval
 	ScheduleInterval int32 `json:"scheduleInterval,omitempty"`
+
+	// show deleted instance days
+	ShowDeletedInstanceDays int32 `json:"showDeletedInstanceDays,omitempty"`
 }
 
 // Validate validates this auto discovery configuration

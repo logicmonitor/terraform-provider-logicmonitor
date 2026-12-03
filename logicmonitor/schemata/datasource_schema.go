@@ -19,7 +19,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 		},
 		
 		"access_groups": {
-			Type: schema.TypeList, //GoType: []*AccessGroup  
+			Type: schema.TypeList, //GoType: []*AccessGroup
 			Elem: &schema.Resource{
 				Schema: AccessGroupSchema(),
 			},
@@ -70,7 +70,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 		},
 		
 		"data_points": {
-			Type: schema.TypeList, //GoType: []*DataPoint  
+			Type: schema.TypeList, //GoType: []*DataPoint
 			Elem: &schema.Resource{
 				Schema: DataPointSchema(),
 			},
@@ -168,7 +168,7 @@ func DatasourceSchema() map[string]*schema.Schema {
 			Type: schema.TypeInt,
 			Computed: true,
 		},
-
+		
 		"collector_script": {
 			Type:             schema.TypeList,
 			Optional:         true,
@@ -184,7 +184,11 @@ func DatasourceSchema() map[string]*schema.Schema {
 			Computed:  true,
 			Sensitive: true,
 		},
-		
+		"discovery_method_extras": {
+			Type:      schema.TypeString,
+			Computed:  true,
+			Sensitive: true,
+		},
 	}
 }
 
@@ -199,7 +203,7 @@ func DataSourceDatasourceSchema() map[string]*schema.Schema {
 		},
 		
 		"access_groups": {
-			Type: schema.TypeList, //GoType: []*AccessGroup 
+			Type: schema.TypeList, //GoType: []*AccessGroup
 			Elem: &schema.Resource{
 				Schema: AccessGroupSchema(),
 			},
@@ -249,7 +253,7 @@ func DataSourceDatasourceSchema() map[string]*schema.Schema {
 		},
 		
 		"data_points": {
-			Type: schema.TypeList, //GoType: []*DataPoint 
+			Type: schema.TypeList, //GoType: []*DataPoint
 			Elem: &schema.Resource{
 				Schema: DataPointSchema(),
 			},
@@ -348,7 +352,7 @@ func DataSourceDatasourceSchema() map[string]*schema.Schema {
 			Type: schema.TypeInt,
 			Optional: true,
 		},
-
+		
 		"collector_script": {
 			Type:     schema.TypeList,
 			Optional: true,
@@ -362,7 +366,11 @@ func DataSourceDatasourceSchema() map[string]*schema.Schema {
 			Optional:  true,
 			Sensitive: true,
 		},
-		
+		"discovery_method_extras": {
+			Type:      schema.TypeString,
+			Optional:  true,
+			Sensitive: true,
+		},
 		"filter": {
 			Type:     schema.TypeString,
             Optional: true,
@@ -405,6 +413,7 @@ func SetDatasourceResourceData(d *schema.ResourceData, m *models.Datasource) {
 	d.Set("applies_to", m.AppliesTo)
 	d.Set("audit_version", m.AuditVersion)
 	d.Set("auto_discovery_config", SetAutoDiscoveryConfigurationSubResourceData([]*models.AutoDiscoveryConfiguration{m.AutoDiscoveryConfig}))
+	d.Set("discovery_method_extras", utils.DiscoveryMethodExtras(m.AutoDiscoveryConfig))
 	d.Set("checksum", m.Checksum)
 	d.Set("collect_interval", m.CollectInterval)
 	d.Set("collect_method", m.CollectMethod)
@@ -438,6 +447,7 @@ func SetDatasourceSubResourceData(m []*models.Datasource) (d []*map[string]inter
 			properties["applies_to"] = datasource.AppliesTo
 			properties["audit_version"] = datasource.AuditVersion
 			properties["auto_discovery_config"] = SetAutoDiscoveryConfigurationSubResourceData([]*models.AutoDiscoveryConfiguration{datasource.AutoDiscoveryConfig})
+			properties["discovery_method_extras"] = utils.DiscoveryMethodExtras(datasource.AutoDiscoveryConfig)
 			properties["checksum"] = datasource.Checksum
 			properties["collect_interval"] = datasource.CollectInterval
 			properties["collect_method"] = datasource.CollectMethod
@@ -470,42 +480,39 @@ func SetDatasourceSubResourceData(m []*models.Datasource) (d []*map[string]inter
 }
 
 func DatasourceModel(d *schema.ResourceData) *models.Datasource {
-	accessGroupIds := utils.ConvertSetToInt32Slice(d.Get("access_group_ids").([]interface{}))
-     accessGroupsTempSlice := d.Get("access_groups").([]interface{})
+	accessGroupIds := utils.ConvertSetToInt32Slice(d.Get("access_group_ids"))
+     accessGroupsTempSlice := utils.InterfaceSliceFromValue(d.Get("access_groups"))
     accessGroups := []*models.AccessGroup{}
     for _, val := range accessGroupsTempSlice {
         if m, ok := val.(map[string]interface{}); ok {
             accessGroups = append(accessGroups, AccessGroupModel(m))
         }
     }
-	appliesTo := d.Get("applies_to").(string)
+	appliesTo := utils.ResourceValue[string](d, "applies_to")
 	var autoDiscoveryConfig *models.AutoDiscoveryConfiguration = nil
-	autoDiscoveryConfigInterface, autoDiscoveryConfigIsSet := d.GetOk("auto_discovery_config")
-	if autoDiscoveryConfigIsSet {
-		autoDiscoveryConfigMap := autoDiscoveryConfigInterface.([]interface{})[0].(map[string]interface{})
-		autoDiscoveryConfig = AutoDiscoveryConfigurationModel(autoDiscoveryConfigMap)
+	if autoDiscoveryConfigList := utils.InterfaceSliceFromValue(d.Get("auto_discovery_config")); len(autoDiscoveryConfigList) > 0 {
+		autoDiscoveryConfig = AutoDiscoveryConfigurationModel(utils.MapFromValue(autoDiscoveryConfigList[0]))
 	}
-	collectInterval := int32(d.Get("collect_interval").(int))
-	collectMethod := d.Get("collect_method").(string)
+	utils.ApplyDiscoveryMethodExtras(autoDiscoveryConfig, utils.ResourceValue[string](d, "discovery_method_extras"))
+	collectInterval := int32(utils.ResourceValue[int](d, "collect_interval"))
+	collectMethod := utils.ResourceValue[string](d, "collect_method")
 	collectorAttribute := utils.DatasourceCollectorAttributeModel(d)
 	dataPoints := utils.GetPropFromDatapoint(d, "data_points")
-	description := d.Get("description").(string)
-	displayName := d.Get("display_name").(string)
-	enableAutoDiscovery := d.Get("enable_auto_discovery").(bool)
-	enableEriDiscovery := d.Get("enable_eri_discovery").(bool)
+	description := utils.ResourceValue[string](d, "description")
+	displayName := utils.ResourceValue[string](d, "display_name")
+	enableAutoDiscovery := utils.ResourceValue[bool](d, "enable_auto_discovery")
+	enableEriDiscovery := utils.ResourceValue[bool](d, "enable_eri_discovery")
 	var eriDiscoveryConfig *models.ScriptERIDiscoveryAttributeV2 = nil
-	eriDiscoveryConfigInterface, eriDiscoveryConfigIsSet := d.GetOk("eri_discovery_config")
-	if eriDiscoveryConfigIsSet {
-		eriDiscoveryConfigMap := eriDiscoveryConfigInterface.([]interface{})[0].(map[string]interface{})
-		eriDiscoveryConfig = ScriptERIDiscoveryAttributeV2Model(eriDiscoveryConfigMap)
+	if eriDiscoveryConfigList := utils.InterfaceSliceFromValue(d.Get("eri_discovery_config")); len(eriDiscoveryConfigList) > 0 {
+		eriDiscoveryConfig = ScriptERIDiscoveryAttributeV2Model(utils.MapFromValue(eriDiscoveryConfigList[0]))
 	}
-	eriDiscoveryInterval := int32(d.Get("eri_discovery_interval").(int))
-	group := d.Get("group").(string)
-	hasMultiInstances := d.Get("has_multi_instances").(bool)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	tags := d.Get("tags").(string)
-	technology := d.Get("technology").(string)
+	eriDiscoveryInterval := int32(utils.ResourceValue[int](d, "eri_discovery_interval"))
+	group := utils.ResourceValue[string](d, "group")
+	hasMultiInstances := utils.ResourceValue[bool](d, "has_multi_instances")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	tags := utils.ResourceValue[string](d, "tags")
+	technology := utils.ResourceValue[string](d, "technology")
 	
 	return &models.Datasource {
 		AccessGroupIds: accessGroupIds,

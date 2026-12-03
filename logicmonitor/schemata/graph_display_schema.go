@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetGraphDisplaySubResourceData(m []*models.GraphDisplay) (d []*map[string]i
 
 func GraphDisplayModel(d map[string]interface{}) *models.GraphDisplay {
 	// assume that the incoming map only contains the relevant resource data
-	color := d["color"].(string)
-	legend := d["legend"].(string)
-	option := d["option"].(string)
-	typeVar := d["type"].(string)
+	color := utils.StringFromMap(d, "color")
+	legend := utils.StringFromMap(d, "legend")
+	option := utils.StringFromMap(d, "option")
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.GraphDisplay {
 		Color: color,

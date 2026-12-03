@@ -50,7 +50,7 @@ func RoleSchema() map[string]*schema.Schema {
 		},
 		
 		"privileges": {
-			Type: schema.TypeList, //GoType: []*Privilege  
+			Type: schema.TypeList, //GoType: []*Privilege
 			Elem: &schema.Resource{
 				Schema: PrivilegeSchema(),
 			},
@@ -128,7 +128,7 @@ func DataSourceRoleSchema() map[string]*schema.Schema {
 		},
 		
 		"privileges": {
-			Type: schema.TypeList, //GoType: []*Privilege 
+			Type: schema.TypeList, //GoType: []*Privilege
 			Elem: &schema.Resource{
 				Schema: PrivilegeSchema(),
 			},
@@ -231,15 +231,15 @@ func SetRoleSubResourceData(m []*models.Role) (d []*map[string]interface{}) {
 }
 
 func RoleModel(d *schema.ResourceData) *models.Role {
-	customHelpLabel := d.Get("custom_help_label").(string)
-	customHelpURL := d.Get("custom_help_url").(string)
-	description := d.Get("description").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
+	customHelpLabel := utils.ResourceValue[string](d, "custom_help_label")
+	customHelpURL := utils.ResourceValue[string](d, "custom_help_url")
+	description := utils.ResourceValue[string](d, "description")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
 	privileges := utils.GetPropFromPriviligeMap(d, "privileges")
-	requireEULA := d.Get("require_e_u_l_a").(bool)
-	roleGroupID := int32(d.Get("role_group_id").(int))
-	twoFARequired := d.Get("two_f_a_required").(bool)
+	requireEULA := utils.ResourceValue[bool](d, "require_e_u_l_a")
+	roleGroupID := int32(utils.ResourceValue[int](d, "role_group_id"))
+	twoFARequired := utils.ResourceValue[bool](d, "two_f_a_required")
 	
 	return &models.Role {
 		CustomHelpLabel: customHelpLabel,

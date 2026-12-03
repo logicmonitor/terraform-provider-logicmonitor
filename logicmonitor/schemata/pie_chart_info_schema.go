@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func PieChartInfoSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"counters": {
-			Type: schema.TypeList, //GoType: []*Counter  
+			Type: schema.TypeList, //GoType: []*Counter
 			Elem: &schema.Resource{
 				Schema: CounterSchema(),
 			},
@@ -17,7 +18,7 @@ func PieChartInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"data_points": {
-			Type: schema.TypeList, //GoType: []*PieChartDataPoint  
+			Type: schema.TypeList, //GoType: []*PieChartDataPoint
 			Elem: &schema.Resource{
 				Schema: PieChartDataPointSchema(),
 			},
@@ -41,7 +42,7 @@ func PieChartInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"pie_chart_items": {
-			Type: schema.TypeList, //GoType: []*PieChartItem  
+			Type: schema.TypeList, //GoType: []*PieChartItem
 			Elem: &schema.Resource{
 				Schema: PieChartItemSchema(),
 			},
@@ -60,7 +61,7 @@ func PieChartInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"virtual_data_points": {
-			Type: schema.TypeList, //GoType: []*VirtualDataPoint  
+			Type: schema.TypeList, //GoType: []*VirtualDataPoint
 			Elem: &schema.Resource{
 				Schema: VirtualDataPointSchema(),
 			},
@@ -92,15 +93,15 @@ func SetPieChartInfoSubResourceData(m []*models.PieChartInfo) (d []*map[string]i
 
 func PieChartInfoModel(d map[string]interface{}) *models.PieChartInfo {
 	// assume that the incoming map only contains the relevant resource data
-	counters := d["counters"].([]*models.Counter)
-	dataPoints := d["data_points"].([]*models.PieChartDataPoint)
-	groupRemainingAsOthers := d["group_remaining_as_others"].(bool)
-	hideZeroPercentSlices := d["hide_zero_percent_slices"].(bool)
-	maxSlicesCanBeShown := int32(d["max_slices_can_be_shown"].(int))
-	pieChartItems := d["pie_chart_items"].([]*models.PieChartItem)
-	showLabelsAndLinesOnPC := d["show_labels_and_lines_on_p_c"].(bool)
-	title := d["title"].(string)
-	virtualDataPoints := d["virtual_data_points"].([]*models.VirtualDataPoint)
+	counters := utils.TypedSlice[*models.Counter](d["counters"])
+	dataPoints := utils.TypedSlice[*models.PieChartDataPoint](d["data_points"])
+	groupRemainingAsOthers := utils.BoolFromMap(d, "group_remaining_as_others")
+	hideZeroPercentSlices := utils.BoolFromMap(d, "hide_zero_percent_slices")
+	maxSlicesCanBeShown := int32(utils.IntFromMap(d, "max_slices_can_be_shown"))
+	pieChartItems := utils.TypedSlice[*models.PieChartItem](d["pie_chart_items"])
+	showLabelsAndLinesOnPC := utils.BoolFromMap(d, "show_labels_and_lines_on_p_c")
+	title := utils.StringFromMap(d, "title")
+	virtualDataPoints := utils.TypedSlice[*models.VirtualDataPoint](d["virtual_data_points"])
 	
 	return &models.PieChartInfo {
 		Counters: counters,

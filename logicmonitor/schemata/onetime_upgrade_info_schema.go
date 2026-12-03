@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -76,11 +77,11 @@ func SetOnetimeUpgradeInfoSubResourceData(m []*models.OnetimeUpgradeInfo) (d []*
 
 func OnetimeUpgradeInfoModel(d map[string]interface{}) *models.OnetimeUpgradeInfo {
 	// assume that the incoming map only contains the relevant resource data
-	description := d["description"].(string)
-	majorVersion := int32(d["major_version"].(int))
-	minorVersion := int32(d["minor_version"].(int))
-	startEpoch := int64(d["start_epoch"].(int))
-	timezone := d["timezone"].(string)
+	description := utils.StringFromMap(d, "description")
+	majorVersion := int32(utils.IntFromMap(d, "major_version"))
+	minorVersion := int32(utils.IntFromMap(d, "minor_version"))
+	startEpoch := int64(utils.IntFromMap(d, "start_epoch"))
+	timezone := utils.StringFromMap(d, "timezone")
 	
 	return &models.OnetimeUpgradeInfo {
 		Description: description,

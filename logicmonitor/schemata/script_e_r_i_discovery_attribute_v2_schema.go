@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -10,16 +11,19 @@ func ScriptERIDiscoveryAttributeV2Schema() map[string]*schema.Schema {
 		"groovy_script": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"linux_cmdline": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"linux_script": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"name": {
@@ -30,16 +34,19 @@ func ScriptERIDiscoveryAttributeV2Schema() map[string]*schema.Schema {
 		"type": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"win_cmdline": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 		"win_script": {
 			Type: schema.TypeString,
 			Optional: true,
+			Computed: true,
 		},
 		
 	}
@@ -64,13 +71,13 @@ func SetScriptERIDiscoveryAttributeV2SubResourceData(m []*models.ScriptERIDiscov
 
 func ScriptERIDiscoveryAttributeV2Model(d map[string]interface{}) *models.ScriptERIDiscoveryAttributeV2 {
 	// assume that the incoming map only contains the relevant resource data
-	groovyScript := d["groovy_script"].(string)
-	linuxCmdline := d["linux_cmdline"].(string)
-	linuxScript := d["linux_script"].(string)
-	name := d["name"].(string)
-	typeVar := d["type"].(string)
-	winCmdline := d["win_cmdline"].(string)
-	winScript := d["win_script"].(string)
+	groovyScript := utils.StringFromMap(d, "groovy_script")
+	linuxCmdline := utils.StringFromMap(d, "linux_cmdline")
+	linuxScript := utils.StringFromMap(d, "linux_script")
+	name := utils.StringFromMap(d, "name")
+	typeVar := utils.StringFromMap(d, "type")
+	winCmdline := utils.StringFromMap(d, "win_cmdline")
+	winScript := utils.StringFromMap(d, "win_script")
 	
 	return &models.ScriptERIDiscoveryAttributeV2 {
 		GroovyScript: groovyScript,

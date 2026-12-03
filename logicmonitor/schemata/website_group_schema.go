@@ -148,7 +148,7 @@ func DataSourceWebsiteGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"properties": {
-			Type: schema.TypeList, //GoType: []*NameAndValue 
+			Type: schema.TypeList, //GoType: []*NameAndValue
 			Elem: &schema.Resource{
 				Schema: NameAndValueSchema(),
 			},
@@ -251,13 +251,13 @@ func SetWebsiteGroupSubResourceData(m []*models.WebsiteGroup) (d []*map[string]i
 }
 
 func WebsiteGroupModel(d *schema.ResourceData) *models.WebsiteGroup {
-	description := d.Get("description").(string)
-	disableAlerting := d.Get("disable_alerting").(bool)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	parentID := int32(d.Get("parent_id").(int))
+	description := utils.ResourceValue[string](d, "description")
+	disableAlerting := utils.ResourceValue[bool](d, "disable_alerting")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	parentID := int32(utils.ResourceValue[int](d, "parent_id"))
 	properties := utils.GetPropertiesFromResource(d, "properties")
-	stopMonitoring := d.Get("stop_monitoring").(bool)
+	stopMonitoring := utils.ResourceValue[bool](d, "stop_monitoring")
     testLocation := utils.GetPropFromLocationMap(d, "test_location")
 
 	          

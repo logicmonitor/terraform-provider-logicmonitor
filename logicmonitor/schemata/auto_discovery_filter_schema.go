@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetAutoDiscoveryFilterSubResourceData(m []*models.AutoDiscoveryFilter) (d [
 
 func AutoDiscoveryFilterModel(d map[string]interface{}) *models.AutoDiscoveryFilter {
 	// assume that the incoming map only contains the relevant resource data
-	attribute := d["attribute"].(string)
-	comment := d["comment"].(string)
-	operation := d["operation"].(string)
-	value := d["value"].(string)
+	attribute := utils.StringFromMap(d, "attribute")
+	comment := utils.StringFromMap(d, "comment")
+	operation := utils.StringFromMap(d, "operation")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.AutoDiscoveryFilter {
 		Attribute: &attribute,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -40,8 +41,8 @@ func SetStageSubResourceData(m []*models.Stage) (d []*map[string]interface{}) {
 
 func StageModel(d map[string]interface{}) *models.Stage {
 	// assume that the incoming map only contains the relevant resource data
-	id := int32(d["id"].(int))
-	typeVar := d["type"].(string)
+	id := int32(utils.IntFromMap(d, "id"))
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.Stage {
 		ID: &id,

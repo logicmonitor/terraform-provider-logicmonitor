@@ -12,6 +12,7 @@ import (
 	"terraform-provider-logicmonitor/client/collector"
 	"terraform-provider-logicmonitor/models"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -76,37 +77,41 @@ func SetInstallerUrl(d *schema.ResourceData, m *models.Collector, client *client
 		return diags
 	}
 
-	respMap := resp.GetPayload().(map[string]interface{})
+	respMap, mapOK := resp.GetPayload().(map[string]interface{})
+	if !mapOK {
+		diags = append(diags, diag.Errorf("unexpected collector download token response type %T", resp.GetPayload())...)
+		return diags
+	}
 	token, tokenRetrieved := respMap["token"].(string)
 	if !tokenRetrieved {
-		diags = append(diags, diag.Errorf("unexpected %s", err)...)
+		diags = append(diags, diag.Errorf("unexpected: collector download token missing from response")...)
 		return diags
 	}
 
 	company := strings.ToLower(strings.TrimSpace(os.Getenv("LM_COMPANY")))
 	if company == "" {
-		company = strings.ToLower(strings.TrimSpace(d.Get("company").(string)))
+		company = strings.ToLower(strings.TrimSpace(ResourceValue[string](d, "company")))
 		if company == "" {
 			diags = append(diags, diag.Errorf("No 'company' field provided")...)
 		}
 	}
 
-	arch := strings.ToLower(strings.TrimSpace(d.Get("arch").(string)))
+	arch := strings.ToLower(strings.TrimSpace(ResourceValue[string](d, "arch")))
 	if arch != "linux" && arch != "linux32" && arch != "linux64" && arch != "win32" && arch != "win64" {
 		diags = append(diags, diag.Errorf("'arch' must be formated as 'win' or 'linux' followed by '32' or '64' bit (e.g. 'linux64')")...)
 	}
 
 	url := fmt.Sprintf("https://%s.logicmonitor.com/santaba/rest/setting/collector/collectors/%d/bootstraps/%s?token=%s&useEA=%t&monitorOthers=%t&v=3",
-		company, m.ID, arch, token, d.Get("ea").(bool), d.Get("monitor_others").(bool))
+		company, m.ID, arch, token, ResourceValue[bool](d, "ea"), ResourceValue[bool](d, "monitor_others"))
 
-	collectorSize := strings.ToLower(strings.TrimSpace(d.Get("collector_size").(string)))
+	collectorSize := strings.ToLower(strings.TrimSpace(ResourceValue[string](d, "collector_size")))
 	if collectorSize != "nano" && collectorSize != "small" && collectorSize != "medium" && collectorSize != "large" {
 		diags = append(diags, diag.Errorf("'collector_size' must be one of nano, small, medium, or large")...)
 	} else {
 		url = url + "&collectorSize=" + collectorSize
 	}
 
-	collectorVersion := strings.ReplaceAll(strings.TrimSpace(d.Get("build").(string)), ".", "")
+	collectorVersion := strings.ReplaceAll(strings.TrimSpace(ResourceValue[string](d, "build")), ".", "")
 	if collectorVersion != "" {
 		url = url + "&collectorVersion=" + collectorVersion
 	}
@@ -147,42 +152,388 @@ func GetPropertiesFromResource(d *schema.ResourceData, key string) (t []*models.
 	return getPropertiesFromInterface(r)
 }
 
+// getStringOrEmpty returns the string at key.
+// A missing key yields "". A value of the wrong type yields "" and a [WARN] log.
+func getStringOrEmpty(m map[string]interface{}, key string) string {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return ""
+	}
+	s, ok := v.(string)
+	if !ok {
+		log.Printf("[WARN] expected string for %q, got %T", key, v)
+		return ""
+	}
+	return s
+}
+
+// getStringPtr returns a pointer to the string at key when the key is present.
+// A missing key yields nil so omitempty fields stay omitted. A type mismatch logs [WARN] and yields nil.
+func getStringPtr(m map[string]interface{}, key string) *string {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return nil
+	}
+	s, ok := v.(string)
+	if !ok {
+		log.Printf("[WARN] expected string for %q, got %T", key, v)
+		return nil
+	}
+	return &s
+}
+
+// getBoolOrFalse returns the bool at key.
+// A missing key yields false. A value of the wrong type yields false and a [WARN] log.
+func getBoolOrFalse(m map[string]interface{}, key string) bool {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return false
+	}
+	b, ok := v.(bool)
+	if !ok {
+		log.Printf("[WARN] expected bool for %q, got %T", key, v)
+		return false
+	}
+	return b
+}
+
+// getInt32OrZero returns the integer at key as int32.
+// It accepts int, int32, int64 and float64. A missing key yields 0. A mismatch logs [WARN] and yields 0.
+func getInt32OrZero(m map[string]interface{}, key string) int32 {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return 0
+	}
+	n, ok := asInt32(v)
+	if !ok {
+		log.Printf("[WARN] expected integer for %q, got %T", key, v)
+		return 0
+	}
+	return n
+}
+
+// getInt32Ptr returns a pointer to the integer at key when the key is present.
+func getInt32Ptr(m map[string]interface{}, key string) *int32 {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return nil
+	}
+	n, ok := asInt32(v)
+	if !ok {
+		log.Printf("[WARN] expected integer for %q, got %T", key, v)
+		return nil
+	}
+	return &n
+}
+
+// getFloat64OrZero returns the float64 at key.
+// A missing key yields 0. A mismatch logs [WARN] and yields 0.
+func getFloat64OrZero(m map[string]interface{}, key string) float64 {
+	v, ok := mapValue(m, key)
+	if !ok {
+		return 0
+	}
+	switch n := v.(type) {
+	case float64:
+		return n
+	case float32:
+		return float64(n)
+	case int:
+		return float64(n)
+	case int32:
+		return float64(n)
+	case int64:
+		return float64(n)
+	default:
+		log.Printf("[WARN] expected float for %q, got %T", key, v)
+		return 0
+	}
+}
+
+// mapValue returns the value at key when it is present and non-nil.
+func mapValue(m map[string]interface{}, key string) (interface{}, bool) {
+	if m == nil {
+		return nil, false
+	}
+	v, ok := m[key]
+	if !ok || v == nil {
+		return nil, false
+	}
+	return v, true
+}
+
+func asInt32(v interface{}) (int32, bool) {
+	switch n := v.(type) {
+	case int:
+		return int32(n), true
+	case int32:
+		return n, true
+	case int64:
+		return int32(n), true
+	case float64:
+		return int32(n), true
+	default:
+		return 0, false
+	}
+}
+
+// getInterfaceSlice accepts a nil value, a []interface{} or a *schema.Set.
+// Any other type logs [WARN] and yields nil.
+func getInterfaceSlice(v interface{}) []interface{} {
+	switch t := v.(type) {
+	case nil:
+		return nil
+	case []interface{}:
+		return t
+	case *schema.Set:
+		if t == nil {
+			return nil
+		}
+		return t.List()
+	default:
+		log.Printf("[WARN] expected list, got %T", v)
+		return nil
+	}
+}
+
+// getMap returns v when it is a map[string]interface{}.
+// A non-nil value of another type logs [WARN].
+func getMap(v interface{}) (map[string]interface{}, bool) {
+	if v == nil {
+		return nil, false
+	}
+	m, ok := v.(map[string]interface{})
+	if !ok {
+		log.Printf("[WARN] expected map, got %T", v)
+		return nil, false
+	}
+	return m, true
+}
+
+// getInt32Slice converts []interface{}, *schema.Set, []int or []int32 into []int32.
+// Element type mismatches are logged and skipped.
+func getInt32Slice(v interface{}) []int32 {
+	if v == nil {
+		return nil
+	}
+	switch t := v.(type) {
+	case []int32:
+		return t
+	case []int:
+		out := make([]int32, len(t))
+		for i, n := range t {
+			out[i] = int32(n)
+		}
+		return out
+	}
+	// getInterfaceSlice already accepts []interface{} and *schema.Set, and logs
+	// any other type. A nil list has nothing to convert.
+	list := getInterfaceSlice(v)
+	if list == nil {
+		return nil
+	}
+	out := make([]int32, 0, len(list))
+	for _, item := range list {
+		n, ok := asInt32(item)
+		if !ok {
+			log.Printf("[WARN] expected integer list element, got %T", item)
+			continue
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// StringFromMap is the exported form of getStringOrEmpty for generated Model functions.
+func StringFromMap(m map[string]interface{}, key string) string {
+	return getStringOrEmpty(m, key)
+}
+
+// BoolFromMap is the exported form of getBoolOrFalse for generated Model functions.
+func BoolFromMap(m map[string]interface{}, key string) bool {
+	return getBoolOrFalse(m, key)
+}
+
+// IntFromMap returns the integer at key as an int for generated Model functions.
+func IntFromMap(m map[string]interface{}, key string) int {
+	return int(getInt32OrZero(m, key))
+}
+
+// ParseIntOrZero parses s as an int for a resource id stored as a string.
+// An empty string is an unset id on create and yields 0. Any other parse
+// error is logged and yields 0, so a bad id is reported instead of discarded.
+func ParseIntOrZero(s string) int {
+	if s == "" {
+		return 0
+	}
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		log.Printf("[WARN] expected integer, got %q: %v", s, err)
+		return 0
+	}
+	return n
+}
+
+// Float64FromMap returns the float64 at key for generated Model functions.
+func Float64FromMap(m map[string]interface{}, key string) float64 {
+	return getFloat64OrZero(m, key)
+}
+
+// Float32FromMap returns the float32 at key for generated Model functions.
+func Float32FromMap(m map[string]interface{}, key string) float32 {
+	return float32(getFloat64OrZero(m, key))
+}
+
+// InterfaceSliceFromValue is the exported form of getInterfaceSlice.
+func InterfaceSliceFromValue(v interface{}) []interface{} {
+	return getInterfaceSlice(v)
+}
+
+// MapFromValue returns v as a map. A mismatch logs [WARN] and yields an empty map.
+func MapFromValue(v interface{}) map[string]interface{} {
+	m, ok := getMap(v)
+	if !ok || m == nil {
+		return map[string]interface{}{}
+	}
+	return m
+}
+
+// StringSliceFromValue converts a *schema.Set, []string or []interface{} into []string.
+func StringSliceFromValue(v interface{}) []string {
+	if v == nil {
+		return nil
+	}
+	if s, ok := v.([]string); ok {
+		return s
+	}
+	list := getInterfaceSlice(v)
+	out := make([]string, 0, len(list))
+	for _, item := range list {
+		s, ok := item.(string)
+		if !ok {
+			log.Printf("[WARN] expected string list element, got %T", item)
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+// TypedSlice returns v when it already has type []T.
+// A mismatch logs [WARN] and yields nil.
+func TypedSlice[T any](v interface{}) []T {
+	if v == nil {
+		return nil
+	}
+	s, ok := v.([]T)
+	if !ok {
+		var zero []T
+		log.Printf("[WARN] expected %T, got %T", zero, v)
+		return nil
+	}
+	return s
+}
+
+// ValueAs returns v as T. It is used by generated resource handlers for values read
+// with d.GetOk. A nil or wrong-typed value logs [WARN] and yields the zero value of T,
+// so a type mismatch is reported instead of panicking.
+func ValueAs[T any](v interface{}) T {
+	var zero T
+	t, ok := v.(T)
+	if !ok {
+		if v != nil {
+			log.Printf("[WARN] expected %T, got %T", zero, v)
+		}
+		return zero
+	}
+	return t
+}
+
+// ResourceValue returns the value stored under key in d as T. A missing key yields
+// the zero value of T. A value of another type logs [WARN] and also yields the zero
+// value, so generated Model(d) functions never panic on a type mismatch.
+func ResourceValue[T any](d *schema.ResourceData, key string) T {
+	var zero T
+	if d == nil {
+		return zero
+	}
+	raw := d.Get(key)
+	v, ok := raw.(T)
+	if !ok {
+		if raw != nil {
+			log.Printf("[WARN] expected %T for %q, got %T", zero, key, raw)
+		}
+		return zero
+	}
+	return v
+}
+
+// TypedElems returns the elements of items that have type T. Elements of another
+// type are skipped and logged with [WARN]. It never panics.
+func TypedElems[T any](items []interface{}) []T {
+	out := make([]T, 0, len(items))
+	for _, item := range items {
+		v, ok := item.(T)
+		if !ok {
+			if item != nil {
+				log.Printf("[WARN] skipping list element of unexpected type %T", item)
+			}
+			continue
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// TypedPtr returns v when it already has type *T.
+// A mismatch logs [WARN] and yields nil.
+func TypedPtr[T any](v interface{}) *T {
+	if v == nil {
+		return nil
+	}
+	p, ok := v.(*T)
+	if !ok {
+		var zero T
+		log.Printf("[WARN] expected *%T, got %T", zero, v)
+		return nil
+	}
+	return p
+}
+
 func getPropertiesFromInterface(r interface{}) (t []*models.NameAndValue) {
 	// Initialize empty slice to ensure we return [] instead of nil
 	t = make([]*models.NameAndValue, 0)
 
-	// Convert *schema.Set to []interface{} first
-	var list []interface{}
-
-	if set, ok := r.(*schema.Set); ok {
-		list = set.List() // Converts *schema.Set to []interface{}
-	} else if arr, ok := r.([]interface{}); ok {
-		list = arr // Already in expected format
-	} else {
-		return t // Return empty slice if type is unknown
-	}
-
-	// Iterate over the list
-	for _, i := range list {
-		if m, ok := i.(map[string]interface{}); ok {
-			var name = m["name"].(string)
-			var value = m["value"].(string)
-			model := &models.NameAndValue{
-				Name:  &name,
-				Value: &value,
-			}
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		name := getStringOrEmpty(m, "name")
+		value := getStringOrEmpty(m, "value")
+		model := &models.NameAndValue{
+			Name:  &name,
+			Value: &value,
+		}
+		t = append(t, model)
 	}
 	return t
 }
+
 // retrieve resource custom properties (techops version - json object input)
 func GetPropertiesTechops(d *schema.ResourceData) (t []*models.NameAndValue) {
 	// interate through hashmap to get custom/system properties
 	if r, ok := d.GetOk("custom_properties"); ok {
-		for k, v := range r.(map[string]interface{}) {
+		props, ok := getMap(r)
+		if !ok {
+			return t
+		}
+		for k, v := range props {
 			key := k
-			value, _ := v.(string)
+			value, isString := v.(string)
+			if !isString && v != nil {
+				log.Printf("[WARN] expected string for custom property %q, got %T", key, v)
+			}
 			t = append(t, &models.NameAndValue{Name: &key, Value: &value})
 		}
 	}
@@ -213,22 +564,21 @@ func IsNotFoundError(err error) bool {
 // retrieve CloudCollectorConfig Objects
 func GetCloudCollectorConfigs(d []interface{}) (t []*models.CloudCollectorConfig) {
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			var appliesTo = m["applies_to"].(string)
-			var autoBalancedCollectorGroupId = int32(m["auto_balanced_collector_group_id"].(int))
-			var collectorId = int32(m["collector_id"].(int))
-			var priority = int32(m["priority"].(int))
-			var usePublicIP = m["use_public_ip"].(bool)
-
-			model := &models.CloudCollectorConfig{
-				AppliesTo:                    &appliesTo,
-				AutoBalancedCollectorGroupID: autoBalancedCollectorGroupId,
-				CollectorID:                  &collectorId,
-				Priority:                     &priority,
-				UsePublicIP:                  usePublicIP,
-			}
-			t = append(t, model)
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		appliesTo := getStringPtr(m, "applies_to")
+		collectorID := getInt32Ptr(m, "collector_id")
+		priority := getInt32Ptr(m, "priority")
+		model := &models.CloudCollectorConfig{
+			AppliesTo:                    appliesTo,
+			AutoBalancedCollectorGroupID: getInt32OrZero(m, "auto_balanced_collector_group_id"),
+			CollectorID:                  collectorID,
+			Priority:                     priority,
+			UsePublicIP:                  getBoolOrFalse(m, "use_public_ip"),
+		}
+		t = append(t, model)
 	}
 	return
 }
@@ -236,33 +586,35 @@ func GetCloudCollectorConfigs(d []interface{}) (t []*models.CloudCollectorConfig
 // retrieve CloudTagFilter Objects
 func GetCloudTagFilters(d []interface{}) (t []*models.CloudTagFilter) {
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			var name = m["name"].(string)
-			var operation = m["operation"].(string)
-			var value = m["value"].(string)
-
-			model := &models.CloudTagFilter{
-				Name:      &name,
-				Operation: &operation,
-				Value:     &value,
-			}
-			t = append(t, model)
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		name := getStringPtr(m, "name")
+		operation := getStringPtr(m, "operation")
+		value := getStringPtr(m, "value")
+		model := &models.CloudTagFilter{
+			Name:      name,
+			Operation: operation,
+			Value:     value,
+		}
+		t = append(t, model)
 	}
 	return
 }
-func GetResourceProperties(d []interface{}) (t []*models.DeviceProperty ) {
+func GetResourceProperties(d []interface{}) (t []*models.DeviceProperty) {
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			var name = m["name"].(string)
-			var value = m["value"].(string)
-
-			model := &models.DeviceProperty{
-				Name:      &name,
-				Value:     &value,
-			}
-			t = append(t, model)
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		name := getStringPtr(m, "name")
+		value := getStringPtr(m, "value")
+		model := &models.DeviceProperty{
+			Name:  name,
+			Value: value,
+		}
+		t = append(t, model)
 	}
 	return
 }
@@ -271,11 +623,7 @@ func ConvertSetToStringSlice(set *schema.Set) (slice []string) {
 	if set == nil {
 		return
 	}
-	setList := set.List()
-	slice = make([]string, len(setList))
-	for i, v := range setList {
-		slice[i] = v.(string)
-	}
+	slice = StringSliceFromValue(set)
 	return
 }
 
@@ -468,16 +816,16 @@ func GetPropFromWTMap(d *schema.ResourceData, key string) (t []*models.WidgetTok
 }
 
 func getPropFromWTInterface(r interface{}) (t []*models.WidgetToken) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-			var name = m["name"].(string)
-			var value = m["value"].(string)
-			model := &models.WidgetToken{
-				Name:  name,
-				Value: value,
-			}
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		model := &models.WidgetToken{
+			Name:  getStringOrEmpty(m, "name"),
+			Value: getStringOrEmpty(m, "value"),
+		}
+		t = append(t, model)
 	}
 	return
 }
@@ -491,31 +839,22 @@ func GetPropFromPriviligeMap(d *schema.ResourceData, key string) (t []*models.Pr
 }
 
 func getPropFromPrivilegeInterface(r interface{}) (t []*models.Privilege) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-			var objectId = m["object_id"].(string)
-			var objectType = m["object_type"].(string)
-			var operation = m["operation"].(string)
-			model := &models.Privilege{
-				ObjectID:  &objectId,
-				ObjectType: &objectType,
-				Operation: &operation,
-			}
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		model := &models.Privilege{
+			ObjectID:   getStringPtr(m, "object_id"),
+			ObjectType: getStringPtr(m, "object_type"),
+			Operation:  getStringPtr(m, "operation"),
+		}
+		t = append(t, model)
 	}
 	return
 }
 func ConvertSetToInt32Slice(set interface{}) (slice []int32) {
-    if set == nil {
-        return
-    }
-    setList := set.([]interface{})
-    slice = make([]int32, len(setList))
-    for i, v := range setList {
-        slice[i] = int32(v.(int))
-    }
-    return slice
+	return getInt32Slice(set)
 }
 
 func GetPropFromCCMap(d *schema.ResourceData, key string) (t []*models.Recipient) {
@@ -532,67 +871,57 @@ func GetPropFromDesMap(d *schema.ResourceData, key string) (t []*models.Chain) {
 }
 
 func getPropFromCCInterface(r interface{}) (t []*models.Recipient) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-			var addr = m["addr"].(string)
-			var contact = m["contact"].(string)
-			var method = m["method"].(string)
-			var Type = m["type"].(string)
-
-			model := &models.Recipient{
-				Addr:  addr,
-				Contact: contact,
-				Method: &method,
-                Type: &Type,
-			}
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		model := &models.Recipient{
+			Addr:    getStringOrEmpty(m, "addr"),
+			Contact: getStringOrEmpty(m, "contact"),
+			Method:  getStringPtr(m, "method"),
+			Type:    getStringPtr(m, "type"),
+		}
+		t = append(t, model)
 	}
 	return
 }
 
 func getPropFromDesInterface(r interface{}) (t []*models.Chain) {
-    
-
-    for _, i := range r.([]interface{}) {
-    if m, ok := i.(map[string]interface{}); ok {
-      var period = GetPeriod(m["period"].([]interface{}))
-		var stages =  GetRecipient(m["stages"].([]interface{}))
-		var Type = m["type"].(string)
-            
-            model := &models.Chain{
-                Period: &period,
-                Stages: stages,
-				Type: &Type,
-            }
-            t = append(t, model)
-        }
-    }
-
-    return 
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
+		}
+		model := &models.Chain{
+			Stages: GetRecipient(getInterfaceSlice(m["stages"])),
+			Type:   getStringPtr(m, "type"),
+		}
+		model.Period = GetPeriod(getInterfaceSlice(m["period"]))
+		t = append(t, model)
+	}
+	return
 }
 func GetRecipient(d []interface{}) (t [][]*models.Recipient) {
 	for _, stageData := range d {
 		stage, ok := stageData.([]interface{})
 		if !ok {
+			if stageData != nil {
+				log.Printf("[WARN] expected recipient stage list, got %T", stageData)
+			}
 			continue
 		}
 		var stageRecipients []*models.Recipient
 		for _, recipientData := range stage {
-			recipient, ok := recipientData.(map[string]interface{})
+			recipient, ok := getMap(recipientData)
 			if !ok {
 				continue
 			}
-			var addr = recipient["addr"].(string)
-			var contact = recipient["contact"].(string)
-			var method = recipient["method"].(string)
-			var Type = recipient["type"].(string)
-
 			model := &models.Recipient{
-				Addr:    addr,
-				Contact: contact,
-				Method:  &method,
-				Type:    &Type,
+				Addr:    getStringOrEmpty(recipient, "addr"),
+				Contact: getStringOrEmpty(recipient, "contact"),
+				Method:  getStringPtr(recipient, "method"),
+				Type:    getStringPtr(recipient, "type"),
 			}
 			stageRecipients = append(stageRecipients, model)
 		}
@@ -600,24 +929,34 @@ func GetRecipient(d []interface{}) (t [][]*models.Recipient) {
 	}
 	return
 }
-func GetPeriod(d []interface{}) (t models.Period) {
+func GetPeriod(d []interface{}) *models.Period {
+	var found *models.Period
+	count := 0
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			var endMinutes = int32(m["end_minutes"].(int))
-			var startMinutes = int32(m["start_minutes"].(int))
-			var timezone = m["timezone"].(string)
-            var weekDays = ConvertSetToInt32Slice(m["week_days"])
-			
-			model := models.Period{
-				EndMinutes: &endMinutes,
-				StartMinutes: &startMinutes,
-				Timezone: &timezone,
-			    WeekDays: weekDays,
-			}
-			t = model
+		m, ok := getMap(i)
+		if !ok {
+			continue
+		}
+		count++
+		if found != nil {
+			continue
+		}
+		found = &models.Period{
+			EndMinutes:   getInt32Ptr(m, "end_minutes"),
+			StartMinutes: getInt32Ptr(m, "start_minutes"),
+			Timezone:     getStringPtr(m, "timezone"),
+			WeekDays:     getInt32Slice(m["week_days"]),
 		}
 	}
-	return
+	if count > 1 {
+		log.Printf("[WARN] period: %d elements present for a single-item field; keeping the first", count)
+	}
+	// A period with none of its three required values is malformed input, not a schedule.
+	if found != nil && found.EndMinutes == nil && found.StartMinutes == nil && found.Timezone == nil {
+		log.Printf("[WARN] period: no valid end_minutes, start_minutes or timezone; omitting period")
+		return nil
+	}
+	return found
 }
 
 func GetPropFromSteps(d *schema.ResourceData, key string) (t []*models.WebCheckStep) {
@@ -628,72 +967,47 @@ func GetPropFromSteps(d *schema.ResourceData, key string) (t []*models.WebCheckS
 }
 
 func getPropFromStepsInterface(r interface{}) (t []*models.WebCheckStep) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-			var schema = m["schema"].(string)
-			var matchType = m["match_type"].(string)
-            var description = m["description"].(string)
-			var httpVersion = m["http_version"].(string)
-			var respType = m["resp_type"].(string)
-			var reqType = m["req_type"].(string)
-			var followRedirection = m["follow_redirection"].(bool)
-			var httpMehod = m["http_method"].(string)
-			var enable = m["enable"].(bool)
-			var name = m["name"].(string)
-			var timeout = int32(m["timeout"].(int))
-			var useDefaultRoot = m["use_default_root"].(bool)
-			var postDataEditType = m["post_data_edit_type"].(string)
-			var fullpageLoad = m["fullpage_load"].(bool)
-			var requireAuth = m["require_auth"].(bool)
-			var path = m["path"].(string)
-            var auth *models.Authentication
-            if requireAuth {
-                auth = GetAuth(m["auth"].([]interface{}))
-            }
-			var httpHeaders = m["http_headers"].(string)
-			var httpBody = m["http_body"].(string)
-            var keyword = m["keyword"].(string)
-			var respScript = m["resp_script"].(string)
-			var label = m["label"].(string)
-			var URL = m["url"].(string)
-			var invertMatch = m["invert_match"].(bool)
-			var reqScript = m["req_script"].(string)
-			var typee = m["type"].(string)
-			var statusCode = m["status_code"].(string)
-            
-			model := &models.WebCheckStep{
-				Schema:  schema,
-				MatchType: matchType,
-                Description: description,
-                HTTPVersion: httpVersion,
-                RespType: respType,
-				ReqType: reqType,
-				FollowRedirection: followRedirection,
-				HTTPMethod: httpMehod,
-				Enable: enable,
-				Name: name,
-				Timeout: timeout,
-				UseDefaultRoot: &useDefaultRoot,
-				PostDataEditType: postDataEditType,
-				FullpageLoad: fullpageLoad,
-				RequireAuth: requireAuth,
-				Path: path,
-				HTTPHeaders: httpHeaders,
-				HTTPBody: httpBody, 
-				Keyword: keyword,
-                RespScript: respScript,
-				Label: label,
-				URL: URL,
-				InvertMatch: invertMatch,
-                ReqScript: reqScript,
-				Type: typee,
-				StatusCode: statusCode,
-               }
-			   if requireAuth {
-                model.Auth = auth
-            }
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		requireAuth := getBoolOrFalse(m, "require_auth")
+		useDefaultRoot := getBoolOrFalse(m, "use_default_root")
+		model := &models.WebCheckStep{
+			Schema:            getStringOrEmpty(m, "schema"),
+			MatchType:         getStringOrEmpty(m, "match_type"),
+			Description:       getStringOrEmpty(m, "description"),
+			HTTPVersion:       getStringOrEmpty(m, "http_version"),
+			RespType:          getStringOrEmpty(m, "resp_type"),
+			ReqType:           getStringOrEmpty(m, "req_type"),
+			FollowRedirection: getBoolOrFalse(m, "follow_redirection"),
+			HTTPMethod:        getStringOrEmpty(m, "http_method"),
+			Enable:            getBoolOrFalse(m, "enable"),
+			Name:              getStringOrEmpty(m, "name"),
+			Timeout:           getInt32OrZero(m, "timeout"),
+			UseDefaultRoot:    &useDefaultRoot,
+			PostDataEditType:  getStringOrEmpty(m, "post_data_edit_type"),
+			FullpageLoad:      getBoolOrFalse(m, "fullpage_load"),
+			RequireAuth:       requireAuth,
+			Path:              getStringOrEmpty(m, "path"),
+			HTTPHeaders:       getStringOrEmpty(m, "http_headers"),
+			HTTPBody:          getStringOrEmpty(m, "http_body"),
+			Keyword:           getStringOrEmpty(m, "keyword"),
+			RespScript:        getStringOrEmpty(m, "resp_script"),
+			Label:             getStringOrEmpty(m, "label"),
+			URL:               getStringOrEmpty(m, "url"),
+			InvertMatch:       getBoolOrFalse(m, "invert_match"),
+			ReqScript:         getStringOrEmpty(m, "req_script"),
+			Type:              getStringOrEmpty(m, "type"),
+			StatusCode:        getStringOrEmpty(m, "status_code"),
+		}
+		if requireAuth {
+			if auth := GetAuth(getInterfaceSlice(m["auth"])); auth != nil {
+				model.Auth = auth
+			}
+		}
+		t = append(t, model)
 	}
 	return
 }
@@ -706,93 +1020,74 @@ func GetPropFromUptimeSteps(d *schema.ResourceData, key string) (t []*models.Upt
 }
 
 func getPropFromUptimeStepsInterface(r interface{}) (t []*models.UptimeWebCheckStep) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-			var schema = m["schema"].(string)
-			var matchType = m["match_type"].(string)
-            var description = m["description"].(string)
-			var httpVersion = m["http_version"].(string)
-			var respType = m["resp_type"].(string)
-			var reqType = m["req_type"].(string)
-			var followRedirection = m["follow_redirection"].(bool)
-			var httpMehod = m["http_method"].(string)
-			var enable = m["enable"].(bool)
-			var name = m["name"].(string)
-			var timeout = int32(m["timeout"].(int))
-			var useDefaultRoot = m["use_default_root"].(bool)
-			var postDataEditType = m["post_data_edit_type"].(string)
-			var fullpageLoad = m["fullpage_load"].(bool)
-			var requireAuth = m["require_auth"].(bool)
-			var path = m["path"].(string)
-            var auth *models.Authentication
-            if requireAuth {
-                auth = GetAuth(m["auth"].([]interface{}))
-            }
-			var httpHeaders = m["http_headers"].(string)
-			var httpBody = m["http_body"].(string)
-            var keyword = m["keyword"].(string)
-			var respScript = m["resp_script"].(string)
-			var label = m["label"].(string)
-			var URL = m["url"].(string)
-			var invertMatch = m["invert_match"].(bool)
-			var reqScript = m["req_script"].(string)
-			var typee = m["type"].(string)
-			var statusCode = m["status_code"].(string)
-            
-			model := &models.UptimeWebCheckStep{
-				Schema:  schema,
-				MatchType: matchType,
-                Description: description,
-                HTTPVersion: httpVersion,
-                RespType: respType,
-				ReqType: reqType,
-				FollowRedirection: followRedirection,
-				HTTPMethod: httpMehod,
-				Enable: enable,
-				Name: name,
-				Timeout: timeout,
-				UseDefaultRoot: useDefaultRoot,
-				PostDataEditType: postDataEditType,
-				FullpageLoad: fullpageLoad,
-				RequireAuth: requireAuth,
-				Path: path,
-				HTTPHeaders: httpHeaders,
-				HTTPBody: httpBody, 
-				Keyword: keyword,
-                RespScript: respScript,
-				Label: label,
-				URL: URL,
-				InvertMatch: invertMatch,
-                ReqScript: reqScript,
-				Type: typee,
-				StatusCode: statusCode,
-               }
-			   if requireAuth {
-                model.Auth = auth
-            }
-			t = append(t, model)
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		requireAuth := getBoolOrFalse(m, "require_auth")
+		model := &models.UptimeWebCheckStep{
+			Schema:            getStringOrEmpty(m, "schema"),
+			MatchType:         getStringOrEmpty(m, "match_type"),
+			Description:       getStringOrEmpty(m, "description"),
+			HTTPVersion:       getStringOrEmpty(m, "http_version"),
+			RespType:          getStringOrEmpty(m, "resp_type"),
+			ReqType:           getStringOrEmpty(m, "req_type"),
+			FollowRedirection: getBoolOrFalse(m, "follow_redirection"),
+			HTTPMethod:        getStringOrEmpty(m, "http_method"),
+			Enable:            getBoolOrFalse(m, "enable"),
+			Name:              getStringOrEmpty(m, "name"),
+			Timeout:           getInt32OrZero(m, "timeout"),
+			UseDefaultRoot:    getBoolOrFalse(m, "use_default_root"),
+			PostDataEditType:  getStringOrEmpty(m, "post_data_edit_type"),
+			FullpageLoad:      getBoolOrFalse(m, "fullpage_load"),
+			RequireAuth:       requireAuth,
+			Path:              getStringOrEmpty(m, "path"),
+			HTTPHeaders:       getStringOrEmpty(m, "http_headers"),
+			HTTPBody:          getStringOrEmpty(m, "http_body"),
+			Keyword:           getStringOrEmpty(m, "keyword"),
+			RespScript:        getStringOrEmpty(m, "resp_script"),
+			Label:             getStringOrEmpty(m, "label"),
+			URL:               getStringOrEmpty(m, "url"),
+			InvertMatch:       getBoolOrFalse(m, "invert_match"),
+			ReqScript:         getStringOrEmpty(m, "req_script"),
+			Type:              getStringOrEmpty(m, "type"),
+			StatusCode:        getStringOrEmpty(m, "status_code"),
+		}
+		if requireAuth {
+			if auth := GetAuth(getInterfaceSlice(m["auth"])); auth != nil {
+				model.Auth = auth
+			}
+		}
+		t = append(t, model)
 	}
 	return
 }
 func GetAuth(d []interface{}) (t *models.Authentication) {
+	var found *models.Authentication
+	count := 0
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			var userName = m["user_name"].(string)
-			var password = m["password"].(string)
-			var typee = m["type"].(string)
-			var domain = m["domain"].(string)
-            model := &models.Authentication{
-				Password: &password,
-				UserName: &userName,
-				Type: &typee,
-				Domain: domain,
-			}
-			t = model
+		m, ok := getMap(i)
+		if !ok {
+			continue
+		}
+		count++
+		if found != nil {
+			continue
+		}
+		found = &models.Authentication{
+			Password: getStringPtr(m, "password"),
+			UserName: getStringPtr(m, "user_name"),
+			Type:     getStringPtr(m, "type"),
+			Domain:   getStringOrEmpty(m, "domain"),
 		}
 	}
-	return
+	if count > 1 {
+		log.Printf("[WARN] auth: %d elements present for a single-item field; keeping the first", count)
+	}
+	return found
 }
+
 // CollectorScriptSchema is the nested schema of the collector_script block on
 // logicmonitor_datasource. It is Optional so an omitted block keeps imported values.
 func CollectorScriptSchema() map[string]*schema.Schema {
@@ -847,6 +1142,156 @@ func SuppressCollectorScriptIfOmitted(k, old, new string, d *schema.ResourceData
 	}
 	attr := raw.GetAttr("collector_script")
 	return attr.IsNull()
+}
+
+// DiscoveryScriptSchema is the nested schema of the ad_script block on
+// auto_discovery_config. It is Optional so an omitted block keeps imported values.
+func DiscoveryScriptSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		"groovy_script": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+		"type": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+		"win_script": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+		"linux_script": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+		"win_cmdline": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+		"linux_cmdline": {
+			Type:     schema.TypeString,
+			Optional: true,
+		},
+	}
+}
+
+// SuppressDiscoveryScriptIfOmitted keeps an imported ad_script block when the
+// configuration omits it. A configured block with different values still diffs.
+func SuppressDiscoveryScriptIfOmitted(k, old, new string, d *schema.ResourceData) bool {
+	if !strings.HasSuffix(k, ".#") || !strings.Contains(k, "ad_script") {
+		return false
+	}
+	if new != "0" || old == "0" {
+		return false
+	}
+	return rawConfigOmitsAdScript(d)
+}
+
+// rawConfigOmitsAdScript reports that auto_discovery_config.ad_script is absent from config.
+func rawConfigOmitsAdScript(d *schema.ResourceData) bool {
+	raw := d.GetRawConfig()
+	if raw.IsNull() || !raw.Type().IsObjectType() {
+		return true
+	}
+	cfg := raw.GetAttr("auto_discovery_config")
+	if cfg.IsNull() || !cfg.IsKnown() {
+		return cfg.IsNull()
+	}
+	if !(cfg.Type().IsListType() || cfg.Type().IsTupleType()) || cfg.LengthInt() == 0 {
+		return true
+	}
+	first := cfg.Index(cty.NumberIntVal(0))
+	if first.IsNull() || !first.IsKnown() || !first.Type().IsObjectType() || !first.Type().HasAttribute("ad_script") {
+		return true
+	}
+	return first.GetAttr("ad_script").IsNull()
+}
+
+// DiscoveryMethodProperties splits an API discovery method into the name-only
+// method block and the ad_script block. The other method fields are exposed by
+// DiscoveryMethodExtras as the datasource-level discovery_method_extras attribute.
+func DiscoveryMethodProperties(m *models.AutoDiscoveryMethod) ([]interface{}, []interface{}) {
+	if m == nil {
+		return []interface{}{}, []interface{}{}
+	}
+	name := ""
+	if m.Name != nil {
+		name = *m.Name
+	}
+	method := []interface{}{map[string]interface{}{"name": name}}
+	script := map[string]interface{}{}
+	hasScript := false
+	setScript := func(tfKey, value string) {
+		if value == "" {
+			return
+		}
+		script[tfKey] = value
+		hasScript = true
+	}
+	setScript("groovy_script", m.GroovyScript)
+	setScript("type", m.Type)
+	setScript("win_script", m.WinScript)
+	setScript("linux_script", m.LinuxScript)
+	setScript("win_cmdline", m.WinCmdline)
+	setScript("linux_cmdline", m.LinuxCmdline)
+	var scriptBlock []interface{}
+	if hasScript {
+		scriptBlock = []interface{}{script}
+	} else {
+		scriptBlock = []interface{}{}
+	}
+	return method, scriptBlock
+}
+
+// DiscoveryMethodExtras returns the JSON of the additional discovery method fields the
+// API returned, or "" when there are none. The value backs the computed, sensitive
+// datasource-level discovery_method_extras attribute, which is top-level (like
+// collector_attribute_extras) because ResourceDiff.SetNewComputed only accepts
+// top-level keys.
+func DiscoveryMethodExtras(cfg *models.AutoDiscoveryConfiguration) string {
+	if cfg == nil || cfg.Method == nil {
+		return ""
+	}
+	return FlattenCollectorExtrasJSON(cfg.Method.AutoDiscoveryMethodAdditionalProperties)
+}
+
+// ApplyDiscoveryMethodExtras copies the discovery_method_extras JSON onto the method of
+// cfg so the additional fields are sent back to the API. It does nothing when cfg or
+// its method is nil, or when extras is empty or not a JSON object.
+func ApplyDiscoveryMethodExtras(cfg *models.AutoDiscoveryConfiguration, extras string) {
+	if cfg == nil || cfg.Method == nil {
+		return
+	}
+	if parsed := ExpandCollectorExtrasJSON(extras); parsed != nil {
+		cfg.Method.AutoDiscoveryMethodAdditionalProperties = parsed
+	}
+}
+
+// DiscoveryMethodFromConfig builds the API method from the name-only method block and
+// the optional ad_script block. The additional method fields are applied separately
+// by ApplyDiscoveryMethodExtras from the datasource-level discovery_method_extras.
+func DiscoveryMethodFromConfig(d map[string]interface{}) *models.AutoDiscoveryMethod {
+	if d == nil {
+		return nil
+	}
+	methods := getInterfaceSlice(d["method"])
+	if len(methods) == 0 {
+		return nil
+	}
+	methodMap := MapFromValue(methods[0])
+	name := getStringOrEmpty(methodMap, "name")
+	out := &models.AutoDiscoveryMethod{Name: &name}
+	scripts := getInterfaceSlice(d["ad_script"])
+	if len(scripts) > 0 {
+		script := MapFromValue(scripts[0])
+		out.GroovyScript = getStringOrEmpty(script, "groovy_script")
+		out.Type = getStringOrEmpty(script, "type")
+		out.WinScript = getStringOrEmpty(script, "win_script")
+		out.LinuxScript = getStringOrEmpty(script, "linux_script")
+		out.WinCmdline = getStringOrEmpty(script, "win_cmdline")
+		out.LinuxCmdline = getStringOrEmpty(script, "linux_cmdline")
+	}
+	return out
 }
 
 // FlattenCollectorExtrasJSON marshals the additional collector fields with
@@ -1041,47 +1486,42 @@ func GetPropFromDatapoint(d *schema.ResourceData, key string) (t []*models.DataP
 	}
 	return
 }
-func getPropFromDPInterface(r interface{}) (t []*models.DataPoint ) {
-	for _, i := range r.([]interface{}) {
-		if m, ok := i.(map[string]interface{}); ok {
-		   var name = m["name"].(string)
-		   var postProcessorMethod = m["post_processor_method"].(string)
-		   var alertForNoData = int32(m["alert_for_no_data"].(int))
-           var postProcessorParam = m["post_processor_param"].(string)
-		   var maxDigits = int32(m["max_digits"].(int))
-		   var description = m["description"].(string)
-		   var alertClearTransitionInterval = int32(m["alert_clear_transition_interval"].(int))
-		   var alertTransitionInterval = int32(m["alert_transition_interval"].(int))
-		   var dataType = int32(m["data_type"].(int))
-		   var maxValue = m["max_value"].(string)
-		   var minValue = m["min_value"].(string)
-		   var alertBody = m["alert_body"].(string)
-		   var alertSubject = m["alert_subject"].(string)
-		   var alertExpr = m["alert_expr"].(string)
-		   var alertExprNote = m["alert_expr_note"].(string)
-		   var typee = int32(m["type"].(int))
-		   var rawDataFieldName = m["raw_data_field_name"].(string)
-         model := &models.DataPoint{
-				Name: &name,
-				Description: description,
-				AlertForNoData: alertForNoData,
-				PostProcessorParam: postProcessorParam,
-				PostProcessorMethod: postProcessorMethod,
-				MaxDigits: maxDigits,
-				AlertClearTransitionInterval: alertClearTransitionInterval,
-				AlertTransitionInterval: alertTransitionInterval,
-				DataType: dataType,
-				MaxValue: maxValue,
-                MinValue: minValue,
-				AlertBody: alertBody,
-				AlertSubject: alertSubject,
-				AlertExpr: alertExpr,
-				AlertExprNote: alertExprNote,
-				Type: typee,
-				RawDataFieldName: rawDataFieldName,
-             }
-			t = append(t, model)
+func getPropFromDPInterface(r interface{}) (t []*models.DataPoint) {
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		name := getStringOrEmpty(m, "name")
+		model := &models.DataPoint{
+			Name:                          &name,
+			Description:                   getStringOrEmpty(m, "description"),
+			AlertForNoData:                getInt32OrZero(m, "alert_for_no_data"),
+			PostProcessorParam:            getStringOrEmpty(m, "post_processor_param"),
+			PostProcessorMethod:           getStringOrEmpty(m, "post_processor_method"),
+			MaxDigits:                     getInt32OrZero(m, "max_digits"),
+			AlertClearTransitionInterval:  getInt32OrZero(m, "alert_clear_transition_interval"),
+			AlertTransitionInterval:       getInt32OrZero(m, "alert_transition_interval"),
+			DataType:                      getInt32OrZero(m, "data_type"),
+			MaxValue:                      getStringOrEmpty(m, "max_value"),
+			MinValue:                      getStringOrEmpty(m, "min_value"),
+			AlertBody:                     getStringOrEmpty(m, "alert_body"),
+			AlertSubject:                  getStringOrEmpty(m, "alert_subject"),
+			AlertExpr:                     getStringOrEmpty(m, "alert_expr"),
+			AlertExprNote:                 getStringOrEmpty(m, "alert_expr_note"),
+			Type:                          getInt32OrZero(m, "type"),
+			RawDataFieldName:              getStringOrEmpty(m, "raw_data_field_name"),
+			UserParam1:                    getStringOrEmpty(m, "user_param1"),
+			UserParam2:                    getStringOrEmpty(m, "user_param2"),
+			UserParam3:                    getStringOrEmpty(m, "user_param3"),
+			OriginID:                      getStringOrEmpty(m, "origin_id"),
+			AdAdvSettingEnabled:           getBoolOrFalse(m, "ad_adv_setting_enabled"),
+			WarnAdAdvSetting:              getStringOrEmpty(m, "warn_ad_adv_setting"),
+			ErrorAdAdvSetting:             getStringOrEmpty(m, "error_ad_adv_setting"),
+			CriticalAdAdvSetting:          getStringOrEmpty(m, "critical_ad_adv_setting"),
+			EnableAnomalyAlertSuppression: getStringOrEmpty(m, "enable_anomaly_alert_suppression"),
+		}
+		t = append(t, model)
 	}
 	return
 }
@@ -1092,38 +1532,42 @@ func GetPropFromLocationMap(d *schema.ResourceData, key string) (t *models.Websi
 	return
 }
 func getPropFromLocInterface(r interface{}) (t *models.WebsiteLocation) {
-    for _, i := range r.([]interface{}) {
-    if m, ok := i.(map[string]interface{}); ok {
-        var smgIds = ConvertSetToInt32Slice(m["smg_ids"])
-		var collectorIds = ConvertSetToInt32Slice(m["collector_ids"])
-		var all = m["all"].(bool)
-          model := &models.WebsiteLocation{
-                CollectorIds: collectorIds,
-                SmgIds: smgIds,
-				All: all,
-				}
-            t = model
-        }
-    }
- return 
+	var found *models.WebsiteLocation
+	count := 0
+	for _, i := range getInterfaceSlice(r) {
+		m, ok := getMap(i)
+		if !ok {
+			continue
+		}
+		count++
+		if found != nil {
+			continue
+		}
+		found = &models.WebsiteLocation{
+			CollectorIds: getInt32Slice(m["collector_ids"]),
+			SmgIds:       getInt32Slice(m["smg_ids"]),
+			All:          getBoolOrFalse(m, "all"),
+		}
+	}
+	if count > 1 {
+		log.Printf("[WARN] test location: %d elements present for a single-item field; keeping the first", count)
+	}
+	return found
 }
 func GetFilters(d []interface{}) []*models.AutoDiscoveryFilter {
 	var filters []*models.AutoDiscoveryFilter
 	for _, i := range d {
-		if m, ok := i.(map[string]interface{}); ok {
-			attribute := m["attribute"].(string)
-			comment := m["comment"].(string)
-			operation := m["operation"].(string)
-			value := m["value"].(string)
-
-			model := &models.AutoDiscoveryFilter{
-				Attribute: &attribute,
-				Comment:   comment,
-				Operation: &operation,
-				Value:     value,
-			}
-			filters = append(filters, model)
+		m, ok := getMap(i)
+		if !ok {
+			continue
 		}
+		model := &models.AutoDiscoveryFilter{
+			Attribute: getStringPtr(m, "attribute"),
+			Comment:   getStringOrEmpty(m, "comment"),
+			Operation: getStringPtr(m, "operation"),
+			Value:     getStringOrEmpty(m, "value"),
+		}
+		filters = append(filters, model)
 	}
 	return filters
 }
@@ -1260,4 +1704,3 @@ func FetchAllPages(pageSize int32, fetchPage func(offset, size int32) (items int
 
 	return nil
 }
-

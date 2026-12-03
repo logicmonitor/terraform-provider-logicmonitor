@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -40,9 +41,9 @@ func SetPieChartItemSubResourceData(m []*models.PieChartItem) (d []*map[string]i
 
 func PieChartItemModel(d map[string]interface{}) *models.PieChartItem {
 	// assume that the incoming map only contains the relevant resource data
-	color := d["color"].(string)
-	dataPointName := d["data_point_name"].(string)
-	legend := d["legend"].(string)
+	color := utils.StringFromMap(d, "color")
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	legend := utils.StringFromMap(d, "legend")
 	
 	return &models.PieChartItem {
 		Color: color,

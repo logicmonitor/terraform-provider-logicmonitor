@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func AlertRulePaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*AlertRule 
+			Type: schema.TypeList, //GoType: []*AlertRule
 			Elem: &schema.Resource{
 				Schema: AlertRuleSchema(),
 			},
@@ -44,7 +45,7 @@ func SetAlertRulePaginationResponseSubResourceData(m []*models.AlertRulePaginati
 
 func AlertRulePaginationResponseModel(d map[string]interface{}) *models.AlertRulePaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.AlertRule)
+	items := utils.TypedSlice[*models.AlertRule](d["items"])
 	
 	return &models.AlertRulePaginationResponse {
 		Items: items,

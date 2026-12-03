@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetAlertWidgetPlaySoundSettingsSubResourceData(m []*models.AlertWidgetPlayS
 
 func AlertWidgetPlaySoundSettingsModel(d map[string]interface{}) *models.AlertWidgetPlaySoundSettings {
 	// assume that the incoming map only contains the relevant resource data
-	criticalAlertAudioFileName := d["critical_alert_audio_file_name"].(string)
-	errorAlertAudioFileName := d["error_alert_audio_file_name"].(string)
-	shouldPlay := d["should_play"].(bool)
-	warningAlertAudioFileName := d["warning_alert_audio_file_name"].(string)
+	criticalAlertAudioFileName := utils.StringFromMap(d, "critical_alert_audio_file_name")
+	errorAlertAudioFileName := utils.StringFromMap(d, "error_alert_audio_file_name")
+	shouldPlay := utils.BoolFromMap(d, "should_play")
+	warningAlertAudioFileName := utils.StringFromMap(d, "warning_alert_audio_file_name")
 	
 	return &models.AlertWidgetPlaySoundSettings {
 		CriticalAlertAudioFileName: criticalAlertAudioFileName,

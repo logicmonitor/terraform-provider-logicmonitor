@@ -12,6 +12,7 @@ import (
 	"strings"
 	"terraform-provider-logicmonitor/client"
 	"terraform-provider-logicmonitor/logicmonitor/resources"
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -116,11 +117,11 @@ func Provider() *schema.Provider {
 func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
- 	id := d.Get("api_id").(string)
- 	key := d.Get("api_key").(string)
-	domain := d.Get("domain").(string)
- 	company := d.Get("company").(string) + "." + domain
-	bulkResource := d.Get("bulk_resource").(bool)
+	id := utils.ResourceValue[string](d, "api_id")
+	key := utils.ResourceValue[string](d, "api_key")
+	domain := utils.ResourceValue[string](d, "domain")
+	company := utils.ResourceValue[string](d, "company") + "." + domain
+	bulkResource := utils.ResourceValue[bool](d, "bulk_resource")
 
 	config := client.NewConfig()
 	config.SetAccessKey(&key)

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -124,36 +125,36 @@ func SetCustomFlexibleVirtualDataSourceExSubResourceData(m []*models.CustomFlexi
 
 func CustomFlexibleVirtualDataSourceExModel(d map[string]interface{}) *models.CustomFlexibleVirtualDataSourceEx {
 	// assume that the incoming map only contains the relevant resource data
-	aggregateFunction := d["aggregate_function"].(string)
-	consolidateFunction := d["consolidate_function"].(string)
-	dataPointID := int32(d["data_point_id"].(int))
-	dataPointName := d["data_point_name"].(string)
-	dataSourceFullName := d["data_source_full_name"].(string)
-	dataSourceID := int32(d["data_source_id"].(int))
+	aggregateFunction := utils.StringFromMap(d, "aggregate_function")
+	consolidateFunction := utils.StringFromMap(d, "consolidate_function")
+	dataPointID := int32(utils.IntFromMap(d, "data_point_id"))
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	dataSourceFullName := utils.StringFromMap(d, "data_source_full_name")
+	dataSourceID := int32(utils.IntFromMap(d, "data_source_id"))
 	var deviceDisplayName *models.GlobMatchToggle = nil
-	deviceDisplayNameList := d["device_display_name"].([]interface{})
+	deviceDisplayNameList := utils.InterfaceSliceFromValue(d["device_display_name"])
 	if len(deviceDisplayNameList) > 0 { // len(nil) = 0
-		deviceDisplayName = GlobMatchToggleModel(deviceDisplayNameList[0].(map[string]interface{}))
+		deviceDisplayName = GlobMatchToggleModel(utils.MapFromValue(deviceDisplayNameList[0]))
 	}
 	var deviceGroupFullPath *models.GlobMatchToggle = nil
-	deviceGroupFullPathList := d["device_group_full_path"].([]interface{})
+	deviceGroupFullPathList := utils.InterfaceSliceFromValue(d["device_group_full_path"])
 	if len(deviceGroupFullPathList) > 0 { // len(nil) = 0
-		deviceGroupFullPath = GlobMatchToggleModel(deviceGroupFullPathList[0].(map[string]interface{}))
+		deviceGroupFullPath = GlobMatchToggleModel(utils.MapFromValue(deviceGroupFullPathList[0]))
 	}
 	var display *models.GraphDisplay = nil
-	displayList := d["display"].([]interface{})
+	displayList := utils.InterfaceSliceFromValue(d["display"])
 	if len(displayList) > 0 { // len(nil) = 0
-		display = GraphDisplayModel(displayList[0].(map[string]interface{}))
+		display = GraphDisplayModel(utils.MapFromValue(displayList[0]))
 	}
-	id := int32(d["id"].(int))
+	id := int32(utils.IntFromMap(d, "id"))
 	var instanceName *models.GlobMatchToggle = nil
-	instanceNameList := d["instance_name"].([]interface{})
+	instanceNameList := utils.InterfaceSliceFromValue(d["instance_name"])
 	if len(instanceNameList) > 0 { // len(nil) = 0
-		instanceName = GlobMatchToggleModel(instanceNameList[0].(map[string]interface{}))
+		instanceName = GlobMatchToggleModel(utils.MapFromValue(instanceNameList[0]))
 	}
-	isValidExp := d["is_valid_exp"].(bool)
-	isVirtualDatapoint := d["is_virtual_datapoint"].(bool)
-	name := d["name"].(string)
+	isValidExp := utils.BoolFromMap(d, "is_valid_exp")
+	isVirtualDatapoint := utils.BoolFromMap(d, "is_virtual_datapoint")
+	name := utils.StringFromMap(d, "name")
 	
 	return &models.CustomFlexibleVirtualDataSourceEx {
 		AggregateFunction: aggregateFunction,

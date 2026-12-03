@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetRecipientSubResourceData(m []*models.Recipient) (d []*map[string]interfa
 
 func RecipientModel(d map[string]interface{}) *models.Recipient {
 	// assume that the incoming map only contains the relevant resource data
-	addr := d["addr"].(string)
-	contact := d["contact"].(string)
-	method := d["method"].(string)
-	typeVar := d["type"].(string)
+	addr := utils.StringFromMap(d, "addr")
+	contact := utils.StringFromMap(d, "contact")
+	method := utils.StringFromMap(d, "method")
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.Recipient {
 		Addr: addr,

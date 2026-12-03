@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -28,7 +29,7 @@ func SetJSONObjectSubResourceData(m []*models.JSONObject) (d []*map[string]inter
 
 func JSONObjectModel(d map[string]interface{}) *models.JSONObject {
 	// assume that the incoming map only contains the relevant resource data
-	empty := d["empty"].(bool)
+	empty := utils.BoolFromMap(d, "empty")
 	
 	return &models.JSONObject {
 		Empty: empty,

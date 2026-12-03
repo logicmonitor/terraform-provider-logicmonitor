@@ -83,7 +83,7 @@ func AlertRuleSchema() map[string]*schema.Schema {
 		},
 		
 		"resource_properties": {
-			Type: schema.TypeList, //GoType: []*DeviceProperty  
+			Type: schema.TypeList, //GoType: []*DeviceProperty
 			Elem: &schema.Resource{
 				Schema: DevicePropertySchema(),
 			},
@@ -183,7 +183,7 @@ func DataSourceAlertRuleSchema() map[string]*schema.Schema {
 		},
 		
 		"resource_properties": {
-			Type: schema.TypeList, //GoType: []*DeviceProperty 
+			Type: schema.TypeList, //GoType: []*DeviceProperty
 			Elem: &schema.Resource{
 				Schema: DevicePropertySchema(),
 			},
@@ -287,21 +287,21 @@ func SetAlertRuleSubResourceData(m []*models.AlertRule) (d []*map[string]interfa
 }
 
 func AlertRuleModel(d *schema.ResourceData) *models.AlertRule {
-	datapoint := d.Get("datapoint").(string)
-	datasource := d.Get("datasource").(string)
-	deviceGroups := utils.ConvertSetToStringSlice(d.Get("device_groups").(*schema.Set))
-	devices := utils.ConvertSetToStringSlice(d.Get("devices").(*schema.Set))
-	escalatingChainID := int32(d.Get("escalating_chain_id").(int))
-	escalationInterval := int32(d.Get("escalation_interval").(int))
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	instance := d.Get("instance").(string)
-	levelStr := d.Get("level_str").(string)
-	name := d.Get("name").(string)
-	priority := int32(d.Get("priority").(int))
-	resourceProperties := utils.GetResourceProperties(d.Get("resource_properties").([]interface{}))
-	sendAnomalySuppressedAlert := d.Get("send_anomaly_suppressed_alert").(bool)
-	suppressAlertAckSdt := d.Get("suppress_alert_ack_sdt").(bool)
-	suppressAlertClear := d.Get("suppress_alert_clear").(bool)
+	datapoint := utils.ResourceValue[string](d, "datapoint")
+	datasource := utils.ResourceValue[string](d, "datasource")
+	deviceGroups := utils.StringSliceFromValue(d.Get("device_groups"))
+	devices := utils.StringSliceFromValue(d.Get("devices"))
+	escalatingChainID := int32(utils.ResourceValue[int](d, "escalating_chain_id"))
+	escalationInterval := int32(utils.ResourceValue[int](d, "escalation_interval"))
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	instance := utils.ResourceValue[string](d, "instance")
+	levelStr := utils.ResourceValue[string](d, "level_str")
+	name := utils.ResourceValue[string](d, "name")
+	priority := int32(utils.ResourceValue[int](d, "priority"))
+	resourceProperties := utils.GetResourceProperties(utils.InterfaceSliceFromValue(d.Get("resource_properties")))
+	sendAnomalySuppressedAlert := utils.ResourceValue[bool](d, "send_anomaly_suppressed_alert")
+	suppressAlertAckSdt := utils.ResourceValue[bool](d, "suppress_alert_ack_sdt")
+	suppressAlertClear := utils.ResourceValue[bool](d, "suppress_alert_clear")
 	
 	return &models.AlertRule {
 		Datapoint: &datapoint,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -188,37 +189,37 @@ func SetUptimeWebCheckStepSubResourceData(m []*models.UptimeWebCheckStep) (d []*
 
 func UptimeWebCheckStepModel(d map[string]interface{}) *models.UptimeWebCheckStep {
 	// assume that the incoming map only contains the relevant resource data
-	hTTPBody := d["http_body"].(string)
-	hTTPHeaders := d["http_headers"].(string)
-	hTTPMethod := d["http_method"].(string)
-	hTTPVersion := d["http_version"].(string)
+	hTTPBody := utils.StringFromMap(d, "http_body")
+	hTTPHeaders := utils.StringFromMap(d, "http_headers")
+	hTTPMethod := utils.StringFromMap(d, "http_method")
+	hTTPVersion := utils.StringFromMap(d, "http_version")
 	var auth *models.Authentication = nil
-	authList := d["auth"].([]interface{})
+	authList := utils.InterfaceSliceFromValue(d["auth"])
 	if len(authList) > 0 { // len(nil) = 0
-		auth = AuthenticationModel(authList[0].(map[string]interface{}))
+		auth = AuthenticationModel(utils.MapFromValue(authList[0]))
 	}
-	description := d["description"].(string)
-	enable := d["enable"].(bool)
-	followRedirection := d["follow_redirection"].(bool)
-	fullpageLoad := d["fullpage_load"].(bool)
-	invertMatch := d["invert_match"].(bool)
-	keyword := d["keyword"].(string)
-	label := d["label"].(string)
-	matchType := d["match_type"].(string)
-	name := d["name"].(string)
-	path := d["path"].(string)
-	postDataEditType := d["post_data_edit_type"].(string)
-	reqScript := d["req_script"].(string)
-	reqType := d["req_type"].(string)
-	requireAuth := d["require_auth"].(bool)
-	respScript := d["resp_script"].(string)
-	respType := d["resp_type"].(string)
-	schema := d["schema"].(string)
-	statusCode := d["status_code"].(string)
-	timeout := int32(d["timeout"].(int))
-	typeVar := d["type"].(string)
-	url := d["url"].(string)
-	useDefaultRoot := d["use_default_root"].(bool)
+	description := utils.StringFromMap(d, "description")
+	enable := utils.BoolFromMap(d, "enable")
+	followRedirection := utils.BoolFromMap(d, "follow_redirection")
+	fullpageLoad := utils.BoolFromMap(d, "fullpage_load")
+	invertMatch := utils.BoolFromMap(d, "invert_match")
+	keyword := utils.StringFromMap(d, "keyword")
+	label := utils.StringFromMap(d, "label")
+	matchType := utils.StringFromMap(d, "match_type")
+	name := utils.StringFromMap(d, "name")
+	path := utils.StringFromMap(d, "path")
+	postDataEditType := utils.StringFromMap(d, "post_data_edit_type")
+	reqScript := utils.StringFromMap(d, "req_script")
+	reqType := utils.StringFromMap(d, "req_type")
+	requireAuth := utils.BoolFromMap(d, "require_auth")
+	respScript := utils.StringFromMap(d, "resp_script")
+	respType := utils.StringFromMap(d, "resp_type")
+	schema := utils.StringFromMap(d, "schema")
+	statusCode := utils.StringFromMap(d, "status_code")
+	timeout := int32(utils.IntFromMap(d, "timeout"))
+	typeVar := utils.StringFromMap(d, "type")
+	url := utils.StringFromMap(d, "url")
+	useDefaultRoot := utils.BoolFromMap(d, "use_default_root")
 	
 	return &models.UptimeWebCheckStep {
 		HTTPBody: hTTPBody,

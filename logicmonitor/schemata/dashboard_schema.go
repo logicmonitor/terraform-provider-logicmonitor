@@ -66,7 +66,7 @@ func DashboardSchema() map[string]*schema.Schema {
 		},
 		
 		"widget_tokens": {
-			Type: schema.TypeList, //GoType: []*WidgetToken  
+			Type: schema.TypeList, //GoType: []*WidgetToken
 			Elem: &schema.Resource{
 				Schema: WidgetTokenSchema(),
 			},
@@ -148,7 +148,7 @@ func DataSourceDashboardSchema() map[string]*schema.Schema {
 		},
 		
 		"widget_tokens": {
-			Type: schema.TypeList, //GoType: []*WidgetToken 
+			Type: schema.TypeList, //GoType: []*WidgetToken
 			Elem: &schema.Resource{
 				Schema: WidgetTokenSchema(),
 			},
@@ -241,14 +241,14 @@ func SetDashboardSubResourceData(m []*models.Dashboard) (d []*map[string]interfa
 }
 
 func DashboardModel(d *schema.ResourceData) *models.Dashboard {
-	description := d.Get("description").(string)
-	groupID := int32(d.Get("group_id").(int))
-	groupName := d.Get("group_name").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	name := d.Get("name").(string)
-	owner := d.Get("owner").(string)
-	sharable := d.Get("sharable").(bool)
-	template := utils.ExpandJSONString(d.Get("template").(string))
+	description := utils.ResourceValue[string](d, "description")
+	groupID := int32(utils.ResourceValue[int](d, "group_id"))
+	groupName := utils.ResourceValue[string](d, "group_name")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	name := utils.ResourceValue[string](d, "name")
+	owner := utils.ResourceValue[string](d, "owner")
+	sharable := utils.ResourceValue[bool](d, "sharable")
+	template := utils.ExpandJSONString(utils.ResourceValue[string](d, "template"))
 	widgetTokens := utils.GetPropFromWTMap(d, "widget_tokens")
 	widgetsConfig := d.Get("widgets_config")
 	

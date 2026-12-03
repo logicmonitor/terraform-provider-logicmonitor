@@ -9,7 +9,7 @@ import (
 func CloudNormalCollectorConfigSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"collectors": {
-			Type: schema.TypeList, //GoType: []*CloudCollectorConfig  
+			Type: schema.TypeList, //GoType: []*CloudCollectorConfig
 			Elem: &schema.Resource{
 				Schema: CloudCollectorConfigSchema(),
 			},
@@ -39,8 +39,8 @@ func SetCloudNormalCollectorConfigSubResourceData(m []*models.CloudNormalCollect
 
 func CloudNormalCollectorConfigModel(d map[string]interface{}) *models.CloudNormalCollectorConfig {
 	// assume that the incoming map only contains the relevant resource data
-	collectors := utils.GetCloudCollectorConfigs(d["collectors"].([]interface{}))
-	enable := d["enable"].(bool)
+	collectors := utils.GetCloudCollectorConfigs(utils.InterfaceSliceFromValue(d["collectors"]))
+	enable := utils.BoolFromMap(d, "enable")
 	
 	return &models.CloudNormalCollectorConfig {
 		Collectors: collectors,

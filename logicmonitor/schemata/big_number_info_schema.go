@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func BigNumberInfoSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"big_number_items": {
-			Type: schema.TypeList, //GoType: []*BigNumberItem  
+			Type: schema.TypeList, //GoType: []*BigNumberItem
 			Elem: &schema.Resource{
 				Schema: BigNumberItemSchema(),
 			},
@@ -17,7 +18,7 @@ func BigNumberInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"counters": {
-			Type: schema.TypeList, //GoType: []*Counter  
+			Type: schema.TypeList, //GoType: []*Counter
 			Elem: &schema.Resource{
 				Schema: CounterSchema(),
 			},
@@ -26,7 +27,7 @@ func BigNumberInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"data_points": {
-			Type: schema.TypeList, //GoType: []*BigNumberDataPoint  
+			Type: schema.TypeList, //GoType: []*BigNumberDataPoint
 			Elem: &schema.Resource{
 				Schema: BigNumberDataPointSchema(),
 			},
@@ -35,7 +36,7 @@ func BigNumberInfoSchema() map[string]*schema.Schema {
 		},
 		
 		"virtual_data_points": {
-			Type: schema.TypeList, //GoType: []*VirtualDataPoint  
+			Type: schema.TypeList, //GoType: []*VirtualDataPoint
 			Elem: &schema.Resource{
 				Schema: VirtualDataPointSchema(),
 			},
@@ -62,10 +63,10 @@ func SetBigNumberInfoSubResourceData(m []*models.BigNumberInfo) (d []*map[string
 
 func BigNumberInfoModel(d map[string]interface{}) *models.BigNumberInfo {
 	// assume that the incoming map only contains the relevant resource data
-	bigNumberItems := d["big_number_items"].([]*models.BigNumberItem)
-	counters := d["counters"].([]*models.Counter)
-	dataPoints := d["data_points"].([]*models.BigNumberDataPoint)
-	virtualDataPoints := d["virtual_data_points"].([]*models.VirtualDataPoint)
+	bigNumberItems := utils.TypedSlice[*models.BigNumberItem](d["big_number_items"])
+	counters := utils.TypedSlice[*models.Counter](d["counters"])
+	dataPoints := utils.TypedSlice[*models.BigNumberDataPoint](d["data_points"])
+	virtualDataPoints := utils.TypedSlice[*models.VirtualDataPoint](d["virtual_data_points"])
 	
 	return &models.BigNumberInfo {
 		BigNumberItems: bigNumberItems,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -59,19 +60,19 @@ func SetCloudAccountExtraSubResourceData(m []*models.CloudAccountExtra) (d []*ma
 func CloudAccountExtraModel(d map[string]interface{}) *models.CloudAccountExtra {
 	// assume that the incoming map only contains the relevant resource data
 	var account *models.CloudAccount = nil
-	accountList := d["account"].([]interface{})
+	accountList := utils.InterfaceSliceFromValue(d["account"])
 	if len(accountList) > 0 { // len(nil) = 0
-		account = CloudAccountModel(accountList[0].(map[string]interface{}))
+		account = CloudAccountModel(utils.MapFromValue(accountList[0]))
 	}
 	var defaultVar *models.CloudServiceSettings = nil
-	defaultList := d["default"].([]interface{})
+	defaultList := utils.InterfaceSliceFromValue(d["default"])
 	if len(defaultList) > 0 { // len(nil) = 0
-		defaultVar = CloudServiceSettingsModel(defaultList[0].(map[string]interface{}))
+		defaultVar = CloudServiceSettingsModel(utils.MapFromValue(defaultList[0]))
 	}
 	var services *models.CloudServices = nil
-	servicesList := d["services"].([]interface{})
+	servicesList := utils.InterfaceSliceFromValue(d["services"])
 	if len(servicesList) > 0 { // len(nil) = 0
-		services = CloudServicesModel(servicesList[0].(map[string]interface{}))
+		services = CloudServicesModel(utils.MapFromValue(servicesList[0]))
 	}
 	
 	return &models.CloudAccountExtra {

@@ -7,7 +7,6 @@ description: |-
 ---
 
 # logicmonitor_device_group_cluster_alert_conf
-
 Provides a LogicMonitor device group cluster alert conf resource. This can be used to create and manage LogicMonitor device group cluster alert confs.
 
 ## Example Usage

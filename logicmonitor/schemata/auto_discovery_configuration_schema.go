@@ -24,7 +24,7 @@ func AutoDiscoveryConfigurationSchema() map[string]*schema.Schema {
 		},
 		
 		"filters": {
-			Type: schema.TypeList, //GoType: []*AutoDiscoveryFilter  
+			Type: schema.TypeList, //GoType: []*AutoDiscoveryFilter
 			Elem: &schema.Resource{
 				Schema: AutoDiscoveryFilterSchema(),
 			},
@@ -60,6 +60,22 @@ func AutoDiscoveryConfigurationSchema() map[string]*schema.Schema {
 			Optional: true,
 		},
 		
+		"show_deleted_instance_days": {
+			Type: schema.TypeInt,
+			Optional: true,
+			Computed: true,
+		},
+		
+		"ad_script": {
+			Type:             schema.TypeList,
+			Optional:         true,
+			Computed:         true,
+			MaxItems:         1,
+			DiffSuppressFunc: utils.SuppressDiscoveryScriptIfOmitted,
+			Elem: &schema.Resource{
+				Schema: utils.DiscoveryScriptSchema(),
+			},
+		},
 	}
 }
 
@@ -73,9 +89,12 @@ func SetAutoDiscoveryConfigurationSubResourceData(m []*models.AutoDiscoveryConfi
 			properties["filters"] = SetAutoDiscoveryFilterSubResourceData(autoDiscoveryConfiguration.Filters)
 			properties["instance_auto_group_method"] = autoDiscoveryConfiguration.InstanceAutoGroupMethod
 			properties["instance_auto_group_method_params"] = autoDiscoveryConfiguration.InstanceAutoGroupMethodParams
-			properties["method"] = SetAutoDiscoveryMethodSubResourceData([]*models.AutoDiscoveryMethod{autoDiscoveryConfiguration.Method})
+			methodBlock, adScript := utils.DiscoveryMethodProperties(autoDiscoveryConfiguration.Method)
+			properties["method"] = methodBlock
+			properties["ad_script"] = adScript
 			properties["persistent_instance"] = autoDiscoveryConfiguration.PersistentInstance
 			properties["schedule_interval"] = autoDiscoveryConfiguration.ScheduleInterval
+			properties["show_deleted_instance_days"] = autoDiscoveryConfiguration.ShowDeletedInstanceDays
 			d = append(d, &properties)
 		}
 	}
@@ -84,18 +103,17 @@ func SetAutoDiscoveryConfigurationSubResourceData(m []*models.AutoDiscoveryConfi
 
 func AutoDiscoveryConfigurationModel(d map[string]interface{}) *models.AutoDiscoveryConfiguration {
 	// assume that the incoming map only contains the relevant resource data
-	deleteInactiveInstance := d["delete_inactive_instance"].(bool)
-	disableInstance := d["disable_instance"].(bool)
-	filters := utils.GetFilters(d["filters"].([]interface{}))
-	instanceAutoGroupMethod := d["instance_auto_group_method"].(string)
-	instanceAutoGroupMethodParams := d["instance_auto_group_method_params"].(string)
-	var method *models.AutoDiscoveryMethod = nil
-	methodList := d["method"].([]interface{})
-	if len(methodList) > 0 { // len(nil) = 0
-		method = AutoDiscoveryMethodModel(methodList[0].(map[string]interface{}))
-	}
-	persistentInstance := d["persistent_instance"].(bool)
-	scheduleInterval := int32(d["schedule_interval"].(int))
+	deleteInactiveInstance := utils.BoolFromMap(d, "delete_inactive_instance")
+	disableInstance := utils.BoolFromMap(d, "disable_instance")
+	filters := utils.GetFilters(utils.InterfaceSliceFromValue(d["filters"]))
+
+			
+	instanceAutoGroupMethod := utils.StringFromMap(d, "instance_auto_group_method")
+	instanceAutoGroupMethodParams := utils.StringFromMap(d, "instance_auto_group_method_params")
+	method := utils.DiscoveryMethodFromConfig(d)
+	persistentInstance := utils.BoolFromMap(d, "persistent_instance")
+	scheduleInterval := int32(utils.IntFromMap(d, "schedule_interval"))
+	showDeletedInstanceDays := int32(utils.IntFromMap(d, "show_deleted_instance_days"))
 	
 	return &models.AutoDiscoveryConfiguration {
 		DeleteInactiveInstance: deleteInactiveInstance,
@@ -106,6 +124,7 @@ func AutoDiscoveryConfigurationModel(d map[string]interface{}) *models.AutoDisco
 		Method: method,
 		PersistentInstance: persistentInstance,
 		ScheduleInterval: scheduleInterval,
+		ShowDeletedInstanceDays: showDeletedInstanceDays,
 	}
 }
 
@@ -119,5 +138,7 @@ func GetAutoDiscoveryConfigurationPropertyFields() (t []string) {
 		"method",
 		"persistent_instance",
 		"schedule_interval",
+		"show_deleted_instance_days",
+		"ad_script",
 	}
 }

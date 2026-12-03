@@ -100,7 +100,7 @@ func WebsiteSchema() map[string]*schema.Schema {
 		},
 		
 		"steps": {
-			Type: schema.TypeList, //GoType: []*WebCheckStep  
+			Type: schema.TypeList, //GoType: []*WebCheckStep
 			Elem: &schema.Resource{
 				Schema: WebCheckStepSchema(),
 			},
@@ -270,7 +270,7 @@ func DataSourceWebsiteSchema() map[string]*schema.Schema {
 		},
 		
 		"steps": {
-			Type: schema.TypeList, //GoType: []*WebCheckStep 
+			Type: schema.TypeList, //GoType: []*WebCheckStep
 			Elem: &schema.Resource{
 				Schema: WebCheckStepSchema(),
 			},
@@ -448,35 +448,35 @@ func SetWebsiteSubResourceData(m []*models.Website) (d []*map[string]interface{}
 }
 
 func WebsiteModel(d *schema.ResourceData) *models.Website {
-	alertExpr := d.Get("alert_expr").(string)
-	description := d.Get("description").(string)
-	disableAlerting := d.Get("disable_alerting").(bool)
-	domain := d.Get("domain").(string)
-	globalSmAlertCond := int32(d.Get("global_sm_alert_cond").(int))
-	groupID := int32(d.Get("group_id").(int))
-	host := d.Get("host").(string)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	ignoreSSL := d.Get("ignore_s_s_l").(bool)
-	individualAlertLevel := d.Get("individual_alert_level").(string)
-	individualSmAlertEnable := d.Get("individual_sm_alert_enable").(bool)
-	isInternal := d.Get("is_internal").(bool)
-	name := d.Get("name").(string)
-	overallAlertLevel := d.Get("overall_alert_level").(string)
-	pollingInterval := int32(d.Get("polling_interval").(int))
-	schema := d.Get("schema").(string)
+	alertExpr := utils.ResourceValue[string](d, "alert_expr")
+	description := utils.ResourceValue[string](d, "description")
+	disableAlerting := utils.ResourceValue[bool](d, "disable_alerting")
+	domain := utils.ResourceValue[string](d, "domain")
+	globalSmAlertCond := int32(utils.ResourceValue[int](d, "global_sm_alert_cond"))
+	groupID := int32(utils.ResourceValue[int](d, "group_id"))
+	host := utils.ResourceValue[string](d, "host")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	ignoreSSL := utils.ResourceValue[bool](d, "ignore_s_s_l")
+	individualAlertLevel := utils.ResourceValue[string](d, "individual_alert_level")
+	individualSmAlertEnable := utils.ResourceValue[bool](d, "individual_sm_alert_enable")
+	isInternal := utils.ResourceValue[bool](d, "is_internal")
+	name := utils.ResourceValue[string](d, "name")
+	overallAlertLevel := utils.ResourceValue[string](d, "overall_alert_level")
+	pollingInterval := int32(utils.ResourceValue[int](d, "polling_interval"))
+	schema := utils.ResourceValue[string](d, "schema")
 	steps := utils.GetPropFromSteps(d, "steps")
-	stopMonitoring := d.Get("stop_monitoring").(bool)
+	stopMonitoring := utils.ResourceValue[bool](d, "stop_monitoring")
 	template := d.Get("template")
     testLocation := utils.GetPropFromLocationMap(d, "test_location")
 
 	          
-	transition := int32(d.Get("transition").(int))
-	triggerSSLExpirationAlert := d.Get("trigger_s_s_l_expiration_alert").(bool)
-	triggerSSLStatusAlert := d.Get("trigger_s_s_l_status_alert").(bool)
-	typeVar := d.Get("type").(string)
-	useDefaultAlertSetting := d.Get("use_default_alert_setting").(bool)
-	useDefaultLocationSetting := d.Get("use_default_location_setting").(bool)
-	userPermission := d.Get("user_permission").(string)
+	transition := int32(utils.ResourceValue[int](d, "transition"))
+	triggerSSLExpirationAlert := utils.ResourceValue[bool](d, "trigger_s_s_l_expiration_alert")
+	triggerSSLStatusAlert := utils.ResourceValue[bool](d, "trigger_s_s_l_status_alert")
+	typeVar := utils.ResourceValue[string](d, "type")
+	useDefaultAlertSetting := utils.ResourceValue[bool](d, "use_default_alert_setting")
+	useDefaultLocationSetting := utils.ResourceValue[bool](d, "use_default_location_setting")
+	userPermission := utils.ResourceValue[string](d, "user_permission")
 	
 	return &models.Website {
 		AlertExpr: alertExpr,

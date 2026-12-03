@@ -62,14 +62,18 @@ func getDashboardGroupListAll(ctx context.Context, d *schema.ResourceData, m int
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.DashboardGroup
 	var total int32
@@ -96,8 +100,12 @@ func getDashboardGroupListAll(ctx context.Context, d *schema.ResourceData, m int
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDashboardGroupListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDashboardGroupSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDashboardGroupListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for dashboard_group")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDashboardGroupSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -120,7 +128,11 @@ func addDashboardGroup(ctx context.Context, d *schema.ResourceData, m interface{
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DashboardGroup.AddDashboardGroup(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -148,12 +160,17 @@ func deleteDashboardGroupById(ctx context.Context, d *schema.ResourceData, m int
 
 	allowNonEmptyGroupVal, allowNonEmptyGroupIsSet := d.GetOk("allow_non_empty_group")
 	if allowNonEmptyGroupIsSet {
-		params.AllowNonEmptyGroup = allowNonEmptyGroupVal.(*bool)
+		params.AllowNonEmptyGroup = utils.ValueAs[*bool](allowNonEmptyGroupVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -162,7 +179,11 @@ func deleteDashboardGroupById(ctx context.Context, d *schema.ResourceData, m int
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DashboardGroup.DeleteDashboardGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -187,17 +208,22 @@ func getDashboardGroupById(ctx context.Context, d *schema.ResourceData, m interf
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	formatVal, formatIsSet := d.GetOk("format")
 	if formatIsSet {
-		params.Format = formatVal.(*string)
+		params.Format = utils.ValueAs[*string](formatVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -208,11 +234,15 @@ func getDashboardGroupById(ctx context.Context, d *schema.ResourceData, m interf
 
 	templateVal, templateIsSet := d.GetOk("template")
 	if templateIsSet {
-		template := templateVal.(bool)
+		template := utils.ValueAs[bool](templateVal)
 		params.Template = &template
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DashboardGroup.GetDashboardGroupByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -237,11 +267,15 @@ func getDashboardGroupList(ctx context.Context, d *schema.ResourceData, m interf
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.DashboardGroup.GetDashboardGroupList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -272,7 +306,12 @@ func updateDashboardGroupById(ctx context.Context, d *schema.ResourceData, m int
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -292,7 +331,11 @@ func updateDashboardGroupById(ctx context.Context, d *schema.ResourceData, m int
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.DashboardGroup.UpdateDashboardGroupByID(params)
@@ -314,7 +357,10 @@ func updateDashboardGroupById(ctx context.Context, d *schema.ResourceData, m int
 }
 
 func resourceDashboardGroupStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the dashboard group directly
 	if utils.IsID(d.Id()) {

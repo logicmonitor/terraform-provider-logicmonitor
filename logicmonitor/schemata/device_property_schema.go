@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetDevicePropertySubResourceData(m []*models.DeviceProperty) (d []*map[stri
 
 func DevicePropertyModel(d map[string]interface{}) *models.DeviceProperty {
 	// assume that the incoming map only contains the relevant resource data
-	name := d["name"].(string)
-	value := d["value"].(string)
+	name := utils.StringFromMap(d, "name")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.DeviceProperty {
 		Name: &name,

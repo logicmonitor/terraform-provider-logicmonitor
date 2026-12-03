@@ -404,33 +404,33 @@ func SetCollectorBaseSubResourceData(m []*models.CollectorBase) (d []*map[string
 func CollectorBaseModel(d map[string]interface{}) *models.CollectorBase {
 	// assume that the incoming map only contains the relevant resource data
 	var automaticUpgradeInfo *models.AutomaticUpgradeInfo = nil
-	automaticUpgradeInfoList := d["automatic_upgrade_info"].([]interface{})
+	automaticUpgradeInfoList := utils.InterfaceSliceFromValue(d["automatic_upgrade_info"])
 	if len(automaticUpgradeInfoList) > 0 { // len(nil) = 0
-		automaticUpgradeInfo = AutomaticUpgradeInfoModel(automaticUpgradeInfoList[0].(map[string]interface{}))
+		automaticUpgradeInfo = AutomaticUpgradeInfoModel(utils.MapFromValue(automaticUpgradeInfoList[0]))
 	}
-	backupAgentID := int32(d["backup_agent_id"].(int))
-	collectorGroupID := int32(d["collector_group_id"].(int))
+	backupAgentID := int32(utils.IntFromMap(d, "backup_agent_id"))
+	collectorGroupID := int32(utils.IntFromMap(d, "collector_group_id"))
 	customProperties := utils.GetPropertiesFromMap(d, "custom_properties")
-	description := d["description"].(string)
-	enableFailBack := d["enable_fail_back"].(bool)
-	enableFailOverOnCollectorDevice := d["enable_fail_over_on_collector_device"].(bool)
-	escalatingChainID := int32(d["escalating_chain_id"].(int))
-	id := int32(d["id"].(int))
-	needAutoCreateCollectorDevice := d["need_auto_create_collector_device"].(bool)
-	numberOfInstances := int32(d["number_of_instances"].(int))
+	description := utils.StringFromMap(d, "description")
+	enableFailBack := utils.BoolFromMap(d, "enable_fail_back")
+	enableFailOverOnCollectorDevice := utils.BoolFromMap(d, "enable_fail_over_on_collector_device")
+	escalatingChainID := int32(utils.IntFromMap(d, "escalating_chain_id"))
+	id := int32(utils.IntFromMap(d, "id"))
+	needAutoCreateCollectorDevice := utils.BoolFromMap(d, "need_auto_create_collector_device")
+	numberOfInstances := int32(utils.IntFromMap(d, "number_of_instances"))
 	var onetimeDowngradeInfo *models.OnetimeUpgradeInfo = nil
-	onetimeDowngradeInfoList := d["onetime_downgrade_info"].([]interface{})
+	onetimeDowngradeInfoList := utils.InterfaceSliceFromValue(d["onetime_downgrade_info"])
 	if len(onetimeDowngradeInfoList) > 0 { // len(nil) = 0
-		onetimeDowngradeInfo = OnetimeUpgradeInfoModel(onetimeDowngradeInfoList[0].(map[string]interface{}))
+		onetimeDowngradeInfo = OnetimeUpgradeInfoModel(utils.MapFromValue(onetimeDowngradeInfoList[0]))
 	}
 	var onetimeUpgradeInfo *models.OnetimeUpgradeInfo = nil
-	onetimeUpgradeInfoList := d["onetime_upgrade_info"].([]interface{})
+	onetimeUpgradeInfoList := utils.InterfaceSliceFromValue(d["onetime_upgrade_info"])
 	if len(onetimeUpgradeInfoList) > 0 { // len(nil) = 0
-		onetimeUpgradeInfo = OnetimeUpgradeInfoModel(onetimeUpgradeInfoList[0].(map[string]interface{}))
+		onetimeUpgradeInfo = OnetimeUpgradeInfoModel(utils.MapFromValue(onetimeUpgradeInfoList[0]))
 	}
-	resendIval := int32(d["resend_ival"].(int))
-	specifiedCollectorDeviceGroupID := int32(d["specified_collector_device_group_id"].(int))
-	suppressAlertClear := d["suppress_alert_clear"].(bool)
+	resendIval := int32(utils.IntFromMap(d, "resend_ival"))
+	specifiedCollectorDeviceGroupID := int32(utils.IntFromMap(d, "specified_collector_device_group_id"))
+	suppressAlertClear := utils.BoolFromMap(d, "suppress_alert_clear")
 	
 	return &models.CollectorBase {
 		AutomaticUpgradeInfo: automaticUpgradeInfo,

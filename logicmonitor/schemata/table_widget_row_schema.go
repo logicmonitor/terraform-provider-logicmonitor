@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -33,7 +34,7 @@ func TableWidgetRowSchema() map[string]*schema.Schema {
 		},
 		
 		"instances": {
-			Type: schema.TypeList, //GoType: []*TableWidgetInstanceCell  
+			Type: schema.TypeList, //GoType: []*TableWidgetInstanceCell
 			Elem: &schema.Resource{
 				Schema: TableWidgetInstanceCellSchema(),
 			},
@@ -74,14 +75,14 @@ func SetTableWidgetRowSubResourceData(m []*models.TableWidgetRow) (d []*map[stri
 
 func TableWidgetRowModel(d map[string]interface{}) *models.TableWidgetRow {
 	// assume that the incoming map only contains the relevant resource data
-	deviceDisplayName := d["device_display_name"].(string)
-	deviceID := int32(d["device_id"].(int))
-	groupFullPath := d["group_full_path"].(string)
-	groupID := int32(d["group_id"].(int))
-	id := d["id"].(string)
-	instances := d["instances"].([]*models.TableWidgetInstanceCell)
-	label := d["label"].(string)
-	position := int32(d["position"].(int))
+	deviceDisplayName := utils.StringFromMap(d, "device_display_name")
+	deviceID := int32(utils.IntFromMap(d, "device_id"))
+	groupFullPath := utils.StringFromMap(d, "group_full_path")
+	groupID := int32(utils.IntFromMap(d, "group_id"))
+	id := utils.StringFromMap(d, "id")
+	instances := utils.TypedSlice[*models.TableWidgetInstanceCell](d["instances"])
+	label := utils.StringFromMap(d, "label")
+	position := int32(utils.IntFromMap(d, "position"))
 	
 	return &models.TableWidgetRow {
 		DeviceDisplayName: deviceDisplayName,

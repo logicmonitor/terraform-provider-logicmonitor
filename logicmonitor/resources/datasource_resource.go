@@ -43,8 +43,10 @@ func Datasource() *schema.Resource {
 }
 
 // customizeDatasourceDiff marks collector_attribute_extras unknown when the
-// collector type (name) changes so stale extras from the previous type are not
-// planned back into state.
+// collector type (name) changes, and discovery_method_extras unknown when the
+// active-discovery method name changes, so stale extras from the previous type
+// are not planned back into state or sent to the API. Both attributes are
+// top-level because ResourceDiff.SetNewComputed rejects nested keys.
 func customizeDatasourceDiff(ctx context.Context, d *schema.ResourceDiff, m interface{}) error {
 	if d.HasChange("collector_attribute.0.name") || d.HasChange("collector_attribute") {
 		oldName, newName := "", ""
@@ -63,7 +65,41 @@ func customizeDatasourceDiff(ctx context.Context, d *schema.ResourceDiff, m inte
 			}
 		}
 	}
+	if d.HasChange("auto_discovery_config.0.method.0.name") || d.HasChange("auto_discovery_config.0.method") {
+		oldName, newName := discoveryMethodNames(d)
+		if oldName != "" && oldName != newName {
+			if err := d.SetNewComputed("discovery_method_extras"); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
+}
+
+// discoveryMethodNames reads the previous and planned active-discovery method names.
+func discoveryMethodNames(d *schema.ResourceDiff) (string, string) {
+	if d.HasChange("auto_discovery_config.0.method.0.name") {
+		oldRaw, newRaw := d.GetChange("auto_discovery_config.0.method.0.name")
+		oldName, _ := oldRaw.(string)
+		newName, _ := newRaw.(string)
+		return oldName, newName
+	}
+	oldRaw, newRaw := d.GetChange("auto_discovery_config.0.method")
+	return methodNameFromDiffRaw(oldRaw), methodNameFromDiffRaw(newRaw)
+}
+
+// methodNameFromDiffRaw returns the name of the first method block.
+func methodNameFromDiffRaw(raw interface{}) string {
+	list, ok := raw.([]interface{})
+	if !ok || len(list) == 0 || list[0] == nil {
+		return ""
+	}
+	m, ok := list[0].(map[string]interface{})
+	if !ok {
+		return ""
+	}
+	name, _ := m["name"].(string)
+	return name
 }
 
 func collectorNameFromDiffRaw(raw interface{}) string {
@@ -100,14 +136,18 @@ func getDatasourceListAll(ctx context.Context, d *schema.ResourceData, m interfa
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.Datasource
 	var total int32
@@ -134,8 +174,12 @@ func getDatasourceListAll(ctx context.Context, d *schema.ResourceData, m interfa
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceDatasourceListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetDatasourceSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceDatasourceListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for datasource")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetDatasourceSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -160,11 +204,15 @@ func addDatasourceById(ctx context.Context, d *schema.ResourceData, m interface{
 
 	createGraphVal, createGraphIsSet := d.GetOk("create_graph")
 	if createGraphIsSet {
-		createGraph := createGraphVal.(bool)
+		createGraph := utils.ValueAs[bool](createGraphVal)
 		params.CreateGraph = &createGraph
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Datasource.AddDatasourceByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -192,7 +240,12 @@ func deleteDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -201,7 +254,11 @@ func deleteDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Datasource.DeleteDatasourceByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -226,17 +283,22 @@ func getDatasourceById(ctx context.Context, d *schema.ResourceData, m interface{
 
 	fieldsVal, fieldsIsSet := d.GetOk("fields")
 	if fieldsIsSet {
-		params.Fields = fieldsVal.(*string)
+		params.Fields = utils.ValueAs[*string](fieldsVal)
 	}
 
 	formatVal, formatIsSet := d.GetOk("format")
 	if formatIsSet {
-		params.Format = formatVal.(*string)
+		params.Format = utils.ValueAs[*string](formatVal)
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -245,7 +307,11 @@ func getDatasourceById(ctx context.Context, d *schema.ResourceData, m interface{
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Datasource.GetDatasourceByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -270,11 +336,15 @@ func getDatasourceList(ctx context.Context, d *schema.ResourceData, m interface{
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Datasource.GetDatasourceList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -305,18 +375,23 @@ func updateDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 
 	forceRestrictedChangeKeyVal, forceRestrictedChangeKeyIsSet := d.GetOk("force_restricted_change_key")
 	if forceRestrictedChangeKeyIsSet {
-		params.ForceRestrictedChangeKey = forceRestrictedChangeKeyVal.(*string)
+		params.ForceRestrictedChangeKey = utils.ValueAs[*string](forceRestrictedChangeKeyVal)
 	}
 
 	forceUniqueIdentifierVal, forceUniqueIdentifierIsSet := d.GetOk("force_unique_identifier")
 	if forceUniqueIdentifierIsSet {
-		forceUniqueIdentifier := forceUniqueIdentifierVal.(bool)
+		forceUniqueIdentifier := utils.ValueAs[bool](forceUniqueIdentifierVal)
 		params.ForceUniqueIdentifier = &forceUniqueIdentifier
 	}
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id, _ := strconv.Atoi(idVal.(string))
+		idText := utils.ValueAs[string](idVal)
+		id, err := strconv.Atoi(idText)
+		if err != nil {
+			diags = append(diags, diag.Errorf("id %q is not an integer: %s", idText, err)...)
+			return diags
+		}
 		params.ID = int32(id)
 
 	} else {
@@ -327,7 +402,7 @@ func updateDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 
 	reasonVal, reasonIsSet := d.GetOk("reason")
 	if reasonIsSet {
-		params.Reason = reasonVal.(*string)
+		params.Reason = utils.ValueAs[*string](reasonVal)
 	}
 
 	// list of available properties
@@ -341,7 +416,11 @@ func updateDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Datasource.UpdateDatasourceByID(params)
@@ -363,7 +442,10 @@ func updateDatasourceById(ctx context.Context, d *schema.ResourceData, m interfa
 }
 
 func resourceDatasourceStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the datasource directly
 	if utils.IsID(d.Id()) {

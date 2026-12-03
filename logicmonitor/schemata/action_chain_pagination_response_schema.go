@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func ActionChainPaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*ActionChain  
+			Type: schema.TypeList, //GoType: []*ActionChain
 			Elem: &schema.Resource{
 				Schema: ActionChainSchema(),
 			},
@@ -44,7 +45,7 @@ func SetActionChainPaginationResponseSubResourceData(m []*models.ActionChainPagi
 
 func ActionChainPaginationResponseModel(d map[string]interface{}) *models.ActionChainPaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.ActionChain)
+	items := utils.TypedSlice[*models.ActionChain](d["items"])
 	
 	return &models.ActionChainPaginationResponse {
 		Items: items,

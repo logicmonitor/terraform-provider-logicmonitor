@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetVirtualDataPointSubResourceData(m []*models.VirtualDataPoint) (d []*map[
 
 func VirtualDataPointModel(d map[string]interface{}) *models.VirtualDataPoint {
 	// assume that the incoming map only contains the relevant resource data
-	name := d["name"].(string)
-	rpn := d["rpn"].(string)
+	name := utils.StringFromMap(d, "name")
+	rpn := utils.StringFromMap(d, "rpn")
 	
 	return &models.VirtualDataPoint {
 		Name: name,

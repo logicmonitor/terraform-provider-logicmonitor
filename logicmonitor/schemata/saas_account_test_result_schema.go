@@ -63,12 +63,12 @@ func SetSaasAccountTestResultSubResourceData(m []*models.SaasAccountTestResult) 
 
 func SaasAccountTestResultModel(d map[string]interface{}) *models.SaasAccountTestResult {
 	// assume that the incoming map only contains the relevant resource data
-	detailLink := d["detail_link"].(string)
-	invalidStatusUrls := d["invalid_status_urls"].(string)
-	noPermissionApis := utils.ConvertSetToStringSlice(d["no_permission_apis"].(*schema.Set))
-	noPermissionService := d["no_permission_service"].(string)
-	nonPermissionApisErrors := utils.ConvertSetToStringSlice(d["non_permission_apis_errors"].(*schema.Set))
-	resultCode := int32(d["result_code"].(int))
+	detailLink := utils.StringFromMap(d, "detail_link")
+	invalidStatusUrls := utils.StringFromMap(d, "invalid_status_urls")
+	noPermissionApis := utils.StringSliceFromValue(d["no_permission_apis"])
+	noPermissionService := utils.StringFromMap(d, "no_permission_service")
+	nonPermissionApisErrors := utils.StringSliceFromValue(d["non_permission_apis_errors"])
+	resultCode := int32(utils.IntFromMap(d, "result_code"))
 	
 	return &models.SaasAccountTestResult {
 		DetailLink: detailLink,

@@ -82,19 +82,19 @@ func SetAlertWidgetColumnSubResourceData(m []*models.AlertWidgetColumn) (d []*ma
 
 func AlertWidgetColumnModel(d map[string]interface{}) *models.AlertWidgetColumn {
 	// assume that the incoming map only contains the relevant resource data
-	columnKey := d["column_key"].(string)
-	columnLabel := d["column_label"].(string)
-	columnSize := int32(d["column_size"].(int))
-	componentName := d["component_name"].(string)
-	dataPath := utils.ConvertSetToStringSlice(d["data_path"].(*schema.Set))
-	isSortable := d["is_sortable"].(bool)
-	minSize := int32(d["min_size"].(int))
+	columnKey := utils.StringFromMap(d, "column_key")
+	columnLabel := utils.StringFromMap(d, "column_label")
+	columnSize := int32(utils.IntFromMap(d, "column_size"))
+	componentName := utils.StringFromMap(d, "component_name")
+	dataPath := utils.StringSliceFromValue(d["data_path"])
+	isSortable := utils.BoolFromMap(d, "is_sortable")
+	minSize := int32(utils.IntFromMap(d, "min_size"))
 	var passthroughProps *models.AlertWidgetColumnPassthroughProps = nil
-	passthroughPropsList := d["passthrough_props"].([]interface{})
+	passthroughPropsList := utils.InterfaceSliceFromValue(d["passthrough_props"])
 	if len(passthroughPropsList) > 0 { // len(nil) = 0
-		passthroughProps = AlertWidgetColumnPassthroughPropsModel(passthroughPropsList[0].(map[string]interface{}))
+		passthroughProps = AlertWidgetColumnPassthroughPropsModel(utils.MapFromValue(passthroughPropsList[0]))
 	}
-	visible := d["visible"].(bool)
+	visible := utils.BoolFromMap(d, "visible")
 	
 	return &models.AlertWidgetColumn {
 		ColumnKey: columnKey,

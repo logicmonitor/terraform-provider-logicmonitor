@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -40,9 +41,9 @@ func SetColorThresholdSubResourceData(m []*models.ColorThreshold) (d []*map[stri
 
 func ColorThresholdModel(d map[string]interface{}) *models.ColorThreshold {
 	// assume that the incoming map only contains the relevant resource data
-	level := int32(d["level"].(int))
-	relation := d["relation"].(string)
-	threshold := d["threshold"].(float64)
+	level := int32(utils.IntFromMap(d, "level"))
+	relation := utils.StringFromMap(d, "relation")
+	threshold := utils.Float64FromMap(d, "threshold")
 	
 	return &models.ColorThreshold {
 		Level: &level,

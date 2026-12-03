@@ -2,6 +2,7 @@ package schemata
 
 import (
 	"strconv"
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -222,17 +223,17 @@ func SetDeviceGroupClusterAlertConfSubResourceData(m []*models.DeviceGroupCluste
 }
 
 func DeviceGroupClusterAlertConfModel(d *schema.ResourceData) *models.DeviceGroupClusterAlertConf {
-	alertExpr := d.Get("alert_expr").(string)
-	countBy := d.Get("count_by").(string)
-	dataPointID := int32(d.Get("data_point_id").(int))
-	dataSourceDisplayName := d.Get("data_source_display_name").(string)
-	dataSourceID := int32(d.Get("data_source_id").(int))
-	deviceGroupID := int32(d.Get("device_group_id").(int))
-	disableAlerting := d.Get("disable_alerting").(bool)
-	id, _ := strconv.Atoi(d.Get("id").(string))
-	minAlertLevel := int32(d.Get("min_alert_level").(int))
-	suppressIndAlert := d.Get("suppress_ind_alert").(bool)
-	thresholdType := d.Get("threshold_type").(string)
+	alertExpr := utils.ResourceValue[string](d, "alert_expr")
+	countBy := utils.ResourceValue[string](d, "count_by")
+	dataPointID := int32(utils.ResourceValue[int](d, "data_point_id"))
+	dataSourceDisplayName := utils.ResourceValue[string](d, "data_source_display_name")
+	dataSourceID := int32(utils.ResourceValue[int](d, "data_source_id"))
+	deviceGroupID := int32(utils.ResourceValue[int](d, "device_group_id"))
+	disableAlerting := utils.ResourceValue[bool](d, "disable_alerting")
+	id := utils.ParseIntOrZero(utils.ResourceValue[string](d, "id"))
+	minAlertLevel := int32(utils.ResourceValue[int](d, "min_alert_level"))
+	suppressIndAlert := utils.ResourceValue[bool](d, "suppress_ind_alert")
+	thresholdType := utils.ResourceValue[string](d, "threshold_type")
 	
 	return &models.DeviceGroupClusterAlertConf {
 		AlertExpr: alertExpr,

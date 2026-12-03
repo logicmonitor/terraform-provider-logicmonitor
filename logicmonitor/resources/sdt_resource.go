@@ -61,14 +61,18 @@ func getSdtListAll(ctx context.Context, d *schema.ResourceData, m interface{}) d
 	var diags diag.Diagnostics
 	var filter *string
 	if filterVal, ok := d.GetOk("filter"); ok {
-		s := filterVal.(string)
+		s := utils.ValueAs[string](filterVal)
 		filter = &s
 	}
 	pageSize := int32(300)
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	var allItems []*models.Sdt
 	var total int32
@@ -95,8 +99,12 @@ func getSdtListAll(ctx context.Context, d *schema.ResourceData, m interface{}) d
 		return diags
 	}
 
-	itemSchema := schemata.DataSourceSdtListSchema()["items"].Elem.(*schema.Resource).Schema
-	items := utils.ConformToSchema(schemata.SetSdtSubResourceData(allItems), itemSchema)
+	itemResource, ok := schemata.DataSourceSdtListSchema()["items"].Elem.(*schema.Resource)
+	if !ok {
+		diags = append(diags, diag.Errorf("unexpected list item schema for sdt")...)
+		return diags
+	}
+	items := utils.ConformToSchema(schemata.SetSdtSubResourceData(allItems), itemResource.Schema)
 	if err := d.Set("items", items); err != nil {
 		return diag.FromErr(err)
 	}
@@ -119,7 +127,11 @@ func addSdt(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Dia
 
 	params.SetBody(model)
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Sdt.AddSdt(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -147,7 +159,7 @@ func deleteSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id := idVal.(string)
+		id := utils.ValueAs[string](idVal)
 		params.ID = id
 
 	} else {
@@ -156,7 +168,11 @@ func deleteSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Sdt.DeleteSdtByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -181,7 +197,7 @@ func getSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) diag
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id := idVal.(string)
+		id := utils.ValueAs[string](idVal)
 		params.ID = id
 
 	} else {
@@ -190,7 +206,11 @@ func getSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) diag
 		return diags
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Sdt.GetSdtByID(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -215,11 +235,15 @@ func getSdtList(ctx context.Context, d *schema.ResourceData, m interface{}) diag
 
 	filterVal, filterIsSet := d.GetOk("filter")
 	if filterIsSet {
-		stringVal := filterVal.(string)
+		stringVal := utils.ValueAs[string](filterVal)
 		params.Filter = &stringVal
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	resp, err := client.Sdt.GetSdtList(params)
 	log.Printf("[TRACE] response: %v", resp)
@@ -250,7 +274,7 @@ func updateSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 
 	idVal, idIsSet := d.GetOk("id")
 	if idIsSet {
-		id := idVal.(string)
+		id := utils.ValueAs[string](idVal)
 		params.ID = id
 
 	} else {
@@ -270,7 +294,11 @@ func updateSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 		}
 	}
 
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
+		return diags
+	}
 
 	// makes a bulk update for all properties that were changed
 	resp, err := client.Sdt.UpdateSdtByID(params)
@@ -292,7 +320,10 @@ func updateSdtById(ctx context.Context, d *schema.ResourceData, m interface{}) d
 }
 
 func resourceSdtStateImporter(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
-	client := m.(*client.LogicMonitorRESTAPI)
+	client, clientOK := m.(*client.LogicMonitorRESTAPI)
+	if !clientOK {
+		return nil, fmt.Errorf("unexpected provider meta type %T", m)
+	}
 
 	// if user provides an ID, we will add the sdt directly
 	if utils.IsID(d.Id()) {

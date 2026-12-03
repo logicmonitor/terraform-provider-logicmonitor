@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -46,10 +47,10 @@ func SetTableWidgetForecastConfigurationSubResourceData(m []*models.TableWidgetF
 
 func TableWidgetForecastConfigurationModel(d map[string]interface{}) *models.TableWidgetForecastConfiguration {
 	// assume that the incoming map only contains the relevant resource data
-	algorithm := d["algorithm"].(string)
-	confidence := int32(d["confidence"].(int))
-	severity := d["severity"].(string)
-	timeRange := d["time_range"].(string)
+	algorithm := utils.StringFromMap(d, "algorithm")
+	confidence := int32(utils.IntFromMap(d, "confidence"))
+	severity := utils.StringFromMap(d, "severity")
+	timeRange := utils.StringFromMap(d, "time_range")
 	
 	return &models.TableWidgetForecastConfiguration {
 		Algorithm: algorithm,

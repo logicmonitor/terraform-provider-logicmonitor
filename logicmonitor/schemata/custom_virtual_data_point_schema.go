@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -55,15 +56,15 @@ func SetCustomVirtualDataPointSubResourceData(m []*models.CustomVirtualDataPoint
 
 func CustomVirtualDataPointModel(d map[string]interface{}) *models.CustomVirtualDataPoint {
 	// assume that the incoming map only contains the relevant resource data
-	customGraphID := int32(d["custom_graph_id"].(int))
+	customGraphID := int32(utils.IntFromMap(d, "custom_graph_id"))
 	var display *models.GraphDisplay = nil
-	displayList := d["display"].([]interface{})
+	displayList := utils.InterfaceSliceFromValue(d["display"])
 	if len(displayList) > 0 { // len(nil) = 0
-		display = GraphDisplayModel(displayList[0].(map[string]interface{}))
+		display = GraphDisplayModel(utils.MapFromValue(displayList[0]))
 	}
-	id := int32(d["id"].(int))
-	name := d["name"].(string)
-	rpn := d["rpn"].(string)
+	id := int32(utils.IntFromMap(d, "id"))
+	name := utils.StringFromMap(d, "name")
+	rpn := utils.StringFromMap(d, "rpn")
 	
 	return &models.CustomVirtualDataPoint {
 		CustomGraphID: customGraphID,

@@ -45,9 +45,9 @@ func SetGcpAccountTestResultSubResourceData(m []*models.GcpAccountTestResult) (d
 
 func GcpAccountTestResultModel(d map[string]interface{}) *models.GcpAccountTestResult {
 	// assume that the incoming map only contains the relevant resource data
-	detailLink := d["detail_link"].(string)
-	noPermissionServices := utils.ConvertSetToStringSlice(d["no_permission_services"].(*schema.Set))
-	nonPermissionErrors := utils.ConvertSetToStringSlice(d["non_permission_errors"].(*schema.Set))
+	detailLink := utils.StringFromMap(d, "detail_link")
+	noPermissionServices := utils.StringSliceFromValue(d["no_permission_services"])
+	nonPermissionErrors := utils.StringSliceFromValue(d["non_permission_errors"])
 	
 	return &models.GcpAccountTestResult {
 		DetailLink: detailLink,

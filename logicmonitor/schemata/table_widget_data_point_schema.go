@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -52,11 +53,11 @@ func SetTableWidgetDataPointSubResourceData(m []*models.TableWidgetDataPoint) (d
 
 func TableWidgetDataPointModel(d map[string]interface{}) *models.TableWidgetDataPoint {
 	// assume that the incoming map only contains the relevant resource data
-	dataPointID := int32(d["data_point_id"].(int))
-	dataPointName := d["data_point_name"].(string)
-	dataSourceFullName := d["data_source_full_name"].(string)
-	dataSourceID := d["data_source_id"].(string)
-	isMultiple := d["is_multiple"].(bool)
+	dataPointID := int32(utils.IntFromMap(d, "data_point_id"))
+	dataPointName := utils.StringFromMap(d, "data_point_name")
+	dataSourceFullName := utils.StringFromMap(d, "data_source_full_name")
+	dataSourceID := utils.StringFromMap(d, "data_source_id")
+	isMultiple := utils.BoolFromMap(d, "is_multiple")
 	
 	return &models.TableWidgetDataPoint {
 		DataPointID: &dataPointID,

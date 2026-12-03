@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -34,8 +35,8 @@ func SetGlobMatchToggleSubResourceData(m []*models.GlobMatchToggle) (d []*map[st
 
 func GlobMatchToggleModel(d map[string]interface{}) *models.GlobMatchToggle {
 	// assume that the incoming map only contains the relevant resource data
-	isGlob := d["is_glob"].(bool)
-	value := d["value"].(string)
+	isGlob := utils.BoolFromMap(d, "is_glob")
+	value := utils.StringFromMap(d, "value")
 	
 	return &models.GlobMatchToggle {
 		IsGlob: isGlob,

@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -82,13 +83,13 @@ func SetAutomaticUpgradeInfoSubResourceData(m []*models.AutomaticUpgradeInfo) (d
 
 func AutomaticUpgradeInfoModel(d map[string]interface{}) *models.AutomaticUpgradeInfo {
 	// assume that the incoming map only contains the relevant resource data
-	dayOfWeek := d["day_of_week"].(string)
-	description := d["description"].(string)
-	hour := int32(d["hour"].(int))
-	minute := int32(d["minute"].(int))
-	occurrence := d["occurrence"].(string)
-	timezone := d["timezone"].(string)
-	version := d["version"].(string)
+	dayOfWeek := utils.StringFromMap(d, "day_of_week")
+	description := utils.StringFromMap(d, "description")
+	hour := int32(utils.IntFromMap(d, "hour"))
+	minute := int32(utils.IntFromMap(d, "minute"))
+	occurrence := utils.StringFromMap(d, "occurrence")
+	timezone := utils.StringFromMap(d, "timezone")
+	version := utils.StringFromMap(d, "version")
 	
 	return &models.AutomaticUpgradeInfo {
 		DayOfWeek: &dayOfWeek,

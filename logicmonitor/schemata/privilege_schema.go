@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -52,9 +53,9 @@ func SetPrivilegeSubResourceData(m []*models.Privilege) (d []*map[string]interfa
 
 func PrivilegeModel(d map[string]interface{}) *models.Privilege {
 	// assume that the incoming map only contains the relevant resource data
-	objectID := d["object_id"].(string)
-	objectType := d["object_type"].(string)
-	operation := d["operation"].(string)
+	objectID := utils.StringFromMap(d, "object_id")
+	objectType := utils.StringFromMap(d, "object_type")
+	operation := utils.StringFromMap(d, "operation")
 	
 	return &models.Privilege {
 		ObjectID: &objectID,

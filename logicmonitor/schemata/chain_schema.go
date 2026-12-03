@@ -82,12 +82,12 @@ func setChainStagesSubResourceData(stages [][]*models.Recipient) []interface{} {
 func ChainModel(d map[string]interface{}) *models.Chain {
 	// assume that the incoming map only contains the relevant resource data
 	var period *models.Period = nil
-	periodList := d["period"].([]interface{})
+	periodList := utils.InterfaceSliceFromValue(d["period"])
 	if len(periodList) > 0 { // len(nil) = 0
-		period = PeriodModel(periodList[0].(map[string]interface{}))
+		period = PeriodModel(utils.MapFromValue(periodList[0]))
 	}
-	stages := utils.GetRecipient(d["stages"].([]interface{}))
-	typeVar := d["type"].(string)
+	stages := utils.GetRecipient(utils.InterfaceSliceFromValue(d["stages"]))
+	typeVar := utils.StringFromMap(d, "type")
 	
 	return &models.Chain {
 		Period: period,

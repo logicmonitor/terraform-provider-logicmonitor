@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func WebsitePaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*Website  
+			Type: schema.TypeList, //GoType: []*Website
 			Elem: &schema.Resource{
 				Schema: WebsiteSchema(),
 			},
@@ -44,7 +45,7 @@ func SetWebsitePaginationResponseSubResourceData(m []*models.WebsitePaginationRe
 
 func WebsitePaginationResponseModel(d map[string]interface{}) *models.WebsitePaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.Website)
+	items := utils.TypedSlice[*models.Website](d["items"])
 	
 	return &models.WebsitePaginationResponse {
 		Items: items,

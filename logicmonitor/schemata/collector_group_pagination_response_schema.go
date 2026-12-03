@@ -1,6 +1,7 @@
 package schemata
 
 import (
+	"terraform-provider-logicmonitor/logicmonitor/utils"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -8,7 +9,7 @@ import (
 func CollectorGroupPaginationResponseSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"items": {
-			Type: schema.TypeList, //GoType: []*CollectorGroup  
+			Type: schema.TypeList, //GoType: []*CollectorGroup
 			Elem: &schema.Resource{
 				Schema: CollectorGroupSchema(),
 			},
@@ -44,7 +45,7 @@ func SetCollectorGroupPaginationResponseSubResourceData(m []*models.CollectorGro
 
 func CollectorGroupPaginationResponseModel(d map[string]interface{}) *models.CollectorGroupPaginationResponse {
 	// assume that the incoming map only contains the relevant resource data
-	items := d["items"].([]*models.CollectorGroup)
+	items := utils.TypedSlice[*models.CollectorGroup](d["items"])
 	
 	return &models.CollectorGroupPaginationResponse {
 		Items: items,
