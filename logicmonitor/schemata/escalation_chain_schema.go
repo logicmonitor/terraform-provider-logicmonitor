@@ -3,6 +3,7 @@ package schemata
 import (
 	"strconv"
 	"terraform-provider-logicmonitor/logicmonitor/utils"
+	"strings"
 	"terraform-provider-logicmonitor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -160,7 +161,7 @@ func DataSourceEscalationChainListSchema() map[string]*schema.Schema {
 }
 
 func SetEscalationChainResourceData(d *schema.ResourceData, m *models.EscalationChain) {
-	d.Set("cc_destinations", SetRecipientSubResourceData(m.CcDestinations))
+	d.Set("cc_destinations", setCCRecipientSubResourceData(m.CcDestinations))
 	d.Set("description", m.Description)
 	d.Set("destinations", SetChainSubResourceData(m.Destinations))
 	d.Set("enable_throttling", m.EnableThrottling)
@@ -175,7 +176,7 @@ func SetEscalationChainSubResourceData(m []*models.EscalationChain) (d []*map[st
 	for _, escalationChain := range m {
 		if escalationChain != nil {
 			properties := make(map[string]interface{})
-			properties["cc_destinations"] = SetRecipientSubResourceData(escalationChain.CcDestinations)
+			properties["cc_destinations"] = setCCRecipientSubResourceData(escalationChain.CcDestinations)
 			properties["description"] = escalationChain.Description
 			properties["destinations"] = SetChainSubResourceData(escalationChain.Destinations)
 			properties["enable_throttling"] = escalationChain.EnableThrottling
@@ -188,6 +189,16 @@ func SetEscalationChainSubResourceData(m []*models.EscalationChain) (d []*map[st
 		}
 	}
 	return
+}
+func setCCRecipientSubResourceData(recipients []*models.Recipient) []*map[string]interface{} {
+	result := SetRecipientSubResourceData(recipients)
+	for _, recipient := range result {
+		// The API adds this marker to CC email addresses.
+		if addr, ok := (*recipient)["addr"].(string); ok {
+			(*recipient)["addr"] = strings.TrimPrefix(addr, "LMCarbonCopy")
+		}
+	}
+	return result
 }
 
 func EscalationChainModel(d *schema.ResourceData) *models.EscalationChain {
