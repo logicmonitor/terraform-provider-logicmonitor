@@ -32,7 +32,7 @@ resource "logicmonitor_device_group" "my_device_group" {
   default_collector_id = 1
   description = "Linux Servers"
   disable_alerting = true
-  enable_netflow = true
+  enable_netflow = false
   group_type = "Normal"
   name = "Linux Servers"
   parent_id = 1
@@ -877,7 +877,7 @@ The following arguments are **optional**:
 * `default_collector_id` - The Id of the default collector assigned to the device group (int32)
 * `description` - The description of the device group (string)
 * `disable_alerting` - Indicates whether alerting is disabled (true) or enabled (false) for this device group (bool)
-* `enable_netflow` - Indicates whether Netflow is enabled (true) or disabled (false) for the device group, the default value is true (bool)
+* `enable_netflow` - Enables NetFlow for the device group (bool). For root-level groups (`parent_id = 1`), set this to `false` or omit it.
 * `extra` - The extra setting for cloud group (CloudAccountExtra)
   + `account` - cloud account information
     + `accountId` - LogicMonitor's Account ID

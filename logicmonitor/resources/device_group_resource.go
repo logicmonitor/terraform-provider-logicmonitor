@@ -37,8 +37,22 @@ func DeviceGroup() *schema.Resource {
 		},
 		SchemaVersion:  schemaVersion,
 		StateUpgraders: stateUpgraders,
+		CustomizeDiff:  customizeDeviceGroupDiff,
 		Schema:         schemata.DeviceGroupSchema(),
 	}
+}
+func customizeDeviceGroupDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	if !d.NewValueKnown("parent_id") || !d.NewValueKnown("enable_netflow") {
+		return nil
+	}
+	return validateDeviceGroupNetflow(d.Get("parent_id").(int), d.Get("enable_netflow").(bool))
+}
+
+func validateDeviceGroupNetflow(parentID int, enableNetflow bool) error {
+	if parentID == 1 && enableNetflow {
+		return fmt.Errorf("enable_netflow cannot be set to true for a root device group (parent_id = 1)")
+	}
+	return nil
 }
 
 func DataResourceDeviceGroup() *schema.Resource {
@@ -124,6 +138,9 @@ func addDeviceGroup(ctx context.Context, d *schema.ResourceData, m interface{}) 
 	var diags diag.Diagnostics
 
 	model := schemata.DeviceGroupModel(d)
+	if err := validateDeviceGroupNetflow(int(model.ParentID), model.EnableNetflow); err != nil {
+		return diag.FromErr(err)
+	}
 	params := device_group.NewAddDeviceGroupParams()
 
 	params.SetBody(model)
@@ -294,6 +311,9 @@ func updateDeviceGroupById(ctx context.Context, d *schema.ResourceData, m interf
 	d.Partial(true)
 
 	model := schemata.DeviceGroupModel(d)
+	if err := validateDeviceGroupNetflow(int(model.ParentID), model.EnableNetflow); err != nil {
+		return diag.FromErr(err)
+	}
 	params := device_group.NewUpdateDeviceGroupByIDParams()
 
 	params.SetBody(model)

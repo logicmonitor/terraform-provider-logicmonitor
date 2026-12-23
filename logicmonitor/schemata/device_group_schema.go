@@ -97,6 +97,7 @@ func DeviceGroupSchema() map[string]*schema.Schema {
 		},
 		
 		"enable_netflow": {
+		Description: "Enables NetFlow for the device group. Cannot be true when parent_id is 1.",
 			Type: schema.TypeBool,
 			Optional: true,
 		},
