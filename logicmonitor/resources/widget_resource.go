@@ -111,50 +111,17 @@ func getWidgetListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
+	selectedFields := utils.StringList(d.Get("fields"))
+	fieldsParam, fieldsErr := utils.BuildFieldsParam(selectedFields, schemata.DataSourceWidgetAPIFieldNames())
+	if fieldsErr != nil {
+		diags = append(diags, diag.FromErr(fieldsErr)...)
+		return diags
+	}
+	maxResponseMB, _ := d.Get("max_response_mb").(int)
+	countOnly, _ := d.Get("count_only").(bool)
 	apiClient, clientOK := m.(*client.LogicMonitorRESTAPI)
 	if !clientOK {
 		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
-		return diags
-	}
-
-	allItems := []interface{}{}
-	var total int32
-	// Offset, empty-page, total, and max-iteration stop rules live in FetchAllPages.
-	err := utils.FetchAllPages(pageSize, func(offset, size int32) (int, int32, error) {
-		respModel, err := apiClient.PolymorphicRESTListPage(ctx, "/dashboard/widgets", filter, offset, size)
-		if err != nil {
-			return 0, 0, err
-		}
-		page, err := schemata.ExtractResponseItems(respModel)
-		if err != nil {
-			return 0, 0, err
-		}
-		pageTotal, totalKnown := schemata.ExtractResponseTotal(respModel)
-		for _, raw := range page {
-			result, ok := raw.(map[string]interface{})
-			if !ok {
-				return 0, 0, fmt.Errorf("unexpected list item type")
-			}
-			allItems = append(allItems, schemata.WidgetItemFromAPI(result))
-		}
-		// FetchAllPages stops once the running count reaches the reported total.
-		// When the API omits total, a short page is the end and a full page must
-		// keep going, so report one past the count collected so far.
-		reported := total
-		if totalKnown {
-			total = int32(pageTotal)
-			reported = total
-		} else if len(page) == 0 || int32(len(page)) < size {
-			total = int32(len(allItems))
-			reported = total
-		} else {
-			reported = int32(len(allItems)) + 1
-		}
-		log.Printf("[TRACE] widget list page offset=%d returned %d items (total=%d)", offset, len(page), reported)
-		return len(page), reported, nil
-	})
-	if err != nil {
-		diags = append(diags, diag.Errorf("unexpected: %s", err)...)
 		return diags
 	}
 
@@ -163,9 +130,63 @@ func getWidgetListAll(ctx context.Context, d *schema.ResourceData, m interface{}
 		diags = append(diags, diag.Errorf("unexpected list item schema for widget")...)
 		return diags
 	}
-	items := utils.ConformToSchema(allItems, itemResource.Schema)
-	if err := d.Set("items", items); err != nil {
-		return diag.FromErr(err)
+
+	var total int32
+	if countOnly {
+		// One item holding only "id" is enough to learn the API's total, so the
+		// call stays cheap however large the matching set is. "items" stays empty.
+		idOnly := "id"
+		respModel, err := apiClient.PolymorphicRESTListPage(ctx, "/dashboard/widgets", filter, &idOnly, 0, 1)
+		if err != nil {
+			diags = append(diags, diag.Errorf("unexpected: %s", err)...)
+			return diags
+		}
+		countTotal, totalKnown := schemata.ExtractResponseTotal(respModel)
+		if !totalKnown {
+			diags = append(diags, diag.Errorf("count_only requires the API to report a total, but the widget response has none")...)
+			return diags
+		}
+		total = int32(countTotal)
+		if err := d.Set("items", []interface{}{}); err != nil {
+			return diag.FromErr(err)
+		}
+	} else {
+		// Each page is converted as it arrives so its encoded size can be checked
+		// against max_response_mb before the next page is fetched.
+		budget := utils.NewResponseBudget("Widget", maxResponseMB)
+		items, listTotal, err := utils.CollectListPages(budget, itemResource.Schema, pageSize, func(offset, size int32) (utils.ListPage, error) {
+			respModel, err := apiClient.PolymorphicRESTListPage(ctx, "/dashboard/widgets", filter, fieldsParam, offset, size)
+			if err != nil {
+				return utils.ListPage{}, err
+			}
+			page, err := schemata.ExtractResponseItems(respModel)
+			if err != nil {
+				return utils.ListPage{}, err
+			}
+			pageTotal, totalKnown := schemata.ExtractResponseTotal(respModel)
+			converted := make([]interface{}, 0, len(page))
+			for _, raw := range page {
+				result, ok := raw.(map[string]interface{})
+				if !ok {
+					return utils.ListPage{}, fmt.Errorf("unexpected list item type")
+				}
+				converted = append(converted, schemata.WidgetItemFromAPI(result))
+			}
+			log.Printf("[TRACE] widget list page offset=%d returned %d items (total=%d)", offset, len(page), pageTotal)
+			conformed := utils.ConformToSchema(converted, itemResource.Schema)
+			return utils.ListPage{
+				Items:      utils.KeepFields(conformed, selectedFields),
+				Total:      int32(pageTotal),
+				TotalKnown: totalKnown,
+			}, nil
+		})
+		if err != nil {
+			return utils.ListReadDiagnostics(err)
+		}
+		total = listTotal
+		if err := d.Set("items", items); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	if err := d.Set("total", total); err != nil {
 		return diag.FromErr(err)

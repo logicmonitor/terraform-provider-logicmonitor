@@ -183,11 +183,52 @@ func DataSourceRoleListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceRoleAPIFieldNames maps each attribute of the plural
+// "logicmonitor_roles" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceRoleAPIFieldNames() map[string]string {
+	return map[string]string{
+		"acct_require_two_f_a": "acctRequireTwoFA",
+		"associated_user_count": "associatedUserCount",
+		"custom_help_label": "customHelpLabel",
+		"custom_help_url": "customHelpURL",
+		"description": "description",
+		"enable_remote_session_in_company_level": "enableRemoteSessionInCompanyLevel",
+		"id": "id",
+		"name": "name",
+		"privileges": "privileges",
+		"require_e_u_l_a": "requireEULA",
+		"role_group_id": "roleGroupId",
+		"two_f_a_required": "twoFARequired",
+		"user_permission": "userPermission",
 	}
 }
 

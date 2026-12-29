@@ -152,11 +152,48 @@ func DataSourceEscalationChainListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceEscalationChainAPIFieldNames maps each attribute of the plural
+// "logicmonitor_escalation_chains" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceEscalationChainAPIFieldNames() map[string]string {
+	return map[string]string{
+		"cc_destinations": "ccDestinations",
+		"description": "description",
+		"destinations": "destinations",
+		"enable_throttling": "enableThrottling",
+		"id": "id",
+		"in_alerting": "inAlerting",
+		"name": "name",
+		"throttling_alerts": "throttlingAlerts",
+		"throttling_period": "throttlingPeriod",
 	}
 }
 

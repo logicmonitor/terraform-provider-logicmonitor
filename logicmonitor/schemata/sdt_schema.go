@@ -417,11 +417,76 @@ func DataSourceSdtListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceSdtAPIFieldNames maps each attribute of the plural
+// "logicmonitor_sdts" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceSdtAPIFieldNames() map[string]string {
+	return map[string]string{
+		"admin": "admin",
+		"batch_job_name": "batchJobName",
+		"collector_description": "collectorDescription",
+		"collector_id": "collectorId",
+		"comment": "comment",
+		"data_source_id": "dataSourceId",
+		"data_source_instance_id": "dataSourceInstanceId",
+		"data_source_instance_name": "dataSourceInstanceName",
+		"data_source_name": "dataSourceName",
+		"default_value": "defaultValue",
+		"device_batch_job_id": "deviceBatchJobId",
+		"device_data_source_id": "deviceDataSourceId",
+		"device_data_source_instance_group_id": "deviceDataSourceInstanceGroupId",
+		"device_data_source_instance_group_name": "deviceDataSourceInstanceGroupName",
+		"device_display_name": "deviceDisplayName",
+		"device_event_source_id": "deviceEventSourceId",
+		"device_group_full_path": "deviceGroupFullPath",
+		"device_group_id": "deviceGroupId",
+		"device_id": "deviceId",
+		"duration": "duration",
+		"end_date_time": "endDateTime",
+		"end_date_time_on_local": "endDateTimeOnLocal",
+		"end_hour": "endHour",
+		"end_minute": "endMinute",
+		"event_source_name": "eventSourceName",
+		"hour": "hour",
+		"id": "id",
+		"is_effective": "isEffective",
+		"minute": "minute",
+		"month_day": "monthDay",
+		"sdt_type": "sdtType",
+		"start_date_time": "startDateTime",
+		"start_date_time_on_local": "startDateTimeOnLocal",
+		"timezone": "timezone",
+		"type": "type",
+		"week_day": "weekDay",
+		"week_of_month": "weekOfMonth",
 	}
 }
 

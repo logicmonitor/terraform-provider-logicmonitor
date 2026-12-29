@@ -187,11 +187,51 @@ func DataSourceActionRuleListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceActionRuleAPIFieldNames maps each attribute of the plural
+// "logicmonitor_action_rules" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceActionRuleAPIFieldNames() map[string]string {
+	return map[string]string{
+		"action_chain": "actionChain",
+		"action_chain_id": "actionChainId",
+		"datapoint": "datapoint",
+		"datasource": "datasource",
+		"device_groups": "deviceGroups",
+		"devices": "devices",
+		"enabled": "enabled",
+		"id": "id",
+		"instance": "instance",
+		"level_str": "levelStr",
+		"name": "name",
+		"resource_properties": "resourceProperties",
 	}
 }
 

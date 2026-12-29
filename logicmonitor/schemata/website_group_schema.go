@@ -201,11 +201,53 @@ func DataSourceWebsiteGroupListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceWebsiteGroupAPIFieldNames maps each attribute of the plural
+// "logicmonitor_website_groups" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceWebsiteGroupAPIFieldNames() map[string]string {
+	return map[string]string{
+		"description": "description",
+		"disable_alerting": "disableAlerting",
+		"full_path": "fullPath",
+		"has_websites_disabled": "hasWebsitesDisabled",
+		"id": "id",
+		"name": "name",
+		"num_of_direct_sub_groups": "numOfDirectSubGroups",
+		"num_of_direct_websites": "numOfDirectWebsites",
+		"num_of_websites": "numOfWebsites",
+		"parent_id": "parentId",
+		"properties": "properties",
+		"stop_monitoring": "stopMonitoring",
+		"test_location": "testLocation",
+		"user_permission": "userPermission",
 	}
 }
 

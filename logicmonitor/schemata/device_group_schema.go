@@ -454,11 +454,75 @@ func DataSourceDeviceGroupListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceDeviceGroupAPIFieldNames maps each attribute of the plural
+// "logicmonitor_device_groups" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceDeviceGroupAPIFieldNames() map[string]string {
+	return map[string]string{
+		"applies_to": "appliesTo",
+		"aws_regions_info": "awsRegionsInfo",
+		"aws_test_result": "awsTestResult",
+		"aws_test_result_code": "awsTestResultCode",
+		"azure_regions_info": "azureRegionsInfo",
+		"azure_test_result": "azureTestResult",
+		"azure_test_result_code": "azureTestResultCode",
+		"created_on": "createdOn",
+		"custom_properties": "customProperties",
+		"default_auto_balanced_collector_group_id": "defaultAutoBalancedCollectorGroupId",
+		"default_collector_description": "defaultCollectorDescription",
+		"default_collector_id": "defaultCollectorId",
+		"description": "description",
+		"disable_alerting": "disableAlerting",
+		"effective_alert_enabled": "effectiveAlertEnabled",
+		"enable_netflow": "enableNetflow",
+		"extra": "extra",
+		"full_path": "fullPath",
+		"gcp_regions_info": "gcpRegionsInfo",
+		"gcp_test_result": "gcpTestResult",
+		"gcp_test_result_code": "gcpTestResultCode",
+		"group_status": "groupStatus",
+		"group_type": "groupType",
+		"has_netflow_enabled_devices": "hasNetflowEnabledDevices",
+		"id": "id",
+		"name": "name",
+		"num_of_a_w_s_devices": "numOfAWSDevices",
+		"num_of_azure_devices": "numOfAzureDevices",
+		"num_of_direct_devices": "numOfDirectDevices",
+		"num_of_direct_sub_groups": "numOfDirectSubGroups",
+		"num_of_gcp_devices": "numOfGcpDevices",
+		"num_of_hosts": "numOfHosts",
+		"parent_id": "parentId",
+		"saas_test_result": "saasTestResult",
+		"sub_groups": "subGroups",
+		"user_permission": "userPermission",
 	}
 }
 

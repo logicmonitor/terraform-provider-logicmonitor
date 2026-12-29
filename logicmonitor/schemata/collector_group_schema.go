@@ -170,11 +170,50 @@ func DataSourceCollectorGroupListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceCollectorGroupAPIFieldNames maps each attribute of the plural
+// "logicmonitor_collector_groups" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceCollectorGroupAPIFieldNames() map[string]string {
+	return map[string]string{
+		"auto_balance": "autoBalance",
+		"auto_balance_instance_count_threshold": "autoBalanceInstanceCountThreshold",
+		"auto_balance_strategy": "autoBalanceStrategy",
+		"create_on": "createOn",
+		"custom_properties": "customProperties",
+		"description": "description",
+		"highest_priority_collector_status": "highestPriorityCollectorStatus",
+		"id": "id",
+		"name": "name",
+		"num_of_collectors": "numOfCollectors",
+		"user_permission": "userPermission",
 	}
 }
 

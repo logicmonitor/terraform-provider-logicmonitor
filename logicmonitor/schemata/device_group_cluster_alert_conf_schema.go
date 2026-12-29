@@ -175,11 +175,52 @@ func DataSourceDeviceGroupClusterAlertConfListSchema() map[string]*schema.Schema
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceDeviceGroupClusterAlertConfAPIFieldNames maps each attribute of the plural
+// "logicmonitor_device_group_cluster_alert_confs" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceDeviceGroupClusterAlertConfAPIFieldNames() map[string]string {
+	return map[string]string{
+		"alert_expr": "alertExpr",
+		"count_by": "countBy",
+		"data_point_description": "dataPointDescription",
+		"data_point_id": "dataPointId",
+		"data_point_name": "dataPointName",
+		"data_source_display_name": "dataSourceDisplayName",
+		"data_source_id": "dataSourceId",
+		"device_group_id": "deviceGroupId",
+		"disable_alerting": "disableAlerting",
+		"id": "id",
+		"min_alert_level": "minAlertLevel",
+		"suppress_ind_alert": "suppressIndAlert",
+		"threshold_type": "thresholdType",
 	}
 }
 

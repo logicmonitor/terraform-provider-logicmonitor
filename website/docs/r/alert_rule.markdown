@@ -7,7 +7,6 @@ description: |-
 ---
 
 # logicmonitor_alert_rule
-
 Provides a LogicMonitor alert rule resource. This can be used to create and manage LogicMonitor alert rules.
 
 ## Example Usage

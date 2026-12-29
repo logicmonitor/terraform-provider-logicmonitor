@@ -399,11 +399,69 @@ func DataSourceDatasourceListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceDatasourceAPIFieldNames maps each attribute of the plural
+// "logicmonitor_datasources" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceDatasourceAPIFieldNames() map[string]string {
+	return map[string]string{
+		"access_group_ids": "accessGroupIds",
+		"access_groups": "accessGroups",
+		"applies_to": "appliesTo",
+		"audit_version": "auditVersion",
+		"auto_discovery_config": "autoDiscoveryConfig",
+		"checksum": "checksum",
+		"collect_interval": "collectInterval",
+		"collect_method": "collectMethod",
+		"collector_attribute": "collectorAttribute",
+		"data_points": "dataPoints",
+		"description": "description",
+		"display_name": "displayName",
+		"enable_auto_discovery": "enableAutoDiscovery",
+		"enable_eri_discovery": "enableEriDiscovery",
+		"eri_discovery_config": "eriDiscoveryConfig",
+		"eri_discovery_interval": "eriDiscoveryInterval",
+		"group": "group",
+		"has_multi_instances": "hasMultiInstances",
+		"id": "id",
+		"installation_metadata": "installationMetadata",
+		"lineage_id": "lineageId",
+		"name": "name",
+		"payload_version": "payloadVersion",
+		"tags": "tags",
+		"technology": "technology",
+		"use_wild_value_as_uuid": "useWildValueAsUUID",
+		"version": "version",
+		"collector_script": "collectorAttribute",
+		"collector_attribute_extras": "collectorAttribute",
+		"discovery_method_extras": "autoDiscoveryConfig",
 	}
 }
 

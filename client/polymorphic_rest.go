@@ -103,10 +103,13 @@ func (c *LogicMonitorRESTAPI) PolymorphicRESTList(ctx context.Context, path stri
 
 // PolymorphicRESTListPage fetches one page of a polymorphic list endpoint.
 // filter is optional; offset and size are always sent so the caller controls paging.
-func (c *LogicMonitorRESTAPI) PolymorphicRESTListPage(ctx context.Context, path string, filter *string, offset, size int32) (map[string]interface{}, error) {
+func (c *LogicMonitorRESTAPI) PolymorphicRESTListPage(ctx context.Context, path string, filter, fields *string, offset, size int32) (map[string]interface{}, error) {
 	query := url.Values{}
 	if filter != nil && *filter != "" {
 		query.Set("filter", *filter)
+	}
+	if fields != nil && *fields != "" {
+		query.Set("fields", *fields)
 	}
 	query.Set("offset", strconv.FormatInt(int64(offset), 10))
 	query.Set("size", strconv.FormatInt(int64(size), 10))

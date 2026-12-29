@@ -46,9 +46,10 @@ func NewGetDeviceListOK() *GetDeviceListOK {
 	return &GetDeviceListOK{}
 }
 
-/* GetDeviceListOK describes a response with status code 200, with default header values.
+/*
+GetDeviceListOK describes a response with status code 200, with default header values.
 
-successful operation
+Successfully retrieved the device list
 */
 type GetDeviceListOK struct {
 	Payload *models.DevicePaginationResponse
@@ -80,7 +81,8 @@ func NewGetDeviceListDefault(code int) *GetDeviceListDefault {
 	}
 }
 
-/* GetDeviceListDefault describes a response with status code -1, with default header values.
+/*
+GetDeviceListDefault describes a response with status code -1, with default header values.
 
 Error
 */

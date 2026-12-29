@@ -2,10 +2,12 @@ package utils
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"terraform-provider-logicmonitor/client"
@@ -1703,4 +1705,610 @@ func FetchAllPages(pageSize int32, fetchPage func(offset, size int32) (items int
 	}
 
 	return nil
+}
+
+// StringList converts a list-of-strings value, as returned by ResourceData.Get
+// for a TypeList of TypeString, into a []string. Non-string elements are skipped,
+// and a nil or non-list input yields nil.
+func StringList(raw interface{}) []string {
+	list, ok := raw.([]interface{})
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(list))
+	for _, v := range list {
+		if s, ok := v.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// FieldNameValidator returns a schema validator that accepts only the keys of
+// attrs. Plural data sources pass their item attributes, so a misspelled entry in
+// the "fields" argument fails at plan time with the list of valid names.
+func FieldNameValidator(attrs map[string]*schema.Schema) schema.SchemaValidateFunc {
+	names := make([]string, 0, len(attrs))
+	for name := range attrs {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return func(v interface{}, key string) ([]string, []error) {
+		s, ok := v.(string)
+		if !ok {
+			return nil, []error{fmt.Errorf("%s: expected a string", key)}
+		}
+		if _, known := attrs[s]; known {
+			return nil, nil
+		}
+		return nil, []error{fmt.Errorf("%s: unknown field %q, expected one of: %s", key, s, strings.Join(names, ", "))}
+	}
+}
+
+// BuildFieldsParam translates the Terraform attribute names chosen in a plural
+// data source's "fields" argument into the comma-separated value of the
+// LogicMonitor "fields" query parameter.
+//
+// Each name is mapped to its API field name through apiNames. "id" is always
+// requested so every returned item stays identifiable, and duplicate API names
+// are sent once. A mapped value may hold several comma-separated API names, which
+// is how a widget variant block maps to the top-level fields it is built from.
+// When no fields are selected it returns nil, which leaves the
+// query parameter unset so the API returns its default field set.
+//
+// An error is returned when a requested name has no entry in apiNames.
+func BuildFieldsParam(selected []string, apiNames map[string]string) (*string, error) {
+	if len(selected) == 0 {
+		return nil, nil
+	}
+	requested := append([]string{"id"}, selected...)
+	seen := make(map[string]bool, len(requested))
+	apiFields := make([]string, 0, len(requested))
+	for _, tfName := range requested {
+		apiName, ok := apiNames[tfName]
+		if !ok {
+			return nil, fmt.Errorf("unknown field %q in fields", tfName)
+		}
+		if seen[apiName] {
+			continue
+		}
+		for _, name := range strings.Split(apiName, ",") {
+			if seen[name] {
+				continue
+			}
+			seen[name] = true
+			apiFields = append(apiFields, name)
+		}
+	}
+	value := strings.Join(apiFields, ",")
+	return &value, nil
+}
+
+// KeepFields removes every attribute of each item that was not selected in a
+// plural data source's "fields" argument, so the values the API returned for
+// unselected attributes never reach state. The SDK stores such attributes as
+// zero values (for example "", 0, or false), not null.
+// "id" is always kept. When selected is empty, items are returned unchanged.
+//
+// Items are modified in place and the same slice is returned.
+func KeepFields(items []interface{}, selected []string) []interface{} {
+	if len(selected) == 0 {
+		return items
+	}
+	keep := make(map[string]bool, len(selected)+1)
+	keep["id"] = true
+	for _, name := range selected {
+		keep[name] = true
+	}
+	for _, raw := range items {
+		item, ok := raw.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		for key := range item {
+			if !keep[key] {
+				delete(item, key)
+			}
+		}
+	}
+	return items
+}
+
+// DefaultMaxResponseMB is the default value of the plural data sources'
+// "max_response_mb" argument. It leaves a safety margin below MaxResponseMB.
+const DefaultMaxResponseMB = 230
+
+// MaxResponseMB is the gRPC message limit, in MiB, that Terraform enforces on
+// a single provider response. A plural data source returns all of its items in
+// one message, so a read that needs more than this fails after every page has
+// already been fetched.
+const MaxResponseMB = 256
+
+const (
+	// projectionMinItems is how many items must have been seen before the
+	// running average is trusted to project the size of the whole response.
+	projectionMinItems = 100
+	// sampleMinPages is the smallest number of pages for which sampled
+	// pre-flight pages are fetched; smaller reads are fetched in full anyway.
+	sampleMinPages = 8
+	// sampleTriggerPercent is how much of the limit the page-1 projection must
+	// reach before sampled pages are fetched.
+	sampleTriggerPercent = 25
+	// bytesPerMB converts mebibytes to bytes.
+	bytesPerMB = int64(1) << 20
+)
+
+// ResponseTooLargeError is returned by a plural data source read when the
+// response it would build is, or is projected to be, larger than the limits set
+// by "max_response_mb". Readers return it as is, without the
+// "unexpected:" prefix used for API failures, because it describes a
+// configuration problem the user can fix.
+type ResponseTooLargeError struct {
+	// Message is the complete, user-facing explanation, including the
+	// suggested ways to shrink the response.
+	Message string
+}
+
+// Error implements the error interface.
+func (e *ResponseTooLargeError) Error() string {
+	return e.Message
+}
+
+// ListReadDiagnostics converts an error returned while reading a plural data
+// source into diagnostics. A *ResponseTooLargeError is reported as is, because
+// it describes a configuration problem the user can fix; any other error is an
+// API or decoding failure and gets the usual "unexpected:" prefix.
+func ListReadDiagnostics(err error) diag.Diagnostics {
+	var tooLarge *ResponseTooLargeError
+	if errors.As(err, &tooLarge) {
+		return diag.FromErr(tooLarge)
+	}
+	return diag.Errorf("unexpected: %s", err)
+}
+
+// responseTooLargeAdvice is appended to every ResponseTooLargeError message.
+const responseTooLargeAdvice = `Narrow "filter", set "fields" to drop large attributes (for example custom_properties), run with count_only = true to check sizes first, or split the read into several data sources.`
+
+// ValidateIntRange returns a schema validator that accepts integers between min
+// and max, inclusive. The SDK "validation" package is not vendored, so the
+// plural data sources use this for "max_response_mb".
+func ValidateIntRange(min, max int) schema.SchemaValidateFunc {
+	return func(v interface{}, key string) ([]string, []error) {
+		n, ok := v.(int)
+		if !ok {
+			return nil, []error{fmt.Errorf("%s: expected an integer", key)}
+		}
+		if n < min || n > max {
+			return nil, []error{fmt.Errorf("%s: expected a value between %d and %d, got %d", key, min, max, n)}
+		}
+		return nil, nil
+	}
+}
+
+// msgpackStringSize returns the encoded size of a msgpack string of n bytes.
+func msgpackStringSize(n int) int64 {
+	switch {
+	case n < 32:
+		return int64(n) + 1
+	case n < 256:
+		return int64(n) + 2
+	case n < 65536:
+		return int64(n) + 3
+	default:
+		return int64(n) + 5
+	}
+}
+
+// msgpackCollectionHeader returns the encoded size of an array or map header
+// for a collection of n elements.
+func msgpackCollectionHeader(n int) int64 {
+	switch {
+	case n < 16:
+		return 1
+	case n < 65536:
+		return 3
+	default:
+		return 5
+	}
+}
+
+// msgpackIntSize returns the encoded size of the integer n using the smallest
+// msgpack representation.
+func msgpackIntSize(n int64) int64 {
+	if n < 0 {
+		n = -n
+	}
+	switch {
+	case n < 128:
+		return 1
+	case n < 256:
+		return 2
+	case n < 65536:
+		return 3
+	case n < 1<<32:
+		return 5
+	default:
+		return 9
+	}
+}
+
+// toInt64 converts the integer-like and float-like values that a data source
+// item can hold into an int64. The boolean result is false for other types.
+func toInt64(v interface{}) (int64, bool) {
+	switch n := v.(type) {
+	case int:
+		return int64(n), true
+	case int32:
+		return int64(n), true
+	case int64:
+		return n, true
+	case float64:
+		return int64(n), true
+	case float32:
+		return int64(n), true
+	}
+	return 0, false
+}
+
+// listElements returns the elements of a list or set value as a slice. A
+// *schema.Set, a []interface{}, and any other slice type are accepted; any
+// other value yields nil.
+func listElements(v interface{}) []interface{} {
+	switch typed := v.(type) {
+	case nil:
+		return nil
+	case []interface{}:
+		return typed
+	case *schema.Set:
+		if typed == nil {
+			return nil
+		}
+		return typed.List()
+	}
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Slice {
+		return nil
+	}
+	out := make([]interface{}, rv.Len())
+	for i := range out {
+		out[i] = rv.Index(i).Interface()
+	}
+	return out
+}
+
+// derefScalar returns the value v points to when v is a non-nil pointer, and nil
+// when v is a nil pointer. Any other value is returned unchanged. API models hold
+// required attributes as pointers (for example *string), which the SDK
+// dereferences when it stores them, so the size estimate must do the same.
+func derefScalar(v interface{}) interface{} {
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Ptr {
+		return v
+	}
+	if rv.IsNil() {
+		return nil
+	}
+	return rv.Elem().Interface()
+}
+
+// estimateValueSize returns the approximate msgpack-encoded size of v, which
+// holds the value of one attribute described by s. A nil or mismatched value is
+// sized as the zero value of the attribute, because the SDK stores zero values
+// for every schema attribute of an item whether or not it was returned.
+func estimateValueSize(v interface{}, s *schema.Schema) int64 {
+	switch s.Type {
+	case schema.TypeBool:
+		return 1
+	case schema.TypeInt:
+		n, _ := toInt64(derefScalar(v))
+		return msgpackIntSize(n)
+	case schema.TypeFloat:
+		return 9
+	case schema.TypeString:
+		str, _ := derefScalar(v).(string)
+		return msgpackStringSize(len(str))
+	case schema.TypeList, schema.TypeSet:
+		elems := listElements(v)
+		size := msgpackCollectionHeader(len(elems))
+		for _, elem := range elems {
+			size += estimateElemSize(elem, s.Elem)
+		}
+		return size
+	case schema.TypeMap:
+		m, _ := asStringKeyedMap(v)
+		size := msgpackCollectionHeader(len(m))
+		for key, val := range m {
+			size += msgpackStringSize(len(key)) + estimateElemSize(val, s.Elem)
+		}
+		return size
+	}
+	return 1
+}
+
+// estimateElemSize returns the approximate msgpack-encoded size of one element
+// of a collection whose Elem is elem: a nested *schema.Resource, a
+// *schema.Schema, or nil (strings).
+func estimateElemSize(v interface{}, elem interface{}) int64 {
+	switch e := elem.(type) {
+	case *schema.Resource:
+		m, _ := asStringKeyedMap(v)
+		return estimateObjectSize(m, e.Schema)
+	case *schema.Schema:
+		return estimateValueSize(v, e)
+	}
+	str, _ := derefScalar(v).(string)
+	return msgpackStringSize(len(str))
+}
+
+// estimateObjectSize returns the approximate msgpack-encoded size of an object
+// with one entry for every attribute in attrs, taking values from m.
+func estimateObjectSize(m map[string]interface{}, attrs map[string]*schema.Schema) int64 {
+	size := msgpackCollectionHeader(len(attrs))
+	for name, attr := range attrs {
+		size += msgpackStringSize(len(name)) + estimateValueSize(m[name], attr)
+	}
+	return size
+}
+
+// EstimateEncodedSize returns the approximate number of bytes that items will
+// occupy in the msgpack-encoded response sent to Terraform.
+//
+// It walks every attribute of attrs for every item, and not only the keys that
+// are present in the item, because the SDK stores a zero value for each
+// attribute that was not returned (or was dropped by KeepFields), so the key
+// and a small value are still sent. Nested resources, lists, sets, and maps are
+// sized recursively. The result is an estimate, intended to be within a few
+// percent of the real encoding.
+func EstimateEncodedSize(items []interface{}, attrs map[string]*schema.Schema) int64 {
+	var total int64
+	for _, raw := range items {
+		item, _ := raw.(map[string]interface{})
+		total += estimateObjectSize(item, attrs)
+	}
+	return total
+}
+
+// ResponseBudget tracks how large the response of a plural data source is
+// becoming while its pages are fetched, and fails the read as soon as the final
+// response is expected to exceed the configured limits.
+//
+// It is not safe for concurrent use.
+type ResponseBudget struct {
+	label       string
+	maxBytes    int64
+	maxMB       int
+	seenItems   int64
+	seenBytes   int64
+	sampleItems int64
+	sampleBytes int64
+}
+
+// NewResponseBudget creates a budget for a read of label records (for example
+// "Device"). maxResponseMB caps the estimated encoded response size in MiB, and
+// a value of zero or less selects DefaultMaxResponseMB.
+func NewResponseBudget(label string, maxResponseMB int) *ResponseBudget {
+	if maxResponseMB <= 0 {
+		maxResponseMB = DefaultMaxResponseMB
+	}
+	return &ResponseBudget{
+		label:    label,
+		maxBytes: int64(maxResponseMB) * bytesPerMB,
+		maxMB:    maxResponseMB,
+	}
+}
+
+// CheckPage adds one fetched page to the running totals and fails when the
+// response is, or is projected to become, larger than max_response_mb.
+//
+// The bytes accumulated so far are always checked. When the API reported a
+// total, the cumulative average size per item is also projected over the whole
+// result, but only once enough items have been seen for the average to be
+// representative.
+func (b *ResponseBudget) CheckPage(pageItems []interface{}, attrs map[string]*schema.Schema, total int32, totalKnown bool) error {
+	b.seenItems += int64(len(pageItems))
+	b.seenBytes += EstimateEncodedSize(pageItems, attrs)
+
+	if b.seenBytes > b.maxBytes {
+		return &ResponseTooLargeError{Message: fmt.Sprintf(
+			"the %d %s records fetched so far already need ~%d MB, which exceeds max_response_mb=%d (gRPC limit %d MB). %s",
+			b.seenItems, b.label, b.seenBytes/bytesPerMB, b.maxMB, MaxResponseMB, responseTooLargeAdvice)}
+	}
+	if !totalKnown || b.seenItems == 0 {
+		return nil
+	}
+	enough := int64(total)
+	if enough > projectionMinItems {
+		enough = projectionMinItems
+	}
+	if b.seenItems < enough {
+		return nil
+	}
+	return b.checkProjection(b.seenBytes, b.seenItems, total)
+}
+
+// checkProjection fails when bytes over items, scaled to total items, would
+// exceed the limit.
+func (b *ResponseBudget) checkProjection(bytes, items int64, total int32) error {
+	if items == 0 {
+		return nil
+	}
+	projected := bytes / items * int64(total)
+	if projected > b.maxBytes {
+		return &ResponseTooLargeError{Message: fmt.Sprintf(
+			"matched %d %s records, projected response ~%d MB exceeds max_response_mb=%d (gRPC limit %d MB). %s",
+			total, b.label, projected/bytesPerMB, b.maxMB, MaxResponseMB, responseTooLargeAdvice)}
+	}
+	return nil
+}
+
+// ShouldSample reports whether sampled pre-flight pages are worth fetching. It
+// must be called after CheckPage for the first page. It is true only for reads
+// of more than sampleMinPages pages whose first-page projection already reaches
+// sampleTriggerPercent of the limit, so small or light reads skip sampling.
+func (b *ResponseBudget) ShouldSample(total, pageSize int32) bool {
+	if pageSize <= 0 || b.seenItems == 0 {
+		return false
+	}
+	pages := (int64(total) + int64(pageSize) - 1) / int64(pageSize)
+	if pages <= sampleMinPages {
+		return false
+	}
+	projected := b.seenBytes / b.seenItems * int64(total)
+	return projected*100 >= b.maxBytes*sampleTriggerPercent
+}
+
+// AddSample records a sampled page. Sampled pages are tracked apart from the
+// pages consumed by the main loop, so a cached sample that is later consumed
+// is not counted twice by CheckPage.
+func (b *ResponseBudget) AddSample(pageItems []interface{}, attrs map[string]*schema.Schema) {
+	b.sampleItems += int64(len(pageItems))
+	b.sampleBytes += EstimateEncodedSize(pageItems, attrs)
+}
+
+// CheckSamples projects the item-weighted mean size across the first page and
+// every sampled page over total items, and fails when it exceeds the limit.
+func (b *ResponseBudget) CheckSamples(total int32) error {
+	return b.checkProjection(b.seenBytes+b.sampleBytes, b.seenItems+b.sampleItems, total)
+}
+
+// SampleOffsets returns the page-aligned offsets, excluding 0, at which a
+// pre-flight sample is taken: 20, 40, 60, and 80 percent of the way through the
+// result plus the last page. Duplicates are removed and the offsets are
+// ascending. It returns nil when there is nothing beyond the first page.
+func SampleOffsets(total, pageSize int32) []int32 {
+	if total <= 0 || pageSize <= 0 || total <= pageSize {
+		return nil
+	}
+	candidates := make([]int32, 0, 5)
+	for _, percent := range []int64{20, 40, 60, 80} {
+		position := int64(total) * percent / 100
+		candidates = append(candidates, int32(position/int64(pageSize))*pageSize)
+	}
+	candidates = append(candidates, ((total-1)/pageSize)*pageSize)
+
+	seen := make(map[int32]bool, len(candidates))
+	offsets := make([]int32, 0, len(candidates))
+	for _, offset := range candidates {
+		if offset <= 0 || offset >= total || seen[offset] {
+			continue
+		}
+		seen[offset] = true
+		offsets = append(offsets, offset)
+	}
+	sort.Slice(offsets, func(i, j int) bool { return offsets[i] < offsets[j] })
+	return offsets
+}
+
+// ListPage is one fetched and converted page of a plural data source read.
+type ListPage struct {
+	// Items are the page's items, already converted to the item schema.
+	Items []interface{}
+	// Total is the match count reported by the API; meaningful only when
+	// TotalKnown is true.
+	Total int32
+	// TotalKnown is false when the API did not report a total.
+	TotalKnown bool
+}
+
+// PageCache keeps pages that were fetched ahead of the main paging loop, keyed
+// by offset, so that the loop can reuse them instead of calling the API again.
+type PageCache struct {
+	pages map[int32]cachedPage
+}
+
+// cachedPage is a ListPage together with the page size it was requested with.
+type cachedPage struct {
+	size int32
+	page ListPage
+}
+
+// NewPageCache creates an empty PageCache.
+func NewPageCache() *PageCache {
+	return &PageCache{pages: map[int32]cachedPage{}}
+}
+
+// Put stores the page fetched at offset with the requested size.
+func (c *PageCache) Put(offset, size int32, page ListPage) {
+	c.pages[offset] = cachedPage{size: size, page: page}
+}
+
+// Get returns the page cached for exactly this offset and size. A page cached
+// with a different size is a miss.
+func (c *PageCache) Get(offset, size int32) (ListPage, bool) {
+	cached, ok := c.pages[offset]
+	if !ok || cached.size != size {
+		return ListPage{}, false
+	}
+	return cached.page, true
+}
+
+// CollectListPages fetches every page of a plural data source read through
+// fetch and returns all converted items together with the reported total,
+// stopping early with a *ResponseTooLargeError when budget says the response
+// would not fit.
+//
+// For big reads it also fetches a few pages spread across the result right
+// after the first page (see SampleOffsets), so heavy items located late in the
+// result are noticed before most pages have been fetched. Those pages are
+// cached and reused by the main loop. The per-page checks stay active as a
+// backstop.
+//
+// fetch must request exactly one page. attrs is the item schema, which is used
+// to estimate each page's encoded size.
+func CollectListPages(budget *ResponseBudget, attrs map[string]*schema.Schema, pageSize int32, fetch func(offset, size int32) (ListPage, error)) ([]interface{}, int32, error) {
+	cache := NewPageCache()
+	var all []interface{}
+	var total int32
+	first := true
+
+	err := FetchAllPages(pageSize, func(offset, size int32) (int, int32, error) {
+		page, cached := cache.Get(offset, size)
+		if !cached {
+			var err error
+			if page, err = fetch(offset, size); err != nil {
+				return 0, 0, err
+			}
+		}
+		all = append(all, page.Items...)
+		if err := budget.CheckPage(page.Items, attrs, page.Total, page.TotalKnown); err != nil {
+			return 0, 0, err
+		}
+
+		if first {
+			first = false
+			if page.TotalKnown && budget.ShouldSample(page.Total, size) {
+				for _, sampleOffset := range SampleOffsets(page.Total, size) {
+					sample, err := fetch(sampleOffset, size)
+					if err != nil {
+						return 0, 0, err
+					}
+					cache.Put(sampleOffset, size, sample)
+					budget.AddSample(sample.Items, attrs)
+				}
+				if err := budget.CheckSamples(page.Total); err != nil {
+					return 0, 0, err
+				}
+			}
+		}
+
+		// FetchAllPages stops once the running count reaches the reported total.
+		// When the API omits total, a short page is the end and a full page must
+		// keep going, so report one past the count collected so far.
+		reported := total
+		switch {
+		case page.TotalKnown:
+			total = page.Total
+			reported = total
+		case len(page.Items) == 0 || int32(len(page.Items)) < size:
+			total = int32(len(all))
+			reported = total
+		default:
+			reported = int32(len(all)) + 1
+		}
+		return len(page.Items), reported, nil
+	})
+	if err != nil {
+		return nil, 0, err
+	}
+	return all, total, nil
 }

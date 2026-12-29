@@ -233,11 +233,55 @@ func DataSourceAlertRuleListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceAlertRuleAPIFieldNames maps each attribute of the plural
+// "logicmonitor_alert_rules" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceAlertRuleAPIFieldNames() map[string]string {
+	return map[string]string{
+		"datapoint": "datapoint",
+		"datasource": "datasource",
+		"device_groups": "deviceGroups",
+		"devices": "devices",
+		"escalating_chain": "escalatingChain",
+		"escalating_chain_id": "escalatingChainId",
+		"escalation_interval": "escalationInterval",
+		"id": "id",
+		"instance": "instance",
+		"level_str": "levelStr",
+		"name": "name",
+		"priority": "priority",
+		"resource_properties": "resourceProperties",
+		"send_anomaly_suppressed_alert": "sendAnomalySuppressedAlert",
+		"suppress_alert_ack_sdt": "suppressAlertAckSdt",
+		"suppress_alert_clear": "suppressAlertClear",
 	}
 }
 

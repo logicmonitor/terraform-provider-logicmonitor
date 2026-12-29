@@ -366,11 +366,69 @@ func DataSourceWebsiteListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceWebsiteAPIFieldNames maps each attribute of the plural
+// "logicmonitor_websites" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceWebsiteAPIFieldNames() map[string]string {
+	return map[string]string{
+		"alert_expr": "alertExpr",
+		"description": "description",
+		"disable_alerting": "disableAlerting",
+		"domain": "domain",
+		"global_sm_alert_cond": "globalSmAlertCond",
+		"group_id": "groupId",
+		"host": "host",
+		"id": "id",
+		"ignore_s_s_l": "ignoreSSL",
+		"individual_alert_level": "individualAlertLevel",
+		"individual_sm_alert_enable": "individualSmAlertEnable",
+		"is_internal": "isInternal",
+		"last_updated": "lastUpdated",
+		"name": "name",
+		"overall_alert_level": "overallAlertLevel",
+		"polling_interval": "pollingInterval",
+		"schema": "schema",
+		"status": "status",
+		"steps": "steps",
+		"stop_monitoring": "stopMonitoring",
+		"stop_monitoring_by_folder": "stopMonitoringByFolder",
+		"template": "template",
+		"test_location": "testLocation",
+		"transition": "transition",
+		"trigger_s_s_l_expiration_alert": "triggerSSLExpirationAlert",
+		"trigger_s_s_l_status_alert": "triggerSSLStatusAlert",
+		"type": "type",
+		"use_default_alert_setting": "useDefaultAlertSetting",
+		"use_default_location_setting": "useDefaultLocationSetting",
+		"user_permission": "userPermission",
 	}
 }
 

@@ -187,11 +187,51 @@ func DataSourceDashboardGroupListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceDashboardGroupAPIFieldNames maps each attribute of the plural
+// "logicmonitor_dashboard_groups" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceDashboardGroupAPIFieldNames() map[string]string {
+	return map[string]string{
+		"dashboards": "dashboards",
+		"description": "description",
+		"full_path": "fullPath",
+		"id": "id",
+		"name": "name",
+		"num_of_dashboards": "numOfDashboards",
+		"num_of_direct_dashboards": "numOfDirectDashboards",
+		"num_of_direct_sub_groups": "numOfDirectSubGroups",
+		"parent_id": "parentId",
+		"template": "template",
+		"user_permission": "userPermission",
+		"widget_tokens": "widgetTokens",
 	}
 }
 

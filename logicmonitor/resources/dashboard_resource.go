@@ -15,7 +15,6 @@ import (
 	"terraform-provider-logicmonitor/logicmonitor/schema_versioning"
 	"terraform-provider-logicmonitor/logicmonitor/schemata"
 	"terraform-provider-logicmonitor/logicmonitor/utils"
-	"terraform-provider-logicmonitor/models"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -69,34 +68,17 @@ func getDashboardListAll(ctx context.Context, d *schema.ResourceData, m interfac
 	if v, ok := d.Get("page_size").(int); ok && v > 0 {
 		pageSize = int32(v)
 	}
+	selectedFields := utils.StringList(d.Get("fields"))
+	fieldsParam, fieldsErr := utils.BuildFieldsParam(selectedFields, schemata.DataSourceDashboardAPIFieldNames())
+	if fieldsErr != nil {
+		diags = append(diags, diag.FromErr(fieldsErr)...)
+		return diags
+	}
+	maxResponseMB, _ := d.Get("max_response_mb").(int)
+	countOnly, _ := d.Get("count_only").(bool)
 	client, clientOK := m.(*client.LogicMonitorRESTAPI)
 	if !clientOK {
 		diags = append(diags, diag.Errorf("unexpected provider meta type %T", m)...)
-		return diags
-	}
-
-	var allItems []*models.Dashboard
-	var total int32
-	// Offset, empty-page, total, and max-iteration stop rules live in FetchAllPages.
-	err := utils.FetchAllPages(pageSize, func(offset, size int32) (int, int32, error) {
-		params := dashboard.NewGetDashboardListParams()
-		params.Filter = filter
-		pageOffset, reqSize := offset, size
-		params.Offset = &pageOffset
-		params.Size = &reqSize
-
-		resp, err := client.Dashboard.GetDashboardList(params)
-		if err != nil {
-			return 0, 0, err
-		}
-		payload := resp.GetPayload()
-		total = payload.Total
-		allItems = append(allItems, payload.Items...)
-		log.Printf("[TRACE] dashboard list page offset=%d returned %d items (total=%d)", offset, len(payload.Items), total)
-		return len(payload.Items), payload.Total, nil
-	})
-	if err != nil {
-		diags = append(diags, diag.Errorf("unexpected: %s", err)...)
 		return diags
 	}
 
@@ -105,9 +87,59 @@ func getDashboardListAll(ctx context.Context, d *schema.ResourceData, m interfac
 		diags = append(diags, diag.Errorf("unexpected list item schema for dashboard")...)
 		return diags
 	}
-	items := utils.ConformToSchema(schemata.SetDashboardSubResourceData(allItems), itemResource.Schema)
-	if err := d.Set("items", items); err != nil {
-		return diag.FromErr(err)
+
+	var total int32
+	if countOnly {
+		// One item holding only "id" is enough to learn the API's total, so the
+		// call stays cheap however large the matching set is. "items" stays empty.
+		idOnly := "id"
+		countOffset, countSize := int32(0), int32(1)
+		countParams := dashboard.NewGetDashboardListParams()
+		countParams.Filter = filter
+		countParams.Fields = &idOnly
+		countParams.Offset = &countOffset
+		countParams.Size = &countSize
+		resp, err := client.Dashboard.GetDashboardList(countParams)
+		if err != nil {
+			diags = append(diags, diag.Errorf("unexpected: %s", err)...)
+			return diags
+		}
+		total = resp.GetPayload().Total
+		if err := d.Set("items", []interface{}{}); err != nil {
+			return diag.FromErr(err)
+		}
+	} else {
+		// Each page is converted as it arrives so its encoded size can be checked
+		// against max_response_mb before the next page is fetched.
+		budget := utils.NewResponseBudget("Dashboard", maxResponseMB)
+		items, listTotal, err := utils.CollectListPages(budget, itemResource.Schema, pageSize, func(offset, size int32) (utils.ListPage, error) {
+			params := dashboard.NewGetDashboardListParams()
+			params.Filter = filter
+			params.Fields = fieldsParam
+			pageOffset, reqSize := offset, size
+			params.Offset = &pageOffset
+			params.Size = &reqSize
+
+			resp, err := client.Dashboard.GetDashboardList(params)
+			if err != nil {
+				return utils.ListPage{}, err
+			}
+			payload := resp.GetPayload()
+			log.Printf("[TRACE] dashboard list page offset=%d returned %d items (total=%d)", offset, len(payload.Items), payload.Total)
+			pageItems := utils.ConformToSchema(schemata.SetDashboardSubResourceData(payload.Items), itemResource.Schema)
+			return utils.ListPage{
+				Items:      utils.KeepFields(pageItems, selectedFields),
+				Total:      payload.Total,
+				TotalKnown: true,
+			}, nil
+		})
+		if err != nil {
+			return utils.ListReadDiagnostics(err)
+		}
+		total = listTotal
+		if err := d.Set("items", items); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	if err := d.Set("total", total); err != nil {
 		return diag.FromErr(err)

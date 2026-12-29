@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"terraform-provider-logicmonitor/logicmonitor/utils"
+
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
@@ -168,6 +170,26 @@ func DataSourceWidgetListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
@@ -175,6 +197,57 @@ func DataSourceWidgetListSchema() map[string]*schema.Schema {
 				Schema: ComputedOnlySchema(itemSchema),
 			},
 		},
+	}
+}
+
+// DataSourceWidgetAPIFieldNames maps each attribute of the plural Widget data source
+// to the LogicMonitor API field name(s) sent in the "fields" query parameter.
+func DataSourceWidgetAPIFieldNames() map[string]string {
+	return map[string]string{
+		"id": "id",
+		"dashboard_id": "dashboardId",
+		"description": "description",
+		"interval": "interval",
+		"last_updated_by": "lastUpdatedBy",
+		"last_updated_on": "lastUpdatedOn",
+		"name": "name",
+		"support_key_word": "supportKeyWord",
+		"theme": "theme",
+		"timescale": "timescale",
+		"type": "type",
+		"user_permission": "userPermission",
+		"graph_info": "graphInfo",
+		"big_number_info": "bigNumberInfo",
+		"pie_chart_info": "pieChartInfo",
+		"alert_info": "cloneWidgetId,displaySettings,filters,isSupportCustomProperty,parsedFilters,refreshFrequency,supportCustomProperty,widgetColorSchema",
+		"noc_info": "ackChecked,cloneWidgetId,displayColumn,displayCriticalAlert,displayErrorAlert,displaySettings,displayWarnAlert,isSupportCustomProperty,items,sdtChecked,sortBy,supportCustomProperty,widgetFilters",
+		"table_info": "cloneWidgetId,columns,displaySettings,forecast,isSupportCustomProperty,rows,supportCustomProperty,widgetFilters",
+		"text_info": "cloneWidgetId,content,displaySettings,isSupportCustomProperty,supportCustomProperty",
+	}
+}
+
+// GetWidgetPropertyFields lists the attributes of the Widget resource that a user
+// can configure, plus "id". It is the recommended "fields" value for a plural
+// Widget data source whose items are used to recreate the resources: with
+// every one of these selected, each resource argument can be mapped from an item.
+func GetWidgetPropertyFields() []string {
+	return []string{
+		"id",
+		"dashboard_id",
+		"description",
+		"interval",
+		"name",
+		"support_key_word",
+		"theme",
+		"timescale",
+		"type",
+		"graph_info",
+		"big_number_info",
+		"pie_chart_info",
+		"alert_info",
+		"noc_info",
+		"table_info",
+		"text_info",
 	}
 }
 

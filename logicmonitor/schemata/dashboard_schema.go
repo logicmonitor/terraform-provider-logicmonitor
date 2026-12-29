@@ -191,11 +191,52 @@ func DataSourceDashboardListSchema() map[string]*schema.Schema {
 			Type:     schema.TypeInt,
 			Computed: true,
 		},
+		"fields": {
+			Type:     schema.TypeList,
+			Optional: true,
+			Elem: &schema.Schema{
+				Type:         schema.TypeString,
+				ValidateFunc: utils.FieldNameValidator(itemSchema),
+			},
+		},
+		"max_response_mb": {
+			Type:         schema.TypeInt,
+			Optional:     true,
+			Default:      utils.DefaultMaxResponseMB,
+			ValidateFunc: utils.ValidateIntRange(1, utils.MaxResponseMB),
+		},
+		"count_only": {
+			Type:          schema.TypeBool,
+			Optional:      true,
+			Default:       false,
+			ConflictsWith: []string{"fields"},
+		},
 		"items": {
 			Type:     schema.TypeList,
 			Computed: true,
 			Elem:     &schema.Resource{Schema: ComputedOnlySchema(itemSchema)},
 		},
+	}
+}
+
+// DataSourceDashboardAPIFieldNames maps each attribute of the plural
+// "logicmonitor_dashboards" data source to the LogicMonitor API field
+// name that is sent in the "fields" query parameter.
+func DataSourceDashboardAPIFieldNames() map[string]string {
+	return map[string]string{
+		"description": "description",
+		"full_name": "fullName",
+		"group_full_path": "groupFullPath",
+		"group_id": "groupId",
+		"group_name": "groupName",
+		"id": "id",
+		"name": "name",
+		"owner": "owner",
+		"sharable": "sharable",
+		"template": "template",
+		"user_permission": "userPermission",
+		"widget_tokens": "widgetTokens",
+		"widgets_config": "widgetsConfig",
 	}
 }
 
